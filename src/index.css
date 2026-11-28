@@ -979,18 +979,22 @@ select.select-styled {
   );
 }
 
-/* the ring: the spectrum masked down to the border */
+/* the ring: the spectrum masked down to the border. A real (transparent) border
+   sets the ring's width, not padding: browsers round border widths to whole
+   device pixels, while padding is not rounded, so on a control sitting at a
+   fractional position (e.g. y = 7.56px at 112.5% scaling) one side came out
+   a pixel thicker than the others. */
 .ai-rainbow::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 1;
-  padding: var(--ai-ring);
+  border: var(--ai-ring) solid transparent;
   border-radius: inherit;
-  background: var(--ai-spectrum);
+  background: var(--ai-spectrum) border-box;
   -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
+    linear-gradient(#000 0 0) padding-box,
+    linear-gradient(#000 0 0) border-box;
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
