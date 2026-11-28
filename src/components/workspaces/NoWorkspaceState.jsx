@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Building2, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -27,7 +28,9 @@ export default function NoWorkspaceState({ compact = false }) {
       >
         <Plus className="w-4 h-4" /> {t('sidebar.create_workspace')}
       </Button>
-      {creating && <CreateWorkspaceModal onClose={() => setCreating(false)} />}
+      <AnimatePresence>
+        {creating && <CreateWorkspaceModal onClose={() => setCreating(false)} />}
+      </AnimatePresence>
     </div>
   );
 }

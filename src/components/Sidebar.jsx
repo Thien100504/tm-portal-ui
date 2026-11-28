@@ -719,7 +719,9 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
         </AnimatePresence>
 
         {/* Create Workspace Modal */}
-        {showCreateWs && <CreateWorkspaceModal onClose={() => setShowCreateWs(false)} />}
+        <AnimatePresence>
+          {showCreateWs && <CreateWorkspaceModal onClose={() => setShowCreateWs(false)} />}
+        </AnimatePresence>
       </div>
 
       <SidebarSearch isCollapsed={effectiveIsCollapsed} onExpand={() => setIsCollapsed(false)} />
@@ -823,42 +825,46 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
         </button>
       </div>
 
-      {showLogoutConfirm && (
-        <Modal
-          title={t('auth.logout_confirm_title', { defaultValue: 'Confirm Logout' })}
-          onClose={() => setShowLogoutConfirm(false)}
-          maxWidth="max-w-sm"
-          fullPage
-          footer={
-            <div className="flex gap-2 w-full">
-              <Button
-                variant="outline"
-                className="flex-1"
-                onClick={() => setShowLogoutConfirm(false)}
-              >
-                {t('common.cancel', { defaultValue: 'Cancel' })}
-              </Button>
-              <Button
-                variant="destructive"
-                className="flex-1"
-                onClick={() => {
-                  setShowLogoutConfirm(false);
-                  logout();
-                }}
-              >
-                {t('sidebar.logout', { defaultValue: 'Logout' })}
-              </Button>
+      <AnimatePresence>
+        {showLogoutConfirm && (
+          <Modal
+            title={t('auth.logout_confirm_title', { defaultValue: 'Confirm Logout' })}
+            onClose={() => setShowLogoutConfirm(false)}
+            maxWidth="max-w-sm"
+            fullPage
+            footer={
+              <div className="flex gap-2 w-full">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => setShowLogoutConfirm(false)}
+                >
+                  {t('common.cancel', { defaultValue: 'Cancel' })}
+                </Button>
+                <Button
+                  variant="destructive"
+                  className="flex-1"
+                  onClick={() => {
+                    setShowLogoutConfirm(false);
+                    logout();
+                  }}
+                >
+                  {t('sidebar.logout', { defaultValue: 'Logout' })}
+                </Button>
+              </div>
+            }
+          >
+            <div className="p-5 text-sm text-muted-foreground text-center">
+              <LogOut className="w-12 h-12 text-[color:var(--color-destructive)] opacity-20 mx-auto mb-3" />
+              <p>
+                {t('auth.logout_confirm_desc', {
+                  defaultValue: 'Are you sure you want to log out?',
+                })}
+              </p>
             </div>
-          }
-        >
-          <div className="p-5 text-sm text-muted-foreground text-center">
-            <LogOut className="w-12 h-12 text-[color:var(--color-destructive)] opacity-20 mx-auto mb-3" />
-            <p>
-              {t('auth.logout_confirm_desc', { defaultValue: 'Are you sure you want to log out?' })}
-            </p>
-          </div>
-        </Modal>
-      )}
+          </Modal>
+        )}
+      </AnimatePresence>
     </aside>
   );
 }
