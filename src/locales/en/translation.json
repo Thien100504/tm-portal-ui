@@ -1303,5 +1303,11 @@
     "permission_denied": "You don't have permission to do this.",
     "role_not_found": "Role not found.",
     "some_permissions_invalid": "Some of the selected permissions don't exist."
+  },
+  "feature_gate": {
+    "title": "This feature is turned off",
+    "personal_hint": "Personal workspaces are for one person, so sprints, roadmap, automation and members are not used here. Use a team workspace to work together.",
+    "team_hint": "A workspace admin can turn it on in Workspace settings → Features.",
+    "back": "Back to the board"
   }
 }

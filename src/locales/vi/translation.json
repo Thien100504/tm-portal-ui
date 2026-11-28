@@ -1303,5 +1303,11 @@
     "permission_denied": "Bạn không có quyền thực hiện thao tác này.",
     "role_not_found": "Không tìm thấy role.",
     "some_permissions_invalid": "Một số quyền được chọn không tồn tại."
+  },
+  "feature_gate": {
+    "title": "Tính năng này đang tắt",
+    "personal_hint": "Workspace cá nhân dành cho một người nên không dùng sprint, roadmap, tự động hoá và thành viên. Hãy dùng workspace nhóm để làm việc cùng nhau.",
+    "team_hint": "Quản trị viên workspace có thể bật trong Cài đặt workspace → Tính năng.",
+    "back": "Quay lại bảng công việc"
   }
 }

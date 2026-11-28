@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from '@/components/ProtectedRoute';
+import FeatureGate from '@/components/FeatureGate';
 import AppLayout from '@/components/AppLayout';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -57,11 +58,46 @@ export default function App() {
             <Route path="/projects" element={<ProjectListPage />} />
             <Route path="/projects/:id" element={<ProjectOverviewPage />} />
             <Route path="/projects/:id/kanban" element={<KanbanPage />} />
-            <Route path="/projects/:id/sprints" element={<SprintBoardPage />} />
-            <Route path="/projects/:id/timeline" element={<TimelinePage />} />
-            <Route path="/projects/:id/roadmap" element={<RoadmapPage />} />
-            <Route path="/projects/:id/automation" element={<AutomationPage />} />
-            <Route path="/projects/:id/settings" element={<ProjectSettingsPage />} />
+            <Route
+              path="/projects/:id/sprints"
+              element={
+                <FeatureGate feature="enable_sprint">
+                  <SprintBoardPage />
+                </FeatureGate>
+              }
+            />
+            <Route
+              path="/projects/:id/timeline"
+              element={
+                <FeatureGate feature="enable_sprint">
+                  <TimelinePage />
+                </FeatureGate>
+              }
+            />
+            <Route
+              path="/projects/:id/roadmap"
+              element={
+                <FeatureGate feature="enable_epics">
+                  <RoadmapPage />
+                </FeatureGate>
+              }
+            />
+            <Route
+              path="/projects/:id/automation"
+              element={
+                <FeatureGate feature="enable_automation">
+                  <AutomationPage />
+                </FeatureGate>
+              }
+            />
+            <Route
+              path="/projects/:id/settings"
+              element={
+                <FeatureGate feature="enable_members">
+                  <ProjectSettingsPage />
+                </FeatureGate>
+              }
+            />
             <Route path="/reports" element={<ReportsPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/workspace-settings" element={<WorkspaceSettingsPage />} />
