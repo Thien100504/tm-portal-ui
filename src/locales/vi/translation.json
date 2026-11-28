@@ -638,7 +638,7 @@
     "bulk": {
       "clear": "Xóa",
       "delete": "Xóa",
-      "selected": "Đã chọn"
+      "selected": "Đã chọn {{count}}"
     },
     "burndown": {
       "title": "Báo cáo Sprint: {{name}}",

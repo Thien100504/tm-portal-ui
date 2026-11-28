@@ -11,7 +11,8 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import CustomSelect from '@/components/ui/CustomSelect';
 
-export default function WorkspaceMemberModal({ isOpen, mode, member, onClose }) {
+// Render it as `{open && <WorkspaceMemberModal …/>}` inside <AnimatePresence> so it animates out
+export default function WorkspaceMemberModal({ mode, member, onClose }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { activeWorkspaceId } = useActiveWorkspace();
@@ -68,8 +69,6 @@ export default function WorkspaceMemberModal({ isOpen, mode, member, onClose }) 
       updateMutation.mutate({ role_id: roleId });
     }
   };
-
-  if (!isOpen) return null;
 
   const isSubmitting = inviteMutation.isPending || updateMutation.isPending;
 

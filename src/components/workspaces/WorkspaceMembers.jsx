@@ -247,7 +247,6 @@ export default function WorkspaceMembers() {
       <AnimatePresence>
         {modalState.isOpen && (
           <WorkspaceMemberModal
-            isOpen={modalState.isOpen}
             mode={modalState.mode}
             member={modalState.member}
             onClose={() => setModalState({ isOpen: false, mode: 'invite', member: null })}

@@ -638,7 +638,7 @@
     "bulk": {
       "clear": "Clear",
       "delete": "Delete",
-      "selected": "Selected"
+      "selected": "{{count}} selected"
     },
     "burndown": {
       "title": "Sprint Report: {{name}}",
