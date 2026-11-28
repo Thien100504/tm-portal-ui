@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
   Sparkles,
@@ -882,9 +882,11 @@ export default function ProjectOverviewPage() {
         )}
       </div>
 
-      {isEditModalOpen && project && (
-        <EditProjectModal project={project} onClose={() => setIsEditModalOpen(false)} />
-      )}
+      <AnimatePresence>
+        {isEditModalOpen && project && (
+          <EditProjectModal project={project} onClose={() => setIsEditModalOpen(false)} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -442,13 +442,15 @@ export default function AdminPage() {
       </AnimatePresence>
 
       {/* Edit User Modal */}
-      {editModal.open && (
-        <EditUserModal
-          user={editModal.user}
-          currentUserId={currentUser.id}
-          onClose={() => setEditModal({ open: false, user: null })}
-        />
-      )}
+      <AnimatePresence>
+        {editModal.open && (
+          <EditUserModal
+            user={editModal.user}
+            currentUserId={currentUser.id}
+            onClose={() => setEditModal({ open: false, user: null })}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

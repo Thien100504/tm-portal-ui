@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'framer-motion';
 import { getApiError } from '@/lib/apiError';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -243,14 +244,16 @@ export default function WorkspaceMembers() {
         </div>
       )}
 
-      {modalState.isOpen && (
-        <WorkspaceMemberModal
-          isOpen={modalState.isOpen}
-          mode={modalState.mode}
-          member={modalState.member}
-          onClose={() => setModalState({ isOpen: false, mode: 'invite', member: null })}
-        />
-      )}
+      <AnimatePresence>
+        {modalState.isOpen && (
+          <WorkspaceMemberModal
+            isOpen={modalState.isOpen}
+            mode={modalState.mode}
+            member={modalState.member}
+            onClose={() => setModalState({ isOpen: false, mode: 'invite', member: null })}
+          />
+        )}
+      </AnimatePresence>
 
       <ConfirmDeleteDialog
         isOpen={!!removeMemberTarget}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -38,10 +39,22 @@ export default function CreateWorkspaceModal({ onClose }) {
 
   return (
     <>
-      <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[100]" onClick={onClose} />
-      <div className="fixed inset-0 flex items-center justify-center z-[101] p-4">
+      {/* Same motion as the shared Modal; callers render it in <AnimatePresence> */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[100]"
+        onClick={onClose}
+      />
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 10 }}
+        className="fixed inset-0 flex items-center justify-center z-[101] p-4 pointer-events-none"
+      >
         <Card
-          className="w-full max-w-sm p-5 glass shadow-2xl border border-border"
+          className="w-full max-w-sm p-5 glass shadow-2xl border border-border pointer-events-auto"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between mb-4">
@@ -117,7 +130,7 @@ export default function CreateWorkspaceModal({ onClose }) {
             </div>
           </form>
         </Card>
-      </div>
+      </motion.div>
     </>
   );
 }
