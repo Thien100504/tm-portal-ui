@@ -302,7 +302,7 @@
     "addTask": "Thêm task",
     "noTask": "Chưa có task nào",
     "error_title": "Lỗi phân quyền",
-    "updateError": "Không thể cập nhật trạng thái. Có thể bạn không có quyền.",
+    "updateError": "Không thể cập nhật trạng thái. Vui lòng thử lại.",
     "selectProject": "Vui lòng chọn một dự án.",
     "columns": {
       "todo": "Việc cần làm",
@@ -350,7 +350,8 @@
       "next_week": "🗓️ Tuần tới",
       "later": "📋 Sau đó",
       "no_deadline": "📭 Chưa có deadline"
-    }
+    },
+    "bulkMovePartial_other": "{{count}} task không chuyển được"
   },
   "taskDetail": {
     "ai_agree": "👍 Đồng ý",

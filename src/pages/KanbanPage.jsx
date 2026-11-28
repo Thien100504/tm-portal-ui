@@ -63,6 +63,8 @@ const TaskCard = React.memo(function TaskCard({
   isGlass,
   canEdit = true,
   epic,
+  groupCount = 0, // > 1 on the card being dragged with the rest of its selection
+  isGroupFollower = false, // selected, carried along by another card's drag
 }) {
   const { t } = useTranslation();
 
@@ -104,8 +106,24 @@ const TaskCard = React.memo(function TaskCard({
           {...provided.dragHandleProps}
           style={provided.draggableProps.style}
           onClick={handleClick}
-          className={`relative z-0 ${isSubtask ? (isOrphaned ? 'w-full mb-2' : 'w-[94%] ml-auto mb-2') : 'mb-2'}`}
+          className={`relative z-0 transition-opacity duration-200 ${isGroupFollower ? 'opacity-35' : ''} ${isSubtask ? (isOrphaned ? 'w-full mb-2' : 'w-[94%] ml-auto mb-2') : 'mb-2'}`}
         >
+          {/* Dragging a multi-selection: the other cards stack behind this one, with the count */}
+          {snapshot.isDragging && groupCount > 1 && (
+            <>
+              <div
+                aria-hidden
+                className="absolute inset-0 rounded-lg bg-card border border-border shadow-lg translate-x-4 translate-y-3 rotate-[7deg] opacity-70"
+              />
+              <div
+                aria-hidden
+                className="absolute inset-0 rounded-lg bg-card border border-border shadow-lg translate-x-2 translate-y-1.5 rotate-[4deg] opacity-90"
+              />
+              <span className="absolute -top-3 -right-3 z-[60] min-w-6 h-6 px-1.5 rounded-full bg-[color:var(--color-ai)] text-white text-[11px] font-bold flex items-center justify-center shadow-lg ring-2 ring-card">
+                {groupCount}
+              </span>
+            </>
+          )}
           {/* Selection indicator — top-left badge */}
           {isSelected && (
             <div className="absolute -top-1.5 -left-1.5 z-30 w-5 h-5 rounded-full bg-[color:var(--color-ai)] flex items-center justify-center shadow-md ring-2 ring-card">
@@ -367,6 +385,8 @@ export default function KanbanPage() {
   }, [clearSelection]);
 
   const [isDragging, setIsDragging] = useState(false);
+  // { id, count } while a multi-selection is being dragged
+  const [groupDrag, setGroupDrag] = useState(null);
 
   // Custom WebSocket hook
   const { isConnected } = useWebSocket(projectId);
@@ -535,21 +555,46 @@ export default function KanbanPage() {
     onSettled: () => qc.invalidateQueries({ queryKey: ['tasks', projectId] }),
   });
 
-  const updateStatusMutation = useMutation({
-    mutationFn: ({ taskId, status }) => taskService.updateStatus(taskId, status),
-    onSettled: () => qc.invalidateQueries({ queryKey: ['tasks', projectId] }),
-    onMutate: async ({ taskId, status: _status }) => {
+  // Multi-select drag: every selected task moves at once (one request), and the
+  // ones the rules refuse go back to their column with the reason.
+  const bulkMoveMutation = useMutation({
+    mutationFn: ({ ids, status }) => taskService.bulkUpdateStatus(ids, status),
+    onMutate: async ({ ids, status }) => {
       await qc.cancelQueries({ queryKey: ['tasks', projectId] });
       const previousTasks = qc.getQueryData(['tasks', projectId]);
-      return { previousTasks, taskId };
-    },
-    onError: (err, variables, context) => {
-      const errorMsg = getApiError(err, t('kanban.updateError'));
-      toast.error(t('common.error'), { description: errorMsg });
-      if (context?.previousTasks) {
-        qc.setQueryData(['tasks', projectId], context.previousTasks);
+      if (previousTasks) {
+        const moving = new Set(ids);
+        qc.setQueryData(
+          ['tasks', projectId],
+          previousTasks.map((task) => (moving.has(task.id) ? { ...task, status } : task))
+        );
       }
+      return { previousTasks };
     },
+    onSuccess: (res, _vars, context) => {
+      if (!res?.failed?.length) return;
+      const before = new Map((context?.previousTasks || []).map((task) => [task.id, task]));
+      const failedIds = new Set(res.failed.map((f) => f.id));
+      qc.setQueryData(['tasks', projectId], (old = []) =>
+        old.map((task) =>
+          failedIds.has(task.id) && before.has(task.id)
+            ? { ...task, status: before.get(task.id).status }
+            : task
+        )
+      );
+      toast.error(t('kanban.bulkMovePartial', { count: res.failed.length }), {
+        description: res.failed
+          .map(
+            (f) => `${before.get(f.id)?.title ?? ''}: ${t(f.detail, { defaultValue: f.detail })}`
+          )
+          .join('\n'),
+      });
+    },
+    onError: (err, _vars, context) => {
+      if (context?.previousTasks) qc.setQueryData(['tasks', projectId], context.previousTasks);
+      toast.error(t('common.error'), { description: getApiError(err, t('kanban.updateError')) });
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['tasks', projectId] }),
   });
 
   const updatePositionMutation = useMutation({
@@ -657,8 +702,16 @@ export default function KanbanPage() {
     }, {});
   }, [filteredTasks, COLUMNS]);
 
+  const onDragStart = (start) => {
+    setIsDragging(true);
+    if (selectedIds.has(start.draggableId) && selectedIds.size > 1) {
+      setGroupDrag({ id: start.draggableId, count: selectedIds.size });
+    }
+  };
+
   const onDragEnd = (result) => {
     setIsDragging(false);
+    setGroupDrag(null);
     const { destination, source, draggableId } = result;
     if (!destination) return;
     if (destination.droppableId === source.droppableId && destination.index === source.index)
@@ -668,10 +721,8 @@ export default function KanbanPage() {
 
     if (selectedIds?.has(draggableId) && selectedIds.size > 1) {
       if (source.droppableId !== destination.droppableId) {
-        // Bulk move across columns: just update status for all selected tasks
-        [...selectedIds].forEach((id) => {
-          updateStatusMutation.mutate({ taskId: id, status: newStatus });
-        });
+        // The whole selection moves to the new column in one request
+        bulkMoveMutation.mutate({ ids: [...selectedIds], status: newStatus });
       }
       clearSelection();
       return;
@@ -1010,7 +1061,7 @@ export default function KanbanPage() {
                 <Loader2 className="w-6 h-6 text-[color:var(--color-ai)] animate-spin" />
               </div>
             ) : (
-              <DragDropContext onDragStart={() => setIsDragging(true)} onDragEnd={onDragEnd}>
+              <DragDropContext onDragStart={onDragStart} onDragEnd={onDragEnd}>
                 <div className="flex-1 flex gap-4 overflow-x-auto overflow-y-hidden pb-2 scrollbar-thin">
                   {COLUMNS.map((col) => (
                     <div key={col.id} className="flex flex-col min-w-[260px] flex-1 max-w-[450px]">
@@ -1065,6 +1116,12 @@ export default function KanbanPage() {
                                 isGlass={isGlass}
                                 canEdit={can('task.update')}
                                 epic={epicsById[task.epic_id]}
+                                groupCount={groupDrag?.id === task.id ? groupDrag.count : 0}
+                                isGroupFollower={
+                                  !!groupDrag &&
+                                  groupDrag.id !== task.id &&
+                                  selectedIds.has(task.id)
+                                }
                               />
                             ))}
                             {provided.placeholder}

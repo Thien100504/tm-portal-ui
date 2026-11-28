@@ -302,7 +302,7 @@
     "addTask": "Add task",
     "noTask": "No tasks yet",
     "error_title": "Permission Denied",
-    "updateError": "Unable to update status. You might not have permission.",
+    "updateError": "Could not update the status. Please try again.",
     "selectProject": "Please select a project.",
     "columns": {
       "todo": "To Do",
@@ -350,7 +350,9 @@
       "next_week": "🗓️ Next Week",
       "later": "📋 Later",
       "no_deadline": "📭 No Deadline"
-    }
+    },
+    "bulkMovePartial_one": "{{count}} task could not move",
+    "bulkMovePartial_other": "{{count}} tasks could not move"
   },
   "taskDetail": {
     "ai_agree": "👍 Agree",
