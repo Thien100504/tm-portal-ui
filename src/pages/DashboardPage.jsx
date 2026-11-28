@@ -924,16 +924,18 @@ export default function DashboardPage() {
       </AnimatePresence>
 
       {/* Task Detail Modal */}
-      {selectedTask && (
-        <TaskDetailModal
-          task={selectedTask}
-          projectId={selectedTask.project_id}
-          onClose={() => {
-            setSelectedTask(null);
-            qc.invalidateQueries({ queryKey: ['dashboard', 'my-day'] });
-          }}
-        />
-      )}
+      <AnimatePresence>
+        {selectedTask && (
+          <TaskDetailModal
+            task={selectedTask}
+            projectId={selectedTask.project_id}
+            onClose={() => {
+              setSelectedTask(null);
+              qc.invalidateQueries({ queryKey: ['dashboard', 'my-day'] });
+            }}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

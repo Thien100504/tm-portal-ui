@@ -18,6 +18,7 @@ import {
 import { vi, enUS } from 'date-fns/locale';
 import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 
 const WEEKDAYS = {
   vi: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'],
@@ -132,7 +133,8 @@ const DatePicker = forwardRef(function DatePicker(
     const top = spaceBelow >= popH ? rect.bottom + 4 : rect.top - popH - 4;
     const wouldOverflowRight = rect.left + popW > window.innerWidth - 8;
     const left = wouldOverflowRight ? rect.right - popW : rect.left;
-    setPopoverStyle({ top, left, minWidth: popW });
+    // up: opened above the field, so it slides in from below
+    setPopoverStyle({ top, left, minWidth: popW, up: spaceBelow < popH });
   }, []);
 
   const handleOpen = () => {
@@ -222,100 +224,108 @@ const DatePicker = forwardRef(function DatePicker(
       </button>
 
       {/* Calendar popover */}
-      {open &&
-        createPortal(
-          <div
-            ref={popoverRef}
-            style={{
-              position: 'fixed',
-              top: popoverStyle.top,
-              left: popoverStyle.left,
-              minWidth: popoverStyle.minWidth,
-              zIndex: 9999,
-            }}
-            className="rounded-2xl border border-border bg-popover shadow-2xl shadow-black/25 p-4 backdrop-blur-xl"
-          >
-            {/* Month navigation */}
-            <div className="flex items-center justify-between mb-3">
-              <button
-                type="button"
-                onClick={() => setViewDate((d) => subMonths(d, 1))}
-                className="p-1.5 rounded-lg hover:bg-muted transition-colors text-foreground"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <span className="text-sm font-semibold capitalize select-none text-foreground">
-                {format(viewDate, 'MMMM yyyy', { locale })}
-              </span>
-              <button
-                type="button"
-                onClick={() => setViewDate((d) => addMonths(d, 1))}
-                className="p-1.5 rounded-lg hover:bg-muted transition-colors text-foreground"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Weekday headers */}
-            <div className="grid grid-cols-7 mb-1">
-              {WEEKDAYS[isVi ? 'vi' : 'en'].map((d) => (
-                <div
-                  key={d}
-                  className="text-center text-[10px] font-semibold text-muted-foreground py-1 select-none"
+      {createPortal(
+        // Same motion as CustomSelect; kept mounted while closing so it can fade out
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              ref={popoverRef}
+              initial={{ opacity: 0, y: popoverStyle.up ? 6 : -6, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: popoverStyle.up ? 6 : -6, scale: 0.97 }}
+              transition={{ duration: 0.15, ease: 'easeOut' }}
+              style={{
+                position: 'fixed',
+                top: popoverStyle.top,
+                left: popoverStyle.left,
+                minWidth: popoverStyle.minWidth,
+                zIndex: 9999,
+              }}
+              className="rounded-2xl border border-border bg-popover shadow-2xl shadow-black/25 p-4 backdrop-blur-xl"
+            >
+              {/* Month navigation */}
+              <div className="flex items-center justify-between mb-3">
+                <button
+                  type="button"
+                  onClick={() => setViewDate((d) => subMonths(d, 1))}
+                  className="p-1.5 rounded-lg hover:bg-muted transition-colors text-foreground"
                 >
-                  {d}
-                </div>
-              ))}
-            </div>
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <span className="text-sm font-semibold capitalize select-none text-foreground">
+                  {format(viewDate, 'MMMM yyyy', { locale })}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setViewDate((d) => addMonths(d, 1))}
+                  className="p-1.5 rounded-lg hover:bg-muted transition-colors text-foreground"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
 
-            {/* Day grid */}
-            <div className="grid grid-cols-7 gap-0.5">
-              {days.map((day) => {
-                const isSel = selectedDate && isSameDay(day, selectedDate);
-                const isCur = isSameMonth(day, viewDate);
-                const today = isToday(day);
-                return (
-                  <button
-                    key={day.toISOString()}
-                    type="button"
-                    onClick={() => handleDayClick(day)}
-                    className={[
-                      'aspect-square rounded-lg text-[13px] font-medium transition-colors select-none',
-                      isSel
-                        ? 'bg-[color:var(--color-primary)] text-white shadow-sm'
-                        : today
-                          ? 'ring-1 ring-[color:var(--color-primary)] text-[color:var(--color-primary)]'
-                          : isCur
-                            ? 'hover:bg-muted text-foreground'
-                            : 'text-muted-foreground/35 hover:bg-muted/50',
-                    ].join(' ')}
+              {/* Weekday headers */}
+              <div className="grid grid-cols-7 mb-1">
+                {WEEKDAYS[isVi ? 'vi' : 'en'].map((d) => (
+                  <div
+                    key={d}
+                    className="text-center text-[10px] font-semibold text-muted-foreground py-1 select-none"
                   >
-                    {format(day, 'd')}
-                  </button>
-                );
-              })}
-            </div>
+                    {d}
+                  </div>
+                ))}
+              </div>
 
-            {/* Footer */}
-            <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-border">
-              <button
-                type="button"
-                onClick={() => handleDayClick(null)}
-                className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {t('common.clear', 'Clear')}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDayClick(new Date())}
-                className="text-xs font-semibold text-[color:var(--color-primary)] hover:opacity-75 transition-opacity"
-              >
-                {t('common.today', 'Today')}
-              </button>
-            </div>
-          </div>,
-          document.body
-        )}
+              {/* Day grid */}
+              <div className="grid grid-cols-7 gap-0.5">
+                {days.map((day) => {
+                  const isSel = selectedDate && isSameDay(day, selectedDate);
+                  const isCur = isSameMonth(day, viewDate);
+                  const today = isToday(day);
+                  return (
+                    <button
+                      key={day.toISOString()}
+                      type="button"
+                      onClick={() => handleDayClick(day)}
+                      className={[
+                        'aspect-square rounded-lg text-[13px] font-medium transition-colors select-none',
+                        isSel
+                          ? 'bg-[color:var(--color-primary)] text-white shadow-sm'
+                          : today
+                            ? 'ring-1 ring-[color:var(--color-primary)] text-[color:var(--color-primary)]'
+                            : isCur
+                              ? 'hover:bg-muted text-foreground'
+                              : 'text-muted-foreground/35 hover:bg-muted/50',
+                      ].join(' ')}
+                    >
+                      {format(day, 'd')}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Footer */}
+              <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-border">
+                <button
+                  type="button"
+                  onClick={() => handleDayClick(null)}
+                  className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  {t('common.clear', 'Clear')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDayClick(new Date())}
+                  className="text-xs font-semibold text-[color:var(--color-primary)] hover:opacity-75 transition-opacity"
+                >
+                  {t('common.today', 'Today')}
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </div>
   );
 });

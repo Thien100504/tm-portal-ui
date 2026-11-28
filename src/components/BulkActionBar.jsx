@@ -10,10 +10,10 @@ import { useTranslation } from 'react-i18next';
  *   onClear      – called when "Clear selection" is clicked
  *   isDeleting   – shows spinner on delete button while request is in flight
  *   children     – extra action buttons inserted before the divider/delete
+ * Render it as `{count > 0 && <BulkActionBar …/>}` inside <AnimatePresence> so it slides out.
  */
 export default function BulkActionBar({ count, onDelete, onClear, isDeleting, children }) {
   const { t } = useTranslation();
-  if (count === 0) return null;
 
   return (
     <motion.div

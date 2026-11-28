@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -446,16 +447,18 @@ export default function WorkspaceSettingsPage() {
       </div>
 
       {/* ═══════════════════ Role Modal ═══════════════════ */}
-      {roleModal.open && (
-        <RoleModal
-          mode={roleModal.mode}
-          role={roleModal.role}
-          workspaceId={activeWorkspaceId}
-          permissions={permissions}
-          lockAdminPermission={roleModal.mode === 'edit' && roleModal.role?.id === myRoleId}
-          onClose={() => setRoleModal({ open: false, mode: 'create', role: null })}
-        />
-      )}
+      <AnimatePresence>
+        {roleModal.open && (
+          <RoleModal
+            mode={roleModal.mode}
+            role={roleModal.role}
+            workspaceId={activeWorkspaceId}
+            permissions={permissions}
+            lockAdminPermission={roleModal.mode === 'edit' && roleModal.role?.id === myRoleId}
+            onClose={() => setRoleModal({ open: false, mode: 'create', role: null })}
+          />
+        )}
+      </AnimatePresence>
 
       <ConfirmDeleteDialog
         isOpen={!!deleteRoleTarget}

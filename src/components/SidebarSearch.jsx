@@ -131,8 +131,8 @@ export default function SidebarSearch({ isCollapsed, onExpand }) {
         </div>
       </div>
 
-      {isOpen && (
-        <AnimatePresence>
+      <AnimatePresence>
+        {isOpen && (
           <motion.div
             initial={{ opacity: 0, y: 5, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -249,8 +249,8 @@ export default function SidebarSearch({ isCollapsed, onExpand }) {
               )}
             </div>
           </motion.div>
-        </AnimatePresence>
-      )}
+        )}
+      </AnimatePresence>
     </div>
   );
 }
