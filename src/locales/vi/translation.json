@@ -202,7 +202,8 @@
     "error_invalid_target_sprint": "Sprint đích không tồn tại hoặc không còn khả dụng.",
     "error_not_completed": "Sprint chưa được hoàn thành.",
     "error_cannot_delete_active": "Không thể xóa sprint đang hoạt động hoặc đã hoàn thành.",
-    "error_newer_sprint_started": "Chỉ có thể mở lại sprint được bắt đầu gần nhất."
+    "error_newer_sprint_started": "Chỉ có thể mở lại sprint được bắt đầu gần nhất.",
+    "error_not_scrum": "Sprint chỉ dùng cho dự án Scrum. Quản lý dự án có thể chuyển dự án sang Scrum trong \"Sửa dự án\"."
   },
   "automation": {
     "invalid_trigger": "Loại trigger không hợp lệ.",
@@ -1380,12 +1381,13 @@
     "title": "Tính năng này đang tắt",
     "personal_hint": "Workspace cá nhân dành cho một người nên không dùng sprint, roadmap, tự động hoá và thành viên. Hãy dùng workspace nhóm để làm việc cùng nhau.",
     "team_hint": "Quản trị viên workspace có thể bật trong Cài đặt workspace → Tính năng.",
-    "back": "Quay lại bảng công việc"
+    "back": "Quay lại bảng công việc",
+    "not_scrum_hint": "Dự án này làm theo Kanban: công việc chạy liên tục trên bảng, không dùng sprint. Quản lý dự án có thể chuyển sang Scrum trong \"Sửa dự án\"."
   },
   "methodology": {
     "label": "Cách làm việc",
     "kanban": "Kanban",
-    "kanban_hint": "Bảng công việc: task đi qua các cột.",
+    "kanban_hint": "Bảng công việc liên tục: task đi qua các cột, không dùng sprint.",
     "scrum": "Scrum",
     "scrum_hint": "Làm theo sprint vài tuần một lần.",
     "waterfall": "Waterfall",

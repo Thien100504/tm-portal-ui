@@ -406,7 +406,8 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
         icon: GanttChart,
         isChild: true,
       });
-    } else if (featureOn('enable_sprint')) {
+    } else if (currentProject?.methodology === 'scrum' && featureOn('enable_sprint')) {
+      // only Scrum projects run on sprints; Kanban is the board alone
       projectChildren.push({
         to: `/projects/${projectId}/sprints`,
         label: t('sidebar.sprints'),

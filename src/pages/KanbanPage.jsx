@@ -32,7 +32,7 @@ import BulkActionBar from '@/components/BulkActionBar';
 import taskService from '@/services/taskService';
 import projectService from '@/services/projectService';
 import sprintService from '@/services/sprintService';
-import { isFeatureOn } from '@/hooks/useProjectWorkspace';
+import { isFeatureOn, sprintsOn } from '@/hooks/useProjectWorkspace';
 import workspaceService from '@/services/workspaceService';
 import { format } from 'date-fns';
 import { vi } from 'date-fns/locale';
@@ -320,8 +320,8 @@ export default function KanbanPage() {
   // projectWorkspace falls back to the active one, which may have sprints on
   const ownWorkspace = workspaces.find((w) => w.id === projectData?.workspace_id);
   const isWaterfall = projectData?.methodology === 'waterfall';
-  // a Waterfall project runs on phases, not sprints
-  const sprintOn = !!ownWorkspace && isFeatureOn(ownWorkspace, 'enable_sprint') && !isWaterfall;
+  // only a Scrum project runs on sprints (Kanban: the board alone, Waterfall: phases)
+  const sprintOn = !!ownWorkspace && sprintsOn(ownWorkspace, projectData);
   const membersOn = !!ownWorkspace && isFeatureOn(ownWorkspace, 'enable_members');
   if (activeView === 'calendar' && wsSettings.enable_calendar === false) activeView = 'board';
   if (activeView === 'list' && wsSettings.enable_list_view === false) activeView = 'board';
