@@ -6,7 +6,16 @@ import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useForm } from 'react-hook-form';
-import { Plus, FolderKanban, Users, Calendar, Loader2, BarChart3 } from 'lucide-react';
+import {
+  Plus,
+  FolderKanban,
+  Users,
+  Calendar,
+  Loader2,
+  BarChart3,
+  Archive,
+  Trash2,
+} from 'lucide-react';
 import { format } from 'date-fns';
 import { vi, enUS } from 'date-fns/locale';
 import projectService from '@/services/projectService';
@@ -20,6 +29,8 @@ import { useActiveWorkspace } from '@/hooks/useActiveWorkspace';
 import NoWorkspaceState from '@/components/workspaces/NoWorkspaceState';
 import MethodologyPicker from '@/components/MethodologyPicker';
 import { isFeatureOn } from '@/hooks/useProjectWorkspace';
+import ProjectCardMenu from '@/components/projects/ProjectCardMenu';
+import ProjectTrash from '@/components/projects/ProjectTrash';
 
 function CreateProjectModal({ onClose }) {
   const { t } = useTranslation();
@@ -157,11 +168,31 @@ export default function ProjectListPage() {
   const { workspaces, isLoading: workspacesLoading } = useActiveWorkspace();
   const noWorkspace = !workspacesLoading && workspaces.length === 0;
 
-  const { data: projects = [], isLoading } = useQuery({
+  const { data: allProjects = [], isLoading } = useQuery({
     queryKey: ['projects', activeWorkspaceId],
     queryFn: () => projectService.getProjects(activeWorkspaceId),
     enabled: !noWorkspace,
   });
+  // active | archived | trash
+  const [tab, setTab] = useState('active');
+  const activeProjects = allProjects.filter((p) => p.status !== 'archived');
+  const archivedProjects = allProjects.filter((p) => p.status === 'archived');
+  const projects = tab === 'archived' ? archivedProjects : activeProjects;
+  const TABS = [
+    {
+      key: 'active',
+      label: t('project.tabs.active'),
+      icon: FolderKanban,
+      count: activeProjects.length,
+    },
+    {
+      key: 'archived',
+      label: t('project.tabs.archived'),
+      icon: Archive,
+      count: archivedProjects.length,
+    },
+    { key: 'trash', label: t('project.tabs.trash'), icon: Trash2 },
+  ];
 
   return (
     <div className="pb-6 max-w-7xl mx-auto">
@@ -177,8 +208,8 @@ export default function ProjectListPage() {
             </h1>
             <p className="text-sm text-muted-foreground leading-none">
               {t('projectList.active_count', {
-                count: projects.length,
-                defaultValue: `${projects.length} active projects`,
+                count: activeProjects.length,
+                defaultValue: `${activeProjects.length} active projects`,
               })}
             </p>
           </div>
@@ -193,11 +224,39 @@ export default function ProjectListPage() {
         )}
       </div>
 
+      {!noWorkspace && (
+        <div className="mb-5 inline-flex items-center gap-1 rounded-xl border border-border bg-muted/40 p-1">
+          {TABS.map(({ key, label, icon: Icon, count }) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors ${
+                tab === key
+                  ? 'bg-background text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              {label}
+              {count > 0 && <span className="text-[10px] opacity-60">{count}</span>}
+            </button>
+          ))}
+        </div>
+      )}
+
       {noWorkspace ? (
         <NoWorkspaceState />
+      ) : tab === 'trash' ? (
+        <ProjectTrash workspaceId={activeWorkspaceId} />
       ) : isLoading || workspacesLoading ? (
         <div className="flex items-center justify-center py-20">
           <Loader2 className="w-8 h-8 text-[color:var(--color-ai)] animate-spin" />
+        </div>
+      ) : projects.length === 0 && tab === 'archived' ? (
+        <div className="text-center py-16 text-muted-foreground">
+          <Archive className="w-10 h-10 mx-auto mb-3 opacity-30" />
+          <p className="text-sm">{t('project.archive.empty')}</p>
         </div>
       ) : projects.length === 0 ? (
         <motion.div
@@ -224,7 +283,9 @@ export default function ProjectListPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.07 }}
-              className="rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group flex flex-col border-border/50 overflow-hidden"
+              className={`rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group flex flex-col border-border/50 overflow-hidden ${
+                project.status === 'archived' ? 'opacity-75' : ''
+              }`}
               padding="none"
               glass
             >
@@ -263,14 +324,17 @@ export default function ProjectListPage() {
                       {project.description || t('projectList.no_description')}
                     </p>
                   </div>
-                  <Badge
-                    variant="glass"
-                    className={`shrink-0 tracking-widest uppercase border-none text-[9px] px-2 py-0.5 ${STATUS_COLOR[project.status] || STATUS_COLOR.active}`}
-                  >
-                    {project.status === 'active'
-                      ? t('project.status_active')
-                      : t('project.status_archived')}
-                  </Badge>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <Badge
+                      variant="glass"
+                      className={`shrink-0 tracking-widest uppercase border-none text-[9px] px-2 py-0.5 ${STATUS_COLOR[project.status] || STATUS_COLOR.active}`}
+                    >
+                      {project.status === 'archived'
+                        ? t('project.status_archived')
+                        : t('project.status_active')}
+                    </Badge>
+                    <ProjectCardMenu project={project} />
+                  </div>
                 </div>
 
                 {/* Timeline dates (if exist) */}

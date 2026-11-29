@@ -46,6 +46,7 @@ import AssistantSidebar from '@/components/assistant/AssistantSidebar';
 import { useAssistantStore } from '@/store/assistantStore';
 import { useAiStatus } from '@/hooks/useAiStatus';
 import usePomodoroStore from '@/store/usePomodoroStore';
+import ArchivedProjectBanner from '@/components/ArchivedProjectBanner';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -762,6 +763,7 @@ export default function AppLayout() {
                 className="flex-1 overflow-x-hidden overflow-y-auto px-4 py-4 md:px-6 relative"
               >
                 <div className="mx-auto w-full max-w-[1400px]">
+                  {projectId && <ArchivedProjectBanner projectId={projectId} />}
                   <div
                     key={location.pathname}
                     className={motionEnabled ? 'animate-fade-up w-full' : 'w-full'}

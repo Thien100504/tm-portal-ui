@@ -165,7 +165,42 @@
     "invalid_role": "This role cannot be used in this project.",
     "user_not_in_workspace": "This person is not a member of the workspace yet. Invite them to the workspace first.",
     "workspace_forbidden": "You are not a member of this workspace.",
-    "error_scrum_needs_sprints": "Scrum needs sprints, which this workspace does not use."
+    "error_scrum_needs_sprints": "Scrum needs sprints, which this workspace does not use.",
+    "tabs": {
+      "active": "Active",
+      "archived": "Archived",
+      "trash": "Trash"
+    },
+    "menu": {
+      "label": "Options for project {{name}}"
+    },
+    "archive": {
+      "action": "Archive",
+      "restore": "Restore",
+      "done": "Project archived",
+      "restored": "Project restored",
+      "banner": "This project is archived: it can only be viewed, nothing can be added or changed.",
+      "empty": "No archived projects."
+    },
+    "trash": {
+      "action": "Move to trash",
+      "confirm_title": "Move to trash?",
+      "confirm_body": "\"{{name}}\" will disappear from the lists. You can restore it from the Trash for 30 days; after that the project and all its tasks are deleted for good.",
+      "moved": "\"{{name}}\" moved to the trash",
+      "hint": "Projects in the trash are deleted for good after 30 days. Only project owners and workspace admins see and manage them here.",
+      "empty": "The trash is empty.",
+      "deleted_on": "Deleted {{date}} by {{name}}",
+      "days_left_one": "deleted for good in {{count}} day",
+      "days_left_other": "deleted for good in {{count}} days",
+      "restore": "Restore",
+      "restored": "\"{{name}}\" restored",
+      "delete_forever": "Delete permanently",
+      "deleted": "\"{{name}}\" deleted permanently",
+      "forever_body": "Permanently delete \"{{name}}\" with all its tasks, comments, sprints, phases, epics, automation rules and AI chats."
+    },
+    "archived": "This project is archived: it can only be viewed. A project manager can restore it from the Projects page (Archived tab).",
+    "not_in_trash": "This project is not in the trash.",
+    "confirm_name_mismatch": "The project name you typed does not match."
   },
   "user": {
     "not_found": "User not found."
