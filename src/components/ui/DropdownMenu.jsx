@@ -136,7 +136,9 @@ export function DropdownMenu({
                   className
                 )}
               >
-                {content}
+                {typeof content === 'function'
+                  ? content({ close: () => setIsOpen(false) })
+                  : content}
               </motion.div>
             )}
           </AnimatePresence>,

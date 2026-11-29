@@ -172,7 +172,41 @@
     "invalid_role": "Không dùng được vai trò này trong dự án.",
     "user_not_in_workspace": "Người này chưa là thành viên workspace. Hãy mời vào workspace trước.",
     "workspace_forbidden": "Bạn không phải thành viên của workspace này.",
-    "error_scrum_needs_sprints": "Scrum cần sprint, mà workspace này không dùng sprint."
+    "error_scrum_needs_sprints": "Scrum cần sprint, mà workspace này không dùng sprint.",
+    "tabs": {
+      "active": "Đang hoạt động",
+      "archived": "Lưu trữ",
+      "trash": "Thùng rác"
+    },
+    "menu": {
+      "label": "Tuỳ chọn cho dự án {{name}}"
+    },
+    "archive": {
+      "action": "Lưu trữ",
+      "restore": "Khôi phục",
+      "done": "Đã lưu trữ dự án",
+      "restored": "Đã khôi phục dự án",
+      "banner": "Dự án đã được lưu trữ: chỉ xem, không thêm hay sửa được gì.",
+      "empty": "Chưa có dự án nào được lưu trữ."
+    },
+    "trash": {
+      "action": "Chuyển vào thùng rác",
+      "confirm_title": "Chuyển vào thùng rác?",
+      "confirm_body": "Dự án \"{{name}}\" sẽ biến khỏi danh sách. Bạn có thể khôi phục trong Thùng rác trong 30 ngày; sau đó dự án và toàn bộ task bị xoá vĩnh viễn.",
+      "moved": "Đã chuyển \"{{name}}\" vào thùng rác",
+      "hint": "Dự án trong thùng rác tự xoá vĩnh viễn sau 30 ngày. Chỉ chủ dự án hoặc quản trị workspace thấy và thao tác ở đây.",
+      "empty": "Thùng rác trống.",
+      "deleted_on": "Xoá lúc {{date}} bởi {{name}}",
+      "days_left_other": "tự xoá vĩnh viễn sau {{count}} ngày",
+      "restore": "Khôi phục",
+      "restored": "Đã khôi phục \"{{name}}\"",
+      "delete_forever": "Xoá vĩnh viễn",
+      "deleted": "Đã xoá vĩnh viễn \"{{name}}\"",
+      "forever_body": "Xoá vĩnh viễn dự án \"{{name}}\" cùng mọi task, bình luận, sprint, giai đoạn, epic, quy tắc tự động và cuộc trò chuyện AI của nó."
+    },
+    "archived": "Dự án đã được lưu trữ: chỉ xem. Quản lý dự án có thể khôi phục ở trang Dự án (tab Lưu trữ).",
+    "not_in_trash": "Dự án không nằm trong thùng rác.",
+    "confirm_name_mismatch": "Tên dự án nhập vào không khớp."
   },
   "user": {
     "not_found": "Không tìm thấy người dùng."

@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import projectService from '@/services/projectService';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
-import CustomSelect from '@/components/ui/CustomSelect';
 import DatePicker from '@/components/ui/DatePicker';
 import MethodologyPicker from '@/components/MethodologyPicker';
 import { useProjectWorkspace } from '@/hooks/useProjectWorkspace';
@@ -127,20 +126,6 @@ export default function EditProjectModal({ project, onClose }) {
             {...register('telegram_chat_id')}
             placeholder="-5171357396"
             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-[13px] focus:outline-none focus:border-[color:var(--color-ai)] focus:ring-1 focus:ring-[color:var(--color-ai)] transition-all"
-          />
-        </div>
-
-        <div>
-          <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1.5">
-            {t('project.status')}
-          </label>
-          <CustomSelect
-            options={[
-              { value: 'active', label: t('project.status_active') },
-              { value: 'archived', label: t('project.status_archived') },
-            ]}
-            value={watch('status')}
-            onChange={(val) => setValue('status', val)}
           />
         </div>
 

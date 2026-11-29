@@ -347,6 +347,14 @@ export default function KanbanPage() {
   const { themeStyle } = useTheme();
   const isGlass = themeStyle === 'glass';
   const [addingIn, setAddingIn] = useState(null);
+  // an archived project can only be viewed: say so instead of opening the form
+  const startAdding = (status) => {
+    if (projectData?.status === 'archived') {
+      toast.info(t('project.archive.banner'));
+      return;
+    }
+    setAddingIn(status);
+  };
   const [initialDeadline, setInitialDeadline] = useState(null);
   const [rollbackTaskId, setRollbackTaskId] = useState(null);
   const [isMembersModalOpen, setIsMembersModalOpen] = useState(false);
@@ -1113,7 +1121,7 @@ export default function KanbanPage() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => setAddingIn(col.id)}
+                            onClick={() => startAdding(col.id)}
                             className="h-6 w-6 text-muted-foreground hover:text-foreground"
                           >
                             <Plus className="w-4 h-4" />
@@ -1235,7 +1243,7 @@ export default function KanbanPage() {
                   can('task.create')
                     ? (date) => {
                         setInitialDeadline(format(date, 'yyyy-MM-dd'));
-                        setAddingIn('todo');
+                        startAdding('todo');
                       }
                     : undefined
                 }
