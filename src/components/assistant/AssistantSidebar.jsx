@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
 import { differenceInCalendarDays } from 'date-fns';
+import { randomId } from '@/lib/clientId';
 import {
   ArrowLeft,
   Bot,
@@ -337,10 +338,10 @@ function ChatView({
       if (!content || streaming) return;
       setInput('');
       setStreaming(true);
-      const assistantId = crypto.randomUUID();
+      const assistantId = randomId();
       setMessages((prev) => [
         ...prev,
-        { id: crypto.randomUUID(), role: 'user', content },
+        { id: randomId(), role: 'user', content },
         { id: assistantId, role: 'assistant', content: '' },
       ]);
       const show = (value, actions) =>

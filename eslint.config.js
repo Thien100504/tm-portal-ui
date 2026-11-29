@@ -47,6 +47,15 @@ export default [
         },
       ],
       'no-empty': 'warn',
+      // undefined on plain HTTP (the VM): sending a chat message threw there
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'crypto',
+          property: 'randomUUID',
+          message: 'Not available on plain HTTP; use randomId() from @/lib/clientId.',
+        },
+      ],
     },
   },
   prettierConfig,
