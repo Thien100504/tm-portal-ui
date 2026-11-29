@@ -34,6 +34,7 @@ import { toast } from 'sonner';
 import { useActiveWorkspace } from '@/hooks/useActiveWorkspace';
 import NoWorkspaceState from '@/components/workspaces/NoWorkspaceState';
 import PomodoroWidget from '@/components/PomodoroWidget';
+import VersionBadge from '@/components/VersionBadge';
 
 // ── Helpers ─────────────────────────────────────────────────────────
 
@@ -195,12 +196,13 @@ export default function DashboardPage() {
             </span>{' '}
             👋
           </h1>
-          <p className="text-muted-foreground text-xs mt-0.5">
+          <p className="text-muted-foreground text-xs mt-0.5 flex flex-wrap items-center gap-2">
             {activeTab === 'my_day'
               ? t('dashboard.my_day_subtitle')
               : isAdmin
                 ? t('dashboard.admin_subtitle')
                 : t('dashboard.user_subtitle')}
+            <VersionBadge />
           </p>
         </motion.div>
 
