@@ -38,7 +38,8 @@
     "joined": "Ngày tham gia",
     "error_occurred": "Đã xảy ra lỗi",
     "clear": "Xóa",
-    "version_tooltip": "UI {{ui}} · API {{api}}"
+    "version_tooltip": "UI {{ui}} · API {{api}}",
+    "version_label": "Phiên bản {{version}}"
   },
   "sidebar": {
     "dashboard": "Tổng quan",

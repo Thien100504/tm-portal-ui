@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
 import { useLocation, Link, useNavigate, useOutlet } from 'react-router-dom';
-import { flushSync } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sun,
@@ -48,6 +47,7 @@ import { useAiStatus } from '@/hooks/useAiStatus';
 import usePomodoroStore from '@/store/usePomodoroStore';
 import ArchivedProjectBanner from '@/components/ArchivedProjectBanner';
 import AvatarFace from '@/components/ui/AvatarFace';
+import { switchLanguage } from '@/lib/switchLanguage';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -564,20 +564,7 @@ function TopBar({ onMenuClick }) {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => {
-                const newLang = i18n.language === 'vi' ? 'en' : 'vi';
-                if (document.startViewTransition && motionEnabled) {
-                  document.documentElement.classList.add('is-transitioning');
-                  const transition = document.startViewTransition(() => {
-                    flushSync(() => i18n.changeLanguage(newLang));
-                  });
-                  transition.finished.finally(() => {
-                    document.documentElement.classList.remove('is-transitioning');
-                  });
-                } else {
-                  i18n.changeLanguage(newLang);
-                }
-              }}
+              onClick={() => switchLanguage(motionEnabled)}
               className="w-8 h-8 rounded-lg text-[11px] font-bold text-muted-foreground hover:text-foreground hover:bg-background shadow-sm uppercase transition-colors"
               aria-label="Change language"
             >

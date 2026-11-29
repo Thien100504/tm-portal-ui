@@ -13,10 +13,11 @@ import { Button } from '@/components/ui/Button';
 import { toast } from 'sonner';
 import { getApiError } from '@/lib/apiError';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
+import { switchLanguage } from '@/lib/switchLanguage';
 
 export default function LoginPage() {
   const { loginAsync } = useAuth();
-  const { theme, toggleTheme, themeStyle } = useTheme();
+  const { theme, toggleTheme, themeStyle, motion: motionEnabled } = useTheme();
   const { t, i18n } = useTranslation();
   const [globalError, setGlobalError] = useState('');
   // too many wrong passwords: locked until this time (ms), from Retry-After
@@ -91,7 +92,7 @@ export default function LoginPage() {
         <Button
           variant="outline"
           size="icon"
-          onClick={() => i18n.changeLanguage(i18n.language === 'vi' ? 'en' : 'vi')}
+          onClick={() => switchLanguage(motionEnabled)}
           className={`w-9 h-9 text-[11px] font-bold uppercase transition-all shadow-sm ${isGlass ? 'bg-card/50 backdrop-blur-md' : 'bg-card'}`}
           title="Change language"
         >

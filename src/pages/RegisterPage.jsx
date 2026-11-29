@@ -21,11 +21,12 @@ import MouseGlowBackground from '@/components/MouseGlowBackground';
 import { Button } from '@/components/ui/Button';
 import { getApiError } from '@/lib/apiError';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
+import { switchLanguage } from '@/lib/switchLanguage';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
   const { registerAsync } = useAuth();
-  const { theme, toggleTheme, themeStyle } = useTheme();
+  const { theme, toggleTheme, themeStyle, motion: motionEnabled } = useTheme();
   const { t, i18n } = useTranslation();
   const [globalError, setGlobalError] = useState('');
   const isGlass = themeStyle === 'glass';
@@ -81,7 +82,7 @@ export default function RegisterPage() {
         <Button
           variant="outline"
           size="icon"
-          onClick={() => i18n.changeLanguage(i18n.language === 'vi' ? 'en' : 'vi')}
+          onClick={() => switchLanguage(motionEnabled)}
           className={`w-9 h-9 text-[11px] font-bold uppercase transition-all shadow-sm ${isGlass ? 'bg-card/50 backdrop-blur-md' : 'bg-card'}`}
           title="Change language"
         >
