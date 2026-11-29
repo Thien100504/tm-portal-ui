@@ -116,6 +116,13 @@
     "google_invalid_token": "Phiên đăng nhập Google không hợp lệ hoặc đã hết hạn. Vui lòng thử lại.",
     "google_email_unverified": "Email của tài khoản Google này chưa được Google xác minh.",
     "google_account_mismatch": "Email này đã liên kết với một tài khoản Google khác.",
+    "google_signin": "Đăng nhập bằng Google",
+    "google_signup": "Đăng ký bằng Google",
+    "google_not_registered": "Tài khoản Google này chưa đăng ký. Hãy đăng ký bằng Google trước, hoặc đăng nhập bằng mật khẩu rồi liên kết Google trong Hồ sơ.",
+    "google_email_registered": "Email này đã có tài khoản. Hãy đăng nhập bằng mật khẩu, rồi liên kết Google trong Hồ sơ → Bảo mật.",
+    "google_already_linked": "Tài khoản Google này đã liên kết với một tài khoản TaskManager khác.",
+    "google_unlink_needs_password": "Hãy đặt mật khẩu trước khi huỷ liên kết Google, nếu không bạn sẽ không đăng nhập được.",
+    "google_needs_https": "Đăng nhập bằng Google chỉ dùng được khi mở trang bằng địa chỉ https://.",
     "attempts_left_other": "Email hoặc mật khẩu không đúng. Còn {{count}} lần thử, sai tiếp sẽ bị khoá đăng nhập 15 phút.",
     "account_locked_short": "Đăng nhập bị khoá tạm thời vì nhập sai mật khẩu 5 lần liên tiếp.",
     "try_again_in": "Thử lại sau {{time}}",
@@ -169,7 +176,41 @@
     "invalid_role": "Không dùng được vai trò này trong dự án.",
     "user_not_in_workspace": "Người này chưa là thành viên workspace. Hãy mời vào workspace trước.",
     "workspace_forbidden": "Bạn không phải thành viên của workspace này.",
-    "error_scrum_needs_sprints": "Scrum cần sprint, mà workspace này không dùng sprint."
+    "error_scrum_needs_sprints": "Scrum cần sprint, mà workspace này không dùng sprint.",
+    "tabs": {
+      "active": "Đang hoạt động",
+      "archived": "Lưu trữ",
+      "trash": "Thùng rác"
+    },
+    "menu": {
+      "label": "Tuỳ chọn cho dự án {{name}}"
+    },
+    "archive": {
+      "action": "Lưu trữ",
+      "restore": "Khôi phục",
+      "done": "Đã lưu trữ dự án",
+      "restored": "Đã khôi phục dự án",
+      "banner": "Dự án đã được lưu trữ: chỉ xem, không thêm hay sửa được gì.",
+      "empty": "Chưa có dự án nào được lưu trữ."
+    },
+    "trash": {
+      "action": "Chuyển vào thùng rác",
+      "confirm_title": "Chuyển vào thùng rác?",
+      "confirm_body": "Dự án \"{{name}}\" sẽ biến khỏi danh sách. Bạn có thể khôi phục trong Thùng rác trong 30 ngày; sau đó dự án và toàn bộ task bị xoá vĩnh viễn.",
+      "moved": "Đã chuyển \"{{name}}\" vào thùng rác",
+      "hint": "Dự án trong thùng rác tự xoá vĩnh viễn sau 30 ngày. Chỉ chủ dự án hoặc quản trị workspace thấy và thao tác ở đây.",
+      "empty": "Thùng rác trống.",
+      "deleted_on": "Xoá lúc {{date}} bởi {{name}}",
+      "days_left_other": "tự xoá vĩnh viễn sau {{count}} ngày",
+      "restore": "Khôi phục",
+      "restored": "Đã khôi phục \"{{name}}\"",
+      "delete_forever": "Xoá vĩnh viễn",
+      "deleted": "Đã xoá vĩnh viễn \"{{name}}\"",
+      "forever_body": "Xoá vĩnh viễn dự án \"{{name}}\" cùng mọi task, bình luận, sprint, giai đoạn, epic, quy tắc tự động và cuộc trò chuyện AI của nó."
+    },
+    "archived": "Dự án đã được lưu trữ: chỉ xem. Quản lý dự án có thể khôi phục ở trang Dự án (tab Lưu trữ).",
+    "not_in_trash": "Dự án không nằm trong thùng rác.",
+    "confirm_name_mismatch": "Tên dự án nhập vào không khớp."
   },
   "user": {
     "not_found": "Không tìm thấy người dùng."
@@ -206,7 +247,8 @@
     "error_invalid_target_sprint": "Sprint đích không tồn tại hoặc không còn khả dụng.",
     "error_not_completed": "Sprint chưa được hoàn thành.",
     "error_cannot_delete_active": "Không thể xóa sprint đang hoạt động hoặc đã hoàn thành.",
-    "error_newer_sprint_started": "Chỉ có thể mở lại sprint được bắt đầu gần nhất."
+    "error_newer_sprint_started": "Chỉ có thể mở lại sprint được bắt đầu gần nhất.",
+    "error_not_scrum": "Sprint chỉ dùng cho dự án Scrum. Quản lý dự án có thể chuyển dự án sang Scrum trong \"Sửa dự án\"."
   },
   "automation": {
     "invalid_trigger": "Loại trigger không hợp lệ.",
@@ -1176,8 +1218,15 @@
     "password_mismatch": "Mật khẩu không khớp",
     "update_success": "Cập nhật hồ sơ thành công",
     "update_error": "Cập nhật hồ sơ thất bại",
-    "google_linked": "Đã liên kết với Google ({{email}}). Bạn có thể đăng nhập bằng nút Google.",
-    "password_hint_google": "Tài khoản tạo bằng Google chưa có mật khẩu. Đặt mật khẩu để đăng nhập được cả bằng email."
+    "password_hint_google": "Tài khoản tạo bằng Google chưa có mật khẩu. Đặt mật khẩu để đăng nhập được cả bằng email.",
+    "google_title": "Đăng nhập bằng Google",
+    "google_linked_ok": "Đã liên kết với tài khoản Google: bạn đăng nhập được bằng Google hoặc mật khẩu.",
+    "google_linked_only": "Đã liên kết với tài khoản Google. Đặt mật khẩu bên dưới nếu muốn đăng nhập cả bằng email (và để có thể huỷ liên kết).",
+    "google_not_linked": "Liên kết tài khoản Google để đăng nhập nhanh bằng nút \"Đăng nhập bằng Google\".",
+    "google_link": "Liên kết Google",
+    "google_unlink": "Huỷ liên kết",
+    "google_link_done": "Đã liên kết Google",
+    "google_unlink_done": "Đã huỷ liên kết Google"
   },
   "ai_metrics": {
     "reject_confirm": "Từ chối kết quả phân rã này và xóa các subtask AI đã tạo?",
@@ -1384,12 +1433,13 @@
     "title": "Tính năng này đang tắt",
     "personal_hint": "Workspace cá nhân dành cho một người nên không dùng sprint, roadmap, tự động hoá và thành viên. Hãy dùng workspace nhóm để làm việc cùng nhau.",
     "team_hint": "Quản trị viên workspace có thể bật trong Cài đặt workspace → Tính năng.",
-    "back": "Quay lại bảng công việc"
+    "back": "Quay lại bảng công việc",
+    "not_scrum_hint": "Dự án này làm theo Kanban: công việc chạy liên tục trên bảng, không dùng sprint. Quản lý dự án có thể chuyển sang Scrum trong \"Sửa dự án\"."
   },
   "methodology": {
     "label": "Cách làm việc",
     "kanban": "Kanban",
-    "kanban_hint": "Bảng công việc: task đi qua các cột.",
+    "kanban_hint": "Bảng công việc liên tục: task đi qua các cột, không dùng sprint.",
     "scrum": "Scrum",
     "scrum_hint": "Làm theo sprint vài tuần một lần.",
     "waterfall": "Waterfall",

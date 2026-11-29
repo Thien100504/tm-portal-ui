@@ -22,6 +22,14 @@ export function isFeatureOn(workspace, key) {
 }
 
 /**
+ * Sprints are Scrum's: a Kanban project is continuous flow on its board and a
+ * Waterfall project runs on phases. The workspace must have sprints on too.
+ */
+export function sprintsOn(workspace, project) {
+  return isFeatureOn(workspace, 'enable_sprint') && project?.methodology === 'scrum';
+}
+
+/**
  * The workspace a project belongs to (not necessarily the active one), and its
  * feature flags. Shares the ['workspaces'] and ['project', id] queries with the pages.
  */
@@ -39,7 +47,10 @@ export function useProjectWorkspace(projectId) {
   const workspace = workspaces.find((w) => w.id === project?.workspace_id);
   return {
     workspace,
+    project,
     isLoading: workspacesLoading || (!!projectId && projectLoading),
-    isOn: (key) => isFeatureOn(workspace, key),
+    // sprints also depend on the project's way of working
+    isOn: (key) =>
+      key === 'enable_sprint' ? sprintsOn(workspace, project) : isFeatureOn(workspace, key),
   };
 }

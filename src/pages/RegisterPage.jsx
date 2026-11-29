@@ -250,7 +250,7 @@ export default function RegisterPage() {
           </Button>
         </form>
 
-        <GoogleSignInButton text="signup_with" />
+        <GoogleSignInButton mode="signup" />
 
         <div className="mt-6 text-center text-[12px] text-muted-foreground">
           <Link

@@ -43,8 +43,36 @@ const projectService = {
     return res.data;
   },
 
+  // Move to the trash: restorable for 30 days, then deleted for good
   async deleteProject(projectId) {
     await api.delete(`/projects/${projectId}`);
+  },
+
+  // Archived = view only, left out of the dashboard and reminders
+  async archiveProject(projectId) {
+    const res = await api.post(`/projects/${projectId}/archive`);
+    return res.data;
+  },
+
+  async unarchiveProject(projectId) {
+    const res = await api.post(`/projects/${projectId}/unarchive`);
+    return res.data;
+  },
+
+  async getTrash(workspaceId) {
+    const res = await api.get('/projects/trash', {
+      params: workspaceId ? { workspace_id: workspaceId } : {},
+    });
+    return res.data;
+  },
+
+  async restoreProject(projectId) {
+    await api.post(`/projects/${projectId}/restore`);
+  },
+
+  // Cannot be undone: the project and everything in it
+  async deleteProjectForever(projectId, confirmName) {
+    await api.delete(`/projects/${projectId}/permanent`, { params: { confirm: confirmName } });
   },
 
   async addMember(projectId, userId, roleId, projectRole = 'member') {
