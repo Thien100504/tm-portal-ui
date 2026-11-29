@@ -268,7 +268,11 @@
       "commented_on": "{{title}}",
       "unblocked": "🚀 Task unblocked: {{title}}",
       "unblocked_message": "All dependencies are done. You can start now!",
-      "generic": "📋 {{title}}"
+      "generic": "📋 {{title}}",
+      "due_soon": "⏰ Due within 24 hours: {{title}}",
+      "due_soon_message": "Deadline: {{deadline}} (UTC)",
+      "overdue": "🔥 Overdue: {{title}}",
+      "overdue_message": "The deadline was {{deadline}} (UTC)"
     },
     "project": {
       "member_added": "📥 Added to project: {{name}}",
