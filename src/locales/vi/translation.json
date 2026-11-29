@@ -115,7 +115,11 @@
     "google_disabled": "Máy chủ chưa bật đăng nhập bằng Google.",
     "google_invalid_token": "Phiên đăng nhập Google không hợp lệ hoặc đã hết hạn. Vui lòng thử lại.",
     "google_email_unverified": "Email của tài khoản Google này chưa được Google xác minh.",
-    "google_account_mismatch": "Email này đã liên kết với một tài khoản Google khác."
+    "google_account_mismatch": "Email này đã liên kết với một tài khoản Google khác.",
+    "attempts_left_other": "Email hoặc mật khẩu không đúng. Còn {{count}} lần thử, sai tiếp sẽ bị khoá đăng nhập 15 phút.",
+    "account_locked_short": "Đăng nhập bị khoá tạm thời vì nhập sai mật khẩu 5 lần liên tiếp.",
+    "try_again_in": "Thử lại sau {{time}}",
+    "account_disabled_notice": "Tài khoản của bạn đã bị quản trị viên khoá nên đã được đăng xuất. Hãy liên hệ quản trị viên để mở lại."
   },
   "password": {
     "requires_uppercase": "Mật khẩu phải chứa ít nhất một chữ hoa.",

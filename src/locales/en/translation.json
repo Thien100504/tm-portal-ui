@@ -115,7 +115,12 @@
     "google_disabled": "Google sign-in is not enabled on this server.",
     "google_invalid_token": "The Google sign-in is invalid or has expired. Please try again.",
     "google_email_unverified": "Google has not verified the email of this Google account.",
-    "google_account_mismatch": "This email is already linked to a different Google account."
+    "google_account_mismatch": "This email is already linked to a different Google account.",
+    "attempts_left_one": "Wrong email or password. {{count}} try left before sign-in is locked for 15 minutes.",
+    "attempts_left_other": "Wrong email or password. {{count}} tries left before sign-in is locked for 15 minutes.",
+    "account_locked_short": "Sign-in is temporarily locked after 5 wrong passwords in a row.",
+    "try_again_in": "Try again in {{time}}",
+    "account_disabled_notice": "Your account was disabled by an administrator, so you were signed out. Contact the administrator to have it enabled again."
   },
   "password": {
     "requires_uppercase": "Password must contain at least one uppercase letter.",
