@@ -151,11 +151,20 @@ export default function ProfilePage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6 p-5">
+            {user?.google_linked && (
+              <p className="text-[12px] text-muted-foreground">
+                {t('profile.google_linked', { email: user.email })}
+              </p>
+            )}
             <Field
               label={t('profile.new_password', { defaultValue: 'New Password' })}
-              hint={t('profile.password_hint', {
-                defaultValue: 'Leave blank to keep current password.',
-              })}
+              hint={
+                user?.has_password === false
+                  ? t('profile.password_hint_google')
+                  : t('profile.password_hint', {
+                      defaultValue: 'Leave blank to keep current password.',
+                    })
+              }
             >
               <input
                 type="password"
