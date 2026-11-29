@@ -39,7 +39,7 @@ import CustomSelect from '@/components/ui/CustomSelect';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { ConfirmDeleteDialog } from '@/components/ui/ConfirmDeleteDialog';
-import { useActiveWorkspace } from '@/hooks/useActiveWorkspace';
+import { useProjectWorkspace } from '@/hooks/useProjectWorkspace';
 import { useProjectPermissions } from '@/hooks/useProjectPermissions';
 import { useTaskHierarchy } from '@/hooks/useTaskHierarchy';
 import { getApiError } from '@/lib/apiError';
@@ -53,7 +53,8 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
   const isGlass = themeStyle === 'glass';
   const dateFnsLocale = i18n.language === 'vi' ? vi : enUS;
   const qc = useQueryClient();
-  const { settings } = useActiveWorkspace();
+  // the project's own workspace (not the active one), with the personal defaults
+  const { isOn } = useProjectWorkspace(projectId);
   const { can } = useProjectPermissions(projectId);
   const { epicsById, tasksById, epicOptions, storyOptionsFor } = useTaskHierarchy(projectId);
   const [comment, setComment] = useState('');
@@ -815,7 +816,7 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
                     )}
                   </div>
 
-                  {settings.enable_members !== false && (
+                  {isOn('enable_members') && (
                     <div className="bg-muted/30 border border-border/60 rounded-lg p-3">
                       <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
                         <UserIcon className="w-3.5 h-3.5" /> {t('taskDetail.assignee')}
@@ -845,10 +846,9 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
                     </div>
                   )}
 
-                  {(settings.enable_story_points !== false ||
-                    settings.enable_time_tracking !== false) && (
+                  {(isOn('enable_story_points') || isOn('enable_time_tracking')) && (
                     <div className="bg-muted/30 border border-border/60 rounded-lg p-3 relative group flex flex-col gap-3">
-                      {settings.enable_story_points !== false && (
+                      {isOn('enable_story_points') && (
                         <div>
                           <div className="flex items-center justify-between mb-1.5">
                             <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
@@ -908,12 +908,11 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
                         </div>
                       )}
 
-                      {settings.enable_story_points !== false &&
-                        settings.enable_time_tracking !== false && (
-                          <div className="h-px bg-border/50 -mx-3" />
-                        )}
+                      {isOn('enable_story_points') && isOn('enable_time_tracking') && (
+                        <div className="h-px bg-border/50 -mx-3" />
+                      )}
 
-                      {settings.enable_time_tracking !== false && (
+                      {isOn('enable_time_tracking') && (
                         <div>
                           <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
                             <Clock className="w-3.5 h-3.5" /> {t('taskDetail.estimated_hours')}

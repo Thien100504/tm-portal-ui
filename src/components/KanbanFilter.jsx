@@ -15,7 +15,13 @@ import { Button } from '@/components/ui/Button';
 import TaskTypeBadge from '@/components/ui/TaskTypeBadge';
 import { TASK_TYPES } from '@/lib/taskTypes';
 
-export default function KanbanFilter({ filters, setFilters, members, sprints = [] }) {
+export default function KanbanFilter({
+  filters,
+  setFilters,
+  members,
+  sprints = [],
+  showAssignees = true,
+}) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -224,57 +230,59 @@ export default function KanbanFilter({ filters, setFilters, members, sprints = [
                 </div>
               </div>
 
-              {/* Assignees */}
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">
-                  {t('kanban.assignee')}
-                </label>
-                <div className="flex flex-col gap-1">
-                  <button
-                    onClick={() => toggleAssignee('unassigned')}
-                    className={`flex items-center justify-between px-2 py-1.5 rounded-md text-xs transition-colors ${
-                      (filters.assignees || []).includes('unassigned')
-                        ? 'bg-[color:var(--color-ai)]/10 text-[color:var(--color-ai)] font-medium'
-                        : 'hover:bg-muted text-foreground'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className="w-5 h-5 rounded-full border border-dashed border-muted-foreground/50 flex items-center justify-center">
-                        <UserIcon className="w-3 h-3 text-muted-foreground/50" />
-                      </div>
-                      <span>{t('kanban.unassigned')}</span>
-                    </div>
-                    {(filters.assignees || []).includes('unassigned') && (
-                      <Check className="w-3.5 h-3.5" />
-                    )}
-                  </button>
-
-                  {members.map((m) => {
-                    const isActive = (filters.assignees || []).includes(m.user_id);
-                    return (
-                      <button
-                        key={m.user_id}
-                        onClick={() => toggleAssignee(m.user_id)}
-                        className={`flex items-center justify-between px-2 py-1.5 rounded-md text-xs transition-colors ${
-                          isActive
-                            ? 'bg-[color:var(--color-ai)]/10 text-[color:var(--color-ai)] font-medium'
-                            : 'hover:bg-muted text-foreground'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2">
-                          <div className="w-5 h-5 rounded-full bg-gradient-to-tr from-primary to-ai text-[9px] font-bold text-white flex items-center justify-center shadow-sm uppercase">
-                            {m.user?.full_name?.charAt(0) || 'U'}
-                          </div>
-                          <span className="truncate max-w-[150px]">
-                            {m.user?.full_name || m.user?.email}
-                          </span>
+              {/* Assignees (hidden in a personal workspace) */}
+              {showAssignees && (
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">
+                    {t('kanban.assignee')}
+                  </label>
+                  <div className="flex flex-col gap-1">
+                    <button
+                      onClick={() => toggleAssignee('unassigned')}
+                      className={`flex items-center justify-between px-2 py-1.5 rounded-md text-xs transition-colors ${
+                        (filters.assignees || []).includes('unassigned')
+                          ? 'bg-[color:var(--color-ai)]/10 text-[color:var(--color-ai)] font-medium'
+                          : 'hover:bg-muted text-foreground'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <div className="w-5 h-5 rounded-full border border-dashed border-muted-foreground/50 flex items-center justify-center">
+                          <UserIcon className="w-3 h-3 text-muted-foreground/50" />
                         </div>
-                        {isActive && <Check className="w-3.5 h-3.5" />}
-                      </button>
-                    );
-                  })}
+                        <span>{t('kanban.unassigned')}</span>
+                      </div>
+                      {(filters.assignees || []).includes('unassigned') && (
+                        <Check className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+
+                    {members.map((m) => {
+                      const isActive = (filters.assignees || []).includes(m.user_id);
+                      return (
+                        <button
+                          key={m.user_id}
+                          onClick={() => toggleAssignee(m.user_id)}
+                          className={`flex items-center justify-between px-2 py-1.5 rounded-md text-xs transition-colors ${
+                            isActive
+                              ? 'bg-[color:var(--color-ai)]/10 text-[color:var(--color-ai)] font-medium'
+                              : 'hover:bg-muted text-foreground'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <div className="w-5 h-5 rounded-full bg-gradient-to-tr from-primary to-ai text-[9px] font-bold text-white flex items-center justify-center shadow-sm uppercase">
+                              {m.user?.full_name?.charAt(0) || 'U'}
+                            </div>
+                            <span className="truncate max-w-[150px]">
+                              {m.user?.full_name || m.user?.email}
+                            </span>
+                          </div>
+                          {isActive && <Check className="w-3.5 h-3.5" />}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Sprint filter — only shown when the project has sprints */}
               {sprints.length > 0 && (

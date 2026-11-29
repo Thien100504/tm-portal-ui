@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { createContext, useContext, useMemo, useState } from 'react';
 import PriorityBadge from '@/components/ui/PriorityBadge';
 import TaskTypeBadge from '@/components/ui/TaskTypeBadge';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +21,9 @@ import {
 import { StatusBadge } from '@/components/ui/StatusBadge';
 
 // ─── Group metadata ───────────────────────────────────────────────────────────
+// Whether the list has an assignee column (not in a personal workspace)
+const AssigneeColumn = createContext(true);
+
 const GROUPS = [
   {
     key: 'overdue',
@@ -122,6 +125,7 @@ function TaskRow({
   membersMap,
   locale,
 }) {
+  const showAssignee = useContext(AssigneeColumn);
   const isOverdue = task.deadline && new Date(task.deadline) < new Date() && task.status !== 'done';
   const assignee = membersMap?.[task.assignee_id];
   const assigneeName = assignee?.full_name || assignee?.email;
@@ -212,9 +216,11 @@ function TaskRow({
       </div>
 
       {/* ── Col 5: Assignee ──────────────────────────── 40px */}
-      <div className="shrink-0 w-10 hidden sm:flex items-center justify-center">
-        <Avatar name={assigneeName} />
-      </div>
+      {showAssignee && (
+        <div className="shrink-0 w-10 hidden sm:flex items-center justify-center">
+          <Avatar name={assigneeName} />
+        </div>
+      )}
 
       {/* ── Col 6: Status ────────────────────────────── 108px */}
       <div className="shrink-0 w-[108px] flex items-center justify-center">
@@ -285,6 +291,7 @@ function ParentCard({ task, subtasks, membersMap, onTaskClick, locale, stripClas
 
 // ─── Sticky column header ─────────────────────────────────────────────────────
 function TableHeader({ t }) {
+  const showAssignee = useContext(AssigneeColumn);
   return (
     <div className="sticky top-0 z-10 flex items-center px-3 py-2 mb-1 bg-background/80 backdrop-blur-sm border-b border-border/40">
       {/* spacer for toggle col */}
@@ -306,9 +313,11 @@ function TableHeader({ t }) {
       </span>
 
       {/* assignee */}
-      <span className="shrink-0 w-10 text-center text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-widest hidden sm:block">
-        {t('sprintBoard.headers.who', { defaultValue: 'Who' })}
-      </span>
+      {showAssignee && (
+        <span className="shrink-0 w-10 text-center text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-widest hidden sm:block">
+          {t('sprintBoard.headers.who', { defaultValue: 'Who' })}
+        </span>
+      )}
 
       {/* status */}
       <span className="shrink-0 w-[108px] text-center text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-widest">
@@ -371,7 +380,7 @@ function GroupSection({ groupDef, tasks, subtasksByParent, membersMap, onTaskCli
 }
 
 // ─── Root component ───────────────────────────────────────────────────────────
-export default function TaskListView({ tasks, membersMap, onTaskClick }) {
+export default function TaskListView({ tasks, membersMap, onTaskClick, showAssignee = true }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'vi' ? vi : enUS;
 
@@ -416,23 +425,25 @@ export default function TaskListView({ tasks, membersMap, onTaskClick }) {
   }
 
   return (
-    <div className="h-[calc(100vh-var(--layout-offset)-100px)] overflow-y-auto pb-8">
-      <TableHeader t={t} />
+    <AssigneeColumn.Provider value={showAssignee}>
+      <div className="h-[calc(100vh-var(--layout-offset)-100px)] overflow-y-auto pb-8">
+        <TableHeader t={t} />
 
-      <div className="mt-2 space-y-0 px-0">
-        {GROUPS.map((groupDef) => (
-          <GroupSection
-            key={groupDef.key}
-            groupDef={groupDef}
-            tasks={grouped[groupDef.key]}
-            subtasksByParent={subtasksByParent}
-            membersMap={membersMap}
-            onTaskClick={onTaskClick}
-            locale={locale}
-            t={t}
-          />
-        ))}
+        <div className="mt-2 space-y-0 px-0">
+          {GROUPS.map((groupDef) => (
+            <GroupSection
+              key={groupDef.key}
+              groupDef={groupDef}
+              tasks={grouped[groupDef.key]}
+              subtasksByParent={subtasksByParent}
+              membersMap={membersMap}
+              onTaskClick={onTaskClick}
+              locale={locale}
+              t={t}
+            />
+          ))}
+        </div>
       </div>
-    </div>
+    </AssigneeColumn.Provider>
   );
 }
