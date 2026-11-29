@@ -126,7 +126,35 @@
     "attempts_left_other": "Email hoặc mật khẩu không đúng. Còn {{count}} lần thử, sai tiếp sẽ bị khoá đăng nhập 15 phút.",
     "account_locked_short": "Đăng nhập bị khoá tạm thời vì nhập sai mật khẩu 5 lần liên tiếp.",
     "try_again_in": "Thử lại sau {{time}}",
-    "account_disabled_notice": "Tài khoản của bạn đã bị quản trị viên khoá nên đã được đăng xuất. Hãy liên hệ quản trị viên để mở lại."
+    "account_disabled_notice": "Tài khoản của bạn đã bị quản trị viên khoá nên đã được đăng xuất. Hãy liên hệ quản trị viên để mở lại.",
+    "forgot": {
+      "title": "Quên mật khẩu",
+      "subtitle": "Nhập email tài khoản, chúng tôi sẽ gửi link đặt mật khẩu mới.",
+      "send": "Gửi link đặt lại mật khẩu",
+      "disabled": "Máy chủ này chưa bật gửi email nên chưa thể đặt lại mật khẩu qua email.",
+      "ask_admin": "Không nhận được email? Hãy nhờ quản trị viên đặt lại mật khẩu cho bạn (Quản trị → Người dùng → Đặt lại mật khẩu).",
+      "sent_title": "Kiểm tra hộp thư",
+      "sent": "Nếu {{email}} có tài khoản TaskManager, chúng tôi đã gửi link đặt mật khẩu mới. Link có hiệu lực {{minutes}} phút và chỉ dùng được một lần.",
+      "tip_spam": "Không thấy email trong vài phút? Kiểm tra cả mục Thư rác / Quảng cáo.",
+      "tip_no_account": "Không nhận được gì nghĩa là email này chưa đăng ký, đã bị vô hiệu hoá, hoặc là địa chỉ không nhận được thư. Kiểm tra lại email đã dùng khi đăng ký.",
+      "tip_google": "Tài khoản tạo bằng Google: dùng nút \"Đăng nhập bằng Google\" ở trang đăng nhập, không cần mật khẩu.",
+      "resend": "Gửi lại",
+      "resend_in": "Gửi lại sau {{seconds}} giây"
+    },
+    "reset": {
+      "title": "Đặt mật khẩu mới",
+      "subtitle": "Ít nhất 8 ký tự, có chữ hoa và chữ số. Mọi phiên đăng nhập cũ sẽ bị đăng xuất.",
+      "save": "Lưu mật khẩu mới",
+      "done_title": "Đã đổi mật khẩu",
+      "done": "Hãy đăng nhập bằng mật khẩu mới.",
+      "invalid_title": "Link không dùng được",
+      "invalid": "Link đặt lại mật khẩu không hợp lệ, đã hết hạn hoặc đã được dùng. Hãy yêu cầu link mới.",
+      "new_link": "Yêu cầu link mới"
+    },
+    "password_reset_disabled": "Máy chủ này chưa bật đặt lại mật khẩu qua email. Hãy liên hệ quản trị viên.",
+    "reset_token_invalid": "Link đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.",
+    "reset_requested": "Nếu email có tài khoản, link đặt lại mật khẩu đã được gửi.",
+    "password_reset_done": "Đã đổi mật khẩu."
   },
   "password": {
     "requires_uppercase": "Mật khẩu phải chứa ít nhất một chữ hoa.",

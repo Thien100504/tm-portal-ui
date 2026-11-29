@@ -127,7 +127,35 @@
     "attempts_left_other": "Wrong email or password. {{count}} tries left before sign-in is locked for 15 minutes.",
     "account_locked_short": "Sign-in is temporarily locked after 5 wrong passwords in a row.",
     "try_again_in": "Try again in {{time}}",
-    "account_disabled_notice": "Your account was disabled by an administrator, so you were signed out. Contact the administrator to have it enabled again."
+    "account_disabled_notice": "Your account was disabled by an administrator, so you were signed out. Contact the administrator to have it enabled again.",
+    "forgot": {
+      "title": "Forgot password",
+      "subtitle": "Enter your account's email and we will send a link to choose a new password.",
+      "send": "Send reset link",
+      "disabled": "This server cannot send emails yet, so passwords cannot be reset by email.",
+      "ask_admin": "No email? Ask an administrator to reset your password (Admin → Users → Reset password).",
+      "sent_title": "Check your inbox",
+      "sent": "If {{email}} has a TaskManager account, we sent a link to choose a new password. It works for {{minutes}} minutes, once.",
+      "tip_spam": "Nothing after a few minutes? Look in the spam / promotions folder too.",
+      "tip_no_account": "Nothing at all means this email is not registered, is disabled, or cannot receive mail. Check the email you signed up with.",
+      "tip_google": "Account created with Google: use \"Sign in with Google\" on the login page, no password needed.",
+      "resend": "Send again",
+      "resend_in": "Send again in {{seconds}} s"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "subtitle": "At least 8 characters with an uppercase letter and a digit. Every other session is signed out.",
+      "save": "Save new password",
+      "done_title": "Password changed",
+      "done": "Sign in with your new password.",
+      "invalid_title": "This link cannot be used",
+      "invalid": "The reset link is invalid, expired or already used. Ask for a new one.",
+      "new_link": "Ask for a new link"
+    },
+    "password_reset_disabled": "This server has password reset by email turned off. Contact an administrator.",
+    "reset_token_invalid": "The reset link is invalid or has expired.",
+    "reset_requested": "If the email has an account, a reset link was sent.",
+    "password_reset_done": "Password changed."
   },
   "password": {
     "requires_uppercase": "Password must contain at least one uppercase letter.",
