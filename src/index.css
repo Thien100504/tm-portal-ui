@@ -738,10 +738,10 @@
   animation: glass-modal-in var(--dur-modal) var(--ease-spring) both;
 }
 
-/* Side panel slide-in (no centering transform) */
-.theme-glass [role='dialog'][data-side-panel] {
-  animation: glass-panel-in var(--dur-modal) var(--ease-spring) both;
-}
+/* Side panels (data-side-panel) get no CSS animation: framer-motion slides them
+   in and out. A CSS animation with fill-mode "both" keeps its last frame
+   (opacity 1, translateX(0)) above the inline styles framer-motion animates,
+   so the panel stayed in place while closing and then vanished at once. */
 
 @keyframes glass-modal-in {
   0% {
@@ -751,17 +751,6 @@
   100% {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1);
-  }
-}
-
-@keyframes glass-panel-in {
-  0% {
-    opacity: 0;
-    transform: translateX(24px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0);
   }
 }
 
