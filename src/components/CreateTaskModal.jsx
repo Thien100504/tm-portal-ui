@@ -8,7 +8,7 @@ import CustomSelect from '@/components/ui/CustomSelect';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { toast } from 'sonner';
-import { useActiveWorkspace } from '@/hooks/useActiveWorkspace';
+import { useProjectWorkspace } from '@/hooks/useProjectWorkspace';
 import { getApiError } from '@/lib/apiError';
 import { TASK_TYPES } from '@/lib/taskTypes';
 import { useTaskHierarchy } from '@/hooks/useTaskHierarchy';
@@ -26,7 +26,8 @@ export default function CreateTaskModal({
 }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const { settings } = useActiveWorkspace();
+  // the project's own workspace (not the active one), with the personal defaults
+  const { isOn } = useProjectWorkspace(projectId);
   const { epicOptions, storyOptionsFor, tasksById } = useTaskHierarchy(projectId);
   const [formData, setFormData] = useState({
     title: '',
@@ -167,7 +168,7 @@ export default function CreateTaskModal({
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          {settings.enable_members !== false && (
+          {isOn('enable_members') && (
             <div>
               <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
                 <UserIcon className="w-3 h-3" /> Assignee
@@ -254,7 +255,7 @@ export default function CreateTaskModal({
             />
           </div>
 
-          {settings.enable_story_points !== false && (
+          {isOn('enable_story_points') && (
             <div>
               <label
                 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 mb-1.5"
@@ -274,7 +275,7 @@ export default function CreateTaskModal({
             </div>
           )}
 
-          {settings.enable_time_tracking !== false && (
+          {isOn('enable_time_tracking') && (
             <div>
               <label
                 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 mb-1.5"

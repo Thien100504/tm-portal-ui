@@ -58,6 +58,7 @@ const TaskCard = React.memo(function TaskCard({
   onOpen,
   isRollingBack,
   membersMap,
+  showAssignee = true,
   parentTask,
   isSelected,
   onToggleSelect,
@@ -231,42 +232,44 @@ const TaskCard = React.memo(function TaskCard({
 
             {/* Footer */}
             <div className="flex items-center justify-between mt-auto">
-              {/* Assignee */}
-              <div className="flex items-center gap-1.5">
-                {task.assignee_id ? (
-                  (() => {
-                    // O(1) lookup through membersMap instead of an O(n) find()
-                    const assignee = membersMap?.[task.assignee_id];
-                    const name = assignee?.full_name || assignee?.email || 'U';
-                    const initial = name.charAt(0).toUpperCase();
-                    return (
-                      <>
-                        <div
-                          className="w-5 h-5 rounded-full bg-gradient-to-tr from-primary to-ai text-[9px] font-bold text-white flex items-center justify-center shadow-sm"
-                          title={name}
-                        >
-                          {initial}
-                        </div>
-                        <span
-                          className="text-[10px] text-muted-foreground truncate max-w-[80px]"
-                          title={name}
-                        >
-                          {name}
-                        </span>
-                      </>
-                    );
-                  })()
-                ) : (
-                  <>
-                    <div className="w-5 h-5 rounded-full bg-background border border-border border-dashed flex items-center justify-center">
-                      <UserIcon className="w-3 h-3 text-muted-foreground/50" />
-                    </div>
-                    <span className="text-[10px] text-muted-foreground truncate max-w-[80px]">
-                      {t('kanban.card.unassigned')}
-                    </span>
-                  </>
-                )}
-              </div>
+              {/* Assignee (not in a personal workspace: every task is the owner's) */}
+              {showAssignee && (
+                <div className="flex items-center gap-1.5">
+                  {task.assignee_id ? (
+                    (() => {
+                      // O(1) lookup through membersMap instead of an O(n) find()
+                      const assignee = membersMap?.[task.assignee_id];
+                      const name = assignee?.full_name || assignee?.email || 'U';
+                      const initial = name.charAt(0).toUpperCase();
+                      return (
+                        <>
+                          <div
+                            className="w-5 h-5 rounded-full bg-gradient-to-tr from-primary to-ai text-[9px] font-bold text-white flex items-center justify-center shadow-sm"
+                            title={name}
+                          >
+                            {initial}
+                          </div>
+                          <span
+                            className="text-[10px] text-muted-foreground truncate max-w-[80px]"
+                            title={name}
+                          >
+                            {name}
+                          </span>
+                        </>
+                      );
+                    })()
+                  ) : (
+                    <>
+                      <div className="w-5 h-5 rounded-full bg-background border border-border border-dashed flex items-center justify-center">
+                        <UserIcon className="w-3 h-3 text-muted-foreground/50" />
+                      </div>
+                      <span className="text-[10px] text-muted-foreground truncate max-w-[80px]">
+                        {t('kanban.card.unassigned')}
+                      </span>
+                    </>
+                  )}
+                </div>
+              )}
 
               {/* Deadline */}
               {task.deadline && (
@@ -921,6 +924,7 @@ export default function KanbanPage() {
             setFilters={setFilters}
             members={members}
             sprints={sprints}
+            showAssignees={membersOn}
           />
 
           {sprintOn && (
@@ -1119,6 +1123,7 @@ export default function KanbanPage() {
                                 onOpen={handleOpenTask}
                                 isRollingBack={rollbackTaskId === task.id}
                                 membersMap={membersMap}
+                                showAssignee={membersOn}
                                 parentTask={
                                   task.parent_task_id ? tasksById[task.parent_task_id] : null
                                 }
@@ -1181,6 +1186,7 @@ export default function KanbanPage() {
               <TaskListView
                 tasks={filteredTasks}
                 membersMap={membersMap}
+                showAssignee={membersOn}
                 onTaskClick={handleOpenTask}
               />
             )}
