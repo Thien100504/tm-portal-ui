@@ -31,6 +31,7 @@ import BulkActionBar from '@/components/BulkActionBar';
 import taskService from '@/services/taskService';
 import projectService from '@/services/projectService';
 import sprintService from '@/services/sprintService';
+import { isFeatureOn } from '@/hooks/useProjectWorkspace';
 import workspaceService from '@/services/workspaceService';
 import { format } from 'date-fns';
 import { vi } from 'date-fns/locale';
@@ -311,6 +312,11 @@ export default function KanbanPage() {
   const viewParam = searchParams.get('view');
   let activeView = viewParam || (projectWorkspace?.type === 'personal' ? 'list' : 'board');
   const wsSettings = projectWorkspace?.settings || {};
+  // Decide from the project's own workspace only: until the project loads,
+  // projectWorkspace falls back to the active one, which may have sprints on
+  const ownWorkspace = workspaces.find((w) => w.id === projectData?.workspace_id);
+  const sprintOn = !!ownWorkspace && isFeatureOn(ownWorkspace, 'enable_sprint');
+  const membersOn = !!ownWorkspace && isFeatureOn(ownWorkspace, 'enable_members');
   if (activeView === 'calendar' && wsSettings.enable_calendar === false) activeView = 'board';
   if (activeView === 'list' && wsSettings.enable_list_view === false) activeView = 'board';
 
@@ -400,7 +406,8 @@ export default function KanbanPage() {
   const { data: sprints = [] } = useQuery({
     queryKey: ['sprints', projectId],
     queryFn: () => sprintService.getSprints(projectId),
-    enabled: !!projectId,
+    // the API refuses it (403) when the workspace has sprints off
+    enabled: !!projectId && sprintOn,
     staleTime: 60_000,
   });
 
@@ -883,29 +890,31 @@ export default function KanbanPage() {
           </div>
 
           {/* Avatar Stack for Team Members */}
-          <button
-            onClick={() => setIsMembersModalOpen(true)}
-            className="flex items-center gap-2 text-xs font-medium bg-card hover:bg-muted px-2.5 py-1.5 rounded-md border border-border transition-colors shadow-sm group"
-          >
-            <div className="flex -space-x-1.5">
-              {members.slice(0, 4).map((m) => (
-                <div
-                  key={m.user_id}
-                  className="w-6 h-6 rounded-full bg-gradient-to-tr from-primary to-ai text-[9px] font-bold text-white flex items-center justify-center ring-2 ring-card group-hover:ring-muted transition-colors shadow-sm"
-                  title={m.user?.full_name}
-                >
-                  {m.user?.full_name?.charAt(0).toUpperCase() || 'U'}
-                </div>
-              ))}
-              {members.length > 4 && (
-                <div className="w-6 h-6 rounded-full bg-muted text-[9px] font-bold text-muted-foreground flex items-center justify-center ring-2 ring-card group-hover:ring-muted transition-colors shadow-sm">
-                  +{members.length - 4}
-                </div>
-              )}
-              {members.length === 0 && <Users className="w-3.5 h-3.5 text-muted-foreground" />}
-            </div>
-            <span className="text-muted-foreground">{t('kanban.team')}</span>
-          </button>
+          {membersOn && (
+            <button
+              onClick={() => setIsMembersModalOpen(true)}
+              className="flex items-center gap-2 text-xs font-medium bg-card hover:bg-muted px-2.5 py-1.5 rounded-md border border-border transition-colors shadow-sm group"
+            >
+              <div className="flex -space-x-1.5">
+                {members.slice(0, 4).map((m) => (
+                  <div
+                    key={m.user_id}
+                    className="w-6 h-6 rounded-full bg-gradient-to-tr from-primary to-ai text-[9px] font-bold text-white flex items-center justify-center ring-2 ring-card group-hover:ring-muted transition-colors shadow-sm"
+                    title={m.user?.full_name}
+                  >
+                    {m.user?.full_name?.charAt(0).toUpperCase() || 'U'}
+                  </div>
+                ))}
+                {members.length > 4 && (
+                  <div className="w-6 h-6 rounded-full bg-muted text-[9px] font-bold text-muted-foreground flex items-center justify-center ring-2 ring-card group-hover:ring-muted transition-colors shadow-sm">
+                    +{members.length - 4}
+                  </div>
+                )}
+                {members.length === 0 && <Users className="w-3.5 h-3.5 text-muted-foreground" />}
+              </div>
+              <span className="text-muted-foreground">{t('kanban.team')}</span>
+            </button>
+          )}
 
           <KanbanFilter
             filters={filters}
@@ -914,12 +923,14 @@ export default function KanbanPage() {
             sprints={sprints}
           />
 
-          <Link
-            to={`/projects/${projectId}/sprints`}
-            className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground bg-card hover:bg-muted border border-border px-3 py-1.5 rounded-md transition-colors shadow-sm"
-          >
-            <Goal className="w-3.5 h-3.5" /> Sprints
-          </Link>
+          {sprintOn && (
+            <Link
+              to={`/projects/${projectId}/sprints`}
+              className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground bg-card hover:bg-muted border border-border px-3 py-1.5 rounded-md transition-colors shadow-sm"
+            >
+              <Goal className="w-3.5 h-3.5" /> Sprints
+            </Link>
+          )}
         </div>
       </div>
 

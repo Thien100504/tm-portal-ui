@@ -1335,5 +1335,11 @@
   },
   "validation": {
     "error": "Một số trường chưa hợp lệ. Vui lòng kiểm tra lại."
+  },
+  "feature_gate": {
+    "title": "Tính năng này đang tắt",
+    "personal_hint": "Workspace cá nhân dành cho một người nên không dùng sprint, roadmap, tự động hoá và thành viên. Hãy dùng workspace nhóm để làm việc cùng nhau.",
+    "team_hint": "Quản trị viên workspace có thể bật trong Cài đặt workspace → Tính năng.",
+    "back": "Quay lại bảng công việc"
   }
 }

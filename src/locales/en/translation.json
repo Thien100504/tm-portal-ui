@@ -1336,5 +1336,11 @@
   },
   "validation": {
     "error": "Some fields are not valid. Please check and try again."
+  },
+  "feature_gate": {
+    "title": "This feature is turned off",
+    "personal_hint": "Personal workspaces are for one person, so sprints, roadmap, automation and members are not used here. Use a team workspace to work together.",
+    "team_hint": "A workspace admin can turn it on in Workspace settings → Features.",
+    "back": "Back to the board"
   }
 }
