@@ -115,7 +115,19 @@
     "google_disabled": "Google sign-in is not enabled on this server.",
     "google_invalid_token": "The Google sign-in is invalid or has expired. Please try again.",
     "google_email_unverified": "Google has not verified the email of this Google account.",
-    "google_account_mismatch": "This email is already linked to a different Google account."
+    "google_account_mismatch": "This email is already linked to a different Google account.",
+    "google_signin": "Sign in with Google",
+    "google_signup": "Sign up with Google",
+    "google_not_registered": "This Google account is not registered. Sign up with Google first, or sign in with your password and link Google in your profile.",
+    "google_email_registered": "This email already has an account. Sign in with your password, then link Google in Profile → Security.",
+    "google_already_linked": "This Google account is already linked to another TaskManager account.",
+    "google_unlink_needs_password": "Set a password before unlinking Google, or you could not sign in any more.",
+    "google_needs_https": "Google sign-in only works when the page is opened over https://.",
+    "attempts_left_one": "Wrong email or password. {{count}} try left before sign-in is locked for 15 minutes.",
+    "attempts_left_other": "Wrong email or password. {{count}} tries left before sign-in is locked for 15 minutes.",
+    "account_locked_short": "Sign-in is temporarily locked after 5 wrong passwords in a row.",
+    "try_again_in": "Try again in {{time}}",
+    "account_disabled_notice": "Your account was disabled by an administrator, so you were signed out. Contact the administrator to have it enabled again."
   },
   "password": {
     "requires_uppercase": "Password must contain at least one uppercase letter.",
@@ -165,7 +177,42 @@
     "invalid_role": "This role cannot be used in this project.",
     "user_not_in_workspace": "This person is not a member of the workspace yet. Invite them to the workspace first.",
     "workspace_forbidden": "You are not a member of this workspace.",
-    "error_scrum_needs_sprints": "Scrum needs sprints, which this workspace does not use."
+    "error_scrum_needs_sprints": "Scrum needs sprints, which this workspace does not use.",
+    "tabs": {
+      "active": "Active",
+      "archived": "Archived",
+      "trash": "Trash"
+    },
+    "menu": {
+      "label": "Options for project {{name}}"
+    },
+    "archive": {
+      "action": "Archive",
+      "restore": "Restore",
+      "done": "Project archived",
+      "restored": "Project restored",
+      "banner": "This project is archived: it can only be viewed, nothing can be added or changed.",
+      "empty": "No archived projects."
+    },
+    "trash": {
+      "action": "Move to trash",
+      "confirm_title": "Move to trash?",
+      "confirm_body": "\"{{name}}\" will disappear from the lists. You can restore it from the Trash for 30 days; after that the project and all its tasks are deleted for good.",
+      "moved": "\"{{name}}\" moved to the trash",
+      "hint": "Projects in the trash are deleted for good after 30 days. Only project owners and workspace admins see and manage them here.",
+      "empty": "The trash is empty.",
+      "deleted_on": "Deleted {{date}} by {{name}}",
+      "days_left_one": "deleted for good in {{count}} day",
+      "days_left_other": "deleted for good in {{count}} days",
+      "restore": "Restore",
+      "restored": "\"{{name}}\" restored",
+      "delete_forever": "Delete permanently",
+      "deleted": "\"{{name}}\" deleted permanently",
+      "forever_body": "Permanently delete \"{{name}}\" with all its tasks, comments, sprints, phases, epics, automation rules and AI chats."
+    },
+    "archived": "This project is archived: it can only be viewed. A project manager can restore it from the Projects page (Archived tab).",
+    "not_in_trash": "This project is not in the trash.",
+    "confirm_name_mismatch": "The project name you typed does not match."
   },
   "user": {
     "not_found": "User not found."
@@ -202,7 +249,8 @@
     "error_invalid_target_sprint": "Target sprint not found or is no longer available.",
     "error_not_completed": "Sprint has not been completed yet.",
     "error_cannot_delete_active": "Cannot delete an active or completed sprint.",
-    "error_newer_sprint_started": "Only the most recently started sprint can be reopened."
+    "error_newer_sprint_started": "Only the most recently started sprint can be reopened.",
+    "error_not_scrum": "Sprints are only for Scrum projects. A project manager can switch the project to Scrum in \"Edit project\"."
   },
   "automation": {
     "invalid_trigger": "Invalid automation trigger type.",
@@ -1173,8 +1221,15 @@
     "password_mismatch": "Passwords do not match",
     "update_success": "Profile updated successfully",
     "update_error": "Failed to update profile",
-    "google_linked": "Linked with Google ({{email}}). You can sign in with the Google button.",
-    "password_hint_google": "This account was created with Google and has no password yet. Set one to also sign in with your email."
+    "password_hint_google": "This account was created with Google and has no password yet. Set one to also sign in with your email.",
+    "google_title": "Sign in with Google",
+    "google_linked_ok": "Linked to a Google account: you can sign in with Google or your password.",
+    "google_linked_only": "Linked to a Google account. Set a password below to also sign in with your email (and to be able to unlink).",
+    "google_not_linked": "Link your Google account to sign in quickly with \"Sign in with Google\".",
+    "google_link": "Link Google",
+    "google_unlink": "Unlink",
+    "google_link_done": "Google linked",
+    "google_unlink_done": "Google unlinked"
   },
   "ai_metrics": {
     "reject_confirm": "Reject this breakdown and delete the subtasks it created?",
@@ -1381,12 +1436,13 @@
     "title": "This feature is turned off",
     "personal_hint": "Personal workspaces are for one person, so sprints, roadmap, automation and members are not used here. Use a team workspace to work together.",
     "team_hint": "A workspace admin can turn it on in Workspace settings → Features.",
-    "back": "Back to the board"
+    "back": "Back to the board",
+    "not_scrum_hint": "This project uses Kanban: work flows continuously on the board, without sprints. A project manager can switch it to Scrum in \"Edit project\"."
   },
   "methodology": {
     "label": "Way of working",
     "kanban": "Kanban",
-    "kanban_hint": "A board: tasks flow through the columns.",
+    "kanban_hint": "Continuous flow on a board: tasks move through the columns, no sprints.",
     "scrum": "Scrum",
     "scrum_hint": "Work in sprints of a few weeks.",
     "waterfall": "Waterfall",

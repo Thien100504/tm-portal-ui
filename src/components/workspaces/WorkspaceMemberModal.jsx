@@ -10,6 +10,7 @@ import { useActiveWorkspace } from '@/hooks/useActiveWorkspace';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import CustomSelect from '@/components/ui/CustomSelect';
+import AvatarFace from '@/components/ui/AvatarFace';
 
 // Render it as `{open && <WorkspaceMemberModal …/>}` inside <AnimatePresence> so it animates out
 export default function WorkspaceMemberModal({ mode, member, onClose }) {
@@ -120,7 +121,7 @@ export default function WorkspaceMemberModal({ mode, member, onClose }) {
             </label>
             <div className="flex items-center gap-3 p-3 bg-muted/30 rounded-lg border border-border/50">
               <div className="w-8 h-8 rounded-full bg-[color:var(--color-ai)]/10 text-[color:var(--color-ai)] flex items-center justify-center font-bold text-[11px]">
-                {member.user?.full_name?.charAt(0).toUpperCase() || 'U'}
+                <AvatarFace name={member.user?.full_name} src={member.user?.avatar_url} />
               </div>
               <div>
                 <p className="font-medium text-foreground text-[13px]">{member.user?.full_name}</p>

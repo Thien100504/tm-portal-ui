@@ -140,6 +140,18 @@ api.interceptors.response.use(
       error.translatedMessage = translateDetail(detail) || undefined;
     }
 
+    // An admin disabled this account while it was signed in: sign out and say why
+    // on the login page, instead of every page failing with 403
+    if (
+      error.response?.status === 403 &&
+      detail === 'auth.inactive_user' &&
+      !originalRequest?.url?.includes('/auth/login')
+    ) {
+      clearTokens();
+      window.location.href = '/login?reason=disabled';
+      return Promise.reject(error);
+    }
+
     // Only attempt refresh on 401, and not on the refresh/login endpoint itself
     if (
       error.response?.status === 401 &&
@@ -202,7 +214,9 @@ api.interceptors.response.use(
         }
         processQueue(refreshError, null);
         clearTokens();
-        window.location.href = '/login';
+        // the refresh is refused for a disabled account too: tell the user why
+        const disabled = refreshError?.response?.data?.detail === 'auth.user_inactive';
+        window.location.href = disabled ? '/login?reason=disabled' : '/login';
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

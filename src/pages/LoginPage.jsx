@@ -1,10 +1,10 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { motion } from 'framer-motion';
-import { Mail, Lock, LogIn, ArrowRight, Sparkles, Sun, Moon } from 'lucide-react';
+import { Mail, Lock, LogIn, ArrowRight, Sparkles, Sun, Moon, ShieldAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { useTheme } from '@/contexts/useTheme';
@@ -19,6 +19,26 @@ export default function LoginPage() {
   const { theme, toggleTheme, themeStyle } = useTheme();
   const { t, i18n } = useTranslation();
   const [globalError, setGlobalError] = useState('');
+  // too many wrong passwords: locked until this time (ms), from Retry-After
+  const [lockedUntil, setLockedUntil] = useState(null);
+  const [now, setNow] = useState(() => Date.now());
+  const [searchParams] = useSearchParams();
+  // an admin disabled the account while it was signed in (see lib/axios.js)
+  const disabled = searchParams.get('reason') === 'disabled';
+
+  const secondsLeft = lockedUntil ? Math.max(0, Math.ceil((lockedUntil - now) / 1000)) : 0;
+  useEffect(() => {
+    if (!lockedUntil) return undefined;
+    const timer = setInterval(() => {
+      setNow(Date.now());
+      if (Date.now() >= lockedUntil) {
+        setLockedUntil(null);
+        setGlobalError('');
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [lockedUntil]);
+  const countdown = `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, '0')}`;
   const isGlass = themeStyle === 'glass';
 
   const loginSchema = z.object({
@@ -41,7 +61,19 @@ export default function LoginPage() {
       toast.success(t('auth.login_success_title'), { description: t('auth.login_success_desc') });
       // The navigation to /dashboard is handled by the onSuccess callback in useAuth.js
     } catch (error) {
-      const errorMsg = getApiError(error, t('auth.login_error_fallback'));
+      const status = error?.response?.status;
+      const headers = error?.response?.headers || {};
+      let errorMsg = getApiError(error, t('auth.login_error_fallback'));
+      if (status === 423) {
+        // locked: count down to the moment it opens again
+        const seconds = parseInt(headers['retry-after'], 10) || 15 * 60;
+        setNow(Date.now());
+        setLockedUntil(Date.now() + seconds * 1000);
+        errorMsg = t('auth.account_locked_short');
+      } else if (status === 401 && headers['x-login-attempts-left']) {
+        // a warning before the lock
+        errorMsg = t('auth.attempts_left', { count: Number(headers['x-login-attempts-left']) });
+      }
       setGlobalError(errorMsg);
       toast.error(t('common.error'), { description: errorMsg });
     }
@@ -100,6 +132,13 @@ export default function LoginPage() {
           </p>
         </div>
 
+        {disabled && !globalError && (
+          <div className="bg-[color:var(--color-destructive)]/10 text-[color:var(--color-destructive)] p-3 rounded-lg text-xs font-medium mb-6 border border-[color:var(--color-destructive)]/20 flex items-start gap-2">
+            <ShieldAlert className="w-4 h-4 flex-shrink-0 mt-px" />
+            {t('auth.account_disabled_notice')}
+          </div>
+        )}
+
         {globalError && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
@@ -107,7 +146,14 @@ export default function LoginPage() {
             className="bg-[color:var(--color-destructive)]/10 text-[color:var(--color-destructive)] p-3 rounded-lg text-xs font-medium mb-6 border border-[color:var(--color-destructive)]/20 flex items-center gap-2"
           >
             <div className="w-1.5 h-1.5 rounded-full bg-[color:var(--color-destructive)] flex-shrink-0" />
-            {globalError}
+            <span>
+              {globalError}
+              {lockedUntil && secondsLeft > 0 && (
+                <span className="block mt-1 font-semibold tabular-nums">
+                  {t('auth.try_again_in', { time: countdown })}
+                </span>
+              )}
+            </span>
           </motion.div>
         )}
 
@@ -172,7 +218,7 @@ export default function LoginPage() {
             )}
           </div>
 
-          <Button type="submit" disabled={isSubmitting} className="w-full mt-2">
+          <Button type="submit" disabled={isSubmitting || secondsLeft > 0} className="w-full mt-2">
             {isSubmitting ? (
               <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
             ) : (
@@ -184,7 +230,7 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        <GoogleSignInButton text="signin_with" />
+        <GoogleSignInButton mode="signin" />
 
         <div className="mt-6 text-center text-[12px] text-muted-foreground">
           {t('auth.no_account')}{' '}
