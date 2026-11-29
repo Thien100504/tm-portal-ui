@@ -105,7 +105,8 @@
     "register_success_msg": "Registered successfully!",
     "invalid_email": "Invalid email",
     "password_mismatch": "Password mismatch",
-    "account_locked": "Your account has been temporarily locked due to too many failed login attempts. Please try again in 15 minutes."
+    "account_locked": "Your account has been temporarily locked due to too many failed login attempts. Please try again in 15 minutes.",
+    "logged_out": "Logged out."
   },
   "password": {
     "requires_uppercase": "Password must contain at least one uppercase letter.",
@@ -150,7 +151,11 @@
     "member_add_failed": "Could not add the member",
     "member_updated": "Role updated",
     "workspace_suggestions": "Workspace suggestions",
-    "workspace_required": "Choose a workspace before creating a project."
+    "workspace_required": "Choose a workspace before creating a project.",
+    "cannot_remove_owner": "The project owner cannot be removed from the project.",
+    "invalid_role": "This role cannot be used in this project.",
+    "user_not_in_workspace": "This person is not a member of the workspace yet. Invite them to the workspace first.",
+    "workspace_forbidden": "You are not a member of this workspace."
   },
   "user": {
     "not_found": "User not found."
@@ -169,7 +174,11 @@
     "error_assignee_not_member": "The assignee is not a member of this project.",
     "story_cannot_be_subtask": "A story cannot be a subtask.",
     "has_subtasks": "This task has subtasks, so it cannot be moved under another task.",
-    "cannot_parent_itself": "A task cannot be its own parent."
+    "cannot_parent_itself": "A task cannot be its own parent.",
+    "error_dependency_exists": "This dependency already exists.",
+    "error_invalid_epic": "This epic does not belong to the task's project or workspace.",
+    "error_invalid_sprint": "This sprint does not belong to the task's project.",
+    "error_parent_deadline_before_subtask": "The deadline cannot be earlier than a subtask's deadline."
   },
   "sprint": {
     "error_end_before_start": "The end date must be after the start date",
@@ -198,7 +207,8 @@
       "select_trigger_value": "Select a trigger value",
       "select_action_value": "Select an action value"
     },
-    "duplicate_rule": "A rule with the same trigger, conditions and action already exists."
+    "duplicate_rule": "A rule with the same trigger, conditions and action already exists.",
+    "rule_limit_exceeded": "This project already has the maximum of 10 active rules. Turn one off first."
   },
   "admin": {
     "profile_updated": "User profile updated",
@@ -237,7 +247,11 @@
     "column_joined": "Joined",
     "column_actions": "Actions",
     "no_users_found": "No matching users found.",
-    "no_workspaces_found": "No workspaces in the system yet."
+    "no_workspaces_found": "No workspaces in the system yet.",
+    "cannot_modify_self": "You cannot deactivate your own account.",
+    "email_exists": "This email is already in use.",
+    "invalid_role": "Invalid system role.",
+    "user_not_found": "User not found."
   },
   "notification": {
     "not_found": "Notification not found.",
@@ -302,7 +316,7 @@
     "addTask": "Add task",
     "noTask": "No tasks yet",
     "error_title": "Permission Denied",
-    "updateError": "Unable to update status. You might not have permission.",
+    "updateError": "Could not update the status. Please try again.",
     "selectProject": "Please select a project.",
     "columns": {
       "todo": "To Do",
@@ -350,7 +364,9 @@
       "next_week": "🗓️ Next Week",
       "later": "📋 Later",
       "no_deadline": "📭 No Deadline"
-    }
+    },
+    "bulkMovePartial_one": "{{count}} task could not move",
+    "bulkMovePartial_other": "{{count}} tasks could not move"
   },
   "taskDetail": {
     "ai_agree": "👍 Agree",
@@ -1303,5 +1319,22 @@
     "permission_denied": "You don't have permission to do this.",
     "role_not_found": "Role not found.",
     "some_permissions_invalid": "Some of the selected permissions don't exist."
+  },
+  "db": {
+    "unexpected_error": "The server could not save this right now. Please try again in a moment."
+  },
+  "domain": {
+    "conflict_error": "This conflicts with existing data (it may already exist)."
+  },
+  "epic": {
+    "edit_forbidden": "Only workspace admins can change workspace-wide epics.",
+    "missing_scope": "Choose a project or a workspace.",
+    "not_found": "Epic not found."
+  },
+  "metric": {
+    "not_found": "AI metric not found."
+  },
+  "validation": {
+    "error": "Some fields are not valid. Please check and try again."
   }
 }

@@ -105,7 +105,8 @@
     "register_success_msg": "Đăng ký thành công",
     "invalid_email": "Email không hợp lệ",
     "password_mismatch": "Mật khẩu không khớp",
-    "account_locked": "Tài khoản của bạn đã bị khóa tạm thời do đăng nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút."
+    "account_locked": "Tài khoản của bạn đã bị khóa tạm thời do đăng nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.",
+    "logged_out": "Đã đăng xuất."
   },
   "password": {
     "requires_uppercase": "Mật khẩu phải chứa ít nhất một chữ hoa.",
@@ -150,7 +151,11 @@
     "member_add_failed": "Không thể thêm thành viên",
     "member_updated": "Đã cập nhật vai trò",
     "workspace_suggestions": "Gợi ý từ Workspace",
-    "workspace_required": "Cần chọn workspace trước khi tạo dự án."
+    "workspace_required": "Cần chọn workspace trước khi tạo dự án.",
+    "cannot_remove_owner": "Không thể gỡ chủ dự án khỏi dự án.",
+    "invalid_role": "Không dùng được vai trò này trong dự án.",
+    "user_not_in_workspace": "Người này chưa là thành viên workspace. Hãy mời vào workspace trước.",
+    "workspace_forbidden": "Bạn không phải thành viên của workspace này."
   },
   "user": {
     "not_found": "Không tìm thấy người dùng."
@@ -169,7 +174,11 @@
     "error_assignee_not_member": "Người được giao không thuộc dự án này.",
     "story_cannot_be_subtask": "User story không thể là công việc con.",
     "has_subtasks": "Task này đang có task con nên không thể chuyển vào dưới task khác.",
-    "cannot_parent_itself": "Task không thể là cha của chính nó."
+    "cannot_parent_itself": "Task không thể là cha của chính nó.",
+    "error_dependency_exists": "Phụ thuộc này đã tồn tại.",
+    "error_invalid_epic": "Epic này không thuộc dự án hoặc workspace của task.",
+    "error_invalid_sprint": "Sprint này không thuộc dự án của task.",
+    "error_parent_deadline_before_subtask": "Hạn chót không được sớm hơn hạn chót của sub-task."
   },
   "sprint": {
     "error_end_before_start": "Ngày kết thúc phải sau ngày bắt đầu",
@@ -198,7 +207,8 @@
       "select_trigger_value": "Chọn giá trị trigger",
       "select_action_value": "Chọn giá trị action"
     },
-    "duplicate_rule": "Đã có rule với cùng trigger, điều kiện và hành động."
+    "duplicate_rule": "Đã có rule với cùng trigger, điều kiện và hành động.",
+    "rule_limit_exceeded": "Dự án đã có tối đa 10 quy tắc đang bật. Hãy tắt bớt một quy tắc trước."
   },
   "admin": {
     "profile_updated": "Đã cập nhật thông tin người dùng",
@@ -237,7 +247,11 @@
     "column_joined": "Ngày Tham Gia",
     "column_actions": "Hành Động",
     "no_users_found": "Không tìm thấy người dùng phù hợp.",
-    "no_workspaces_found": "Chưa có workspace nào trong hệ thống."
+    "no_workspaces_found": "Chưa có workspace nào trong hệ thống.",
+    "cannot_modify_self": "Bạn không thể tự vô hiệu hoá tài khoản của mình.",
+    "email_exists": "Email này đã được sử dụng.",
+    "invalid_role": "Vai trò hệ thống không hợp lệ.",
+    "user_not_found": "Không tìm thấy người dùng."
   },
   "notification": {
     "not_found": "Không tìm thấy thông báo.",
@@ -302,7 +316,7 @@
     "addTask": "Thêm task",
     "noTask": "Chưa có task nào",
     "error_title": "Lỗi phân quyền",
-    "updateError": "Không thể cập nhật trạng thái. Có thể bạn không có quyền.",
+    "updateError": "Không thể cập nhật trạng thái. Vui lòng thử lại.",
     "selectProject": "Vui lòng chọn một dự án.",
     "columns": {
       "todo": "Việc cần làm",
@@ -350,7 +364,8 @@
       "next_week": "🗓️ Tuần tới",
       "later": "📋 Sau đó",
       "no_deadline": "📭 Chưa có deadline"
-    }
+    },
+    "bulkMovePartial_other": "{{count}} task không chuyển được"
   },
   "taskDetail": {
     "ai_agree": "👍 Đồng ý",
@@ -1303,5 +1318,22 @@
     "permission_denied": "Bạn không có quyền thực hiện thao tác này.",
     "role_not_found": "Không tìm thấy role.",
     "some_permissions_invalid": "Một số quyền được chọn không tồn tại."
+  },
+  "db": {
+    "unexpected_error": "Máy chủ chưa lưu được thay đổi lúc này. Vui lòng thử lại sau giây lát."
+  },
+  "domain": {
+    "conflict_error": "Dữ liệu bị trùng với dữ liệu đã có (có thể đã tồn tại)."
+  },
+  "epic": {
+    "edit_forbidden": "Chỉ quản trị viên workspace mới sửa được epic dùng chung cho cả workspace.",
+    "missing_scope": "Hãy chọn một dự án hoặc một workspace.",
+    "not_found": "Không tìm thấy epic."
+  },
+  "metric": {
+    "not_found": "Không tìm thấy số liệu AI."
+  },
+  "validation": {
+    "error": "Một số trường chưa hợp lệ. Vui lòng kiểm tra lại."
   }
 }
