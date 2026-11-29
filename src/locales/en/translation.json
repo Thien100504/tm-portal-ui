@@ -1229,7 +1229,10 @@
       "project_create_failed": "Could not create the project",
       "action_failed": "Not done: {{reason}}",
       "epic_created": "Created epic: {{name}}",
-      "epic_updated": "Updated epic: {{name}}"
+      "epic_updated": "Updated epic: {{name}}",
+      "phase_created": "Created phase: {{name}}",
+      "phase_started": "Started phase: {{name}}",
+      "phase_completed": "Completed phase: {{name}}"
     },
     "error_action_expired": "This delete request has expired or was already used.",
     "error_rate_limited": "The AI service has reached its usage limit for now. Please try again later.",
@@ -1245,7 +1248,8 @@
         "enable_sprint": "Sprints are turned off in this workspace.",
         "enable_epics": "Epics are turned off in this workspace.",
         "enable_automation": "Automation is turned off in this workspace."
-      }
+      },
+      "waterfall_no_sprints": "This is a Waterfall project: it uses phases, not sprints."
     }
   },
   "taskList": {

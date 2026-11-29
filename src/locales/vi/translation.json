@@ -1228,7 +1228,10 @@
       "project_create_failed": "Không tạo được dự án",
       "action_failed": "Chưa thực hiện được: {{reason}}",
       "epic_created": "Đã tạo epic: {{name}}",
-      "epic_updated": "Đã cập nhật epic: {{name}}"
+      "epic_updated": "Đã cập nhật epic: {{name}}",
+      "phase_created": "Đã tạo giai đoạn: {{name}}",
+      "phase_started": "Đã bắt đầu giai đoạn: {{name}}",
+      "phase_completed": "Đã hoàn thành giai đoạn: {{name}}"
     },
     "error_action_expired": "Yêu cầu xoá này đã hết hạn hoặc đã được dùng.",
     "error_rate_limited": "Dịch vụ AI tạm hết hạn mức sử dụng. Vui lòng thử lại sau.",
@@ -1244,7 +1247,8 @@
         "enable_sprint": "Workspace này đang tắt tính năng sprint.",
         "enable_epics": "Workspace này đang tắt tính năng epic.",
         "enable_automation": "Workspace này đang tắt tính năng tự động hóa."
-      }
+      },
+      "waterfall_no_sprints": "Dự án Waterfall dùng giai đoạn, không dùng sprint."
     }
   },
   "taskList": {
