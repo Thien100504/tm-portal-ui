@@ -20,6 +20,7 @@ import { useTheme } from '@/contexts/useTheme';
 import MouseGlowBackground from '@/components/MouseGlowBackground';
 import { Button } from '@/components/ui/Button';
 import { getApiError } from '@/lib/apiError';
+import GoogleSignInButton from '@/components/GoogleSignInButton';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -248,6 +249,8 @@ export default function RegisterPage() {
             )}
           </Button>
         </form>
+
+        <GoogleSignInButton text="signup_with" />
 
         <div className="mt-6 text-center text-[12px] text-muted-foreground">
           <Link

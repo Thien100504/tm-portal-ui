@@ -107,7 +107,15 @@
     "invalid_email": "Invalid email",
     "password_mismatch": "Password mismatch",
     "account_locked": "Your account has been temporarily locked due to too many failed login attempts. Please try again in 15 minutes.",
-    "logged_out": "Logged out."
+    "logged_out": "Logged out.",
+    "or": "or",
+    "google_error_fallback": "Google sign-in failed",
+    "google_button_failed": "Could not load the Google sign-in button. Check your connection or ad blocker.",
+    "google_unavailable": "The server could not reach Google. Please try again later.",
+    "google_disabled": "Google sign-in is not enabled on this server.",
+    "google_invalid_token": "The Google sign-in is invalid or has expired. Please try again.",
+    "google_email_unverified": "Google has not verified the email of this Google account.",
+    "google_account_mismatch": "This email is already linked to a different Google account."
   },
   "password": {
     "requires_uppercase": "Password must contain at least one uppercase letter.",
@@ -1164,7 +1172,9 @@
     "confirm_password": "Confirm New Password",
     "password_mismatch": "Passwords do not match",
     "update_success": "Profile updated successfully",
-    "update_error": "Failed to update profile"
+    "update_error": "Failed to update profile",
+    "google_linked": "Linked with Google ({{email}}). You can sign in with the Google button.",
+    "password_hint_google": "This account was created with Google and has no password yet. Set one to also sign in with your email."
   },
   "ai_metrics": {
     "reject_confirm": "Reject this breakdown and delete the subtasks it created?",
