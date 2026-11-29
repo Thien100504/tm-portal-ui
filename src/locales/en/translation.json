@@ -65,7 +65,8 @@
     "workspaces_title": "Workspaces",
     "profile": "Profile",
     "projectSettings": "Settings",
-    "view_all_projects": "View all"
+    "view_all_projects": "View all",
+    "waterfall": "Waterfall"
   },
   "auth": {
     "login_title": "TaskFlow AI",
@@ -155,7 +156,8 @@
     "cannot_remove_owner": "The project owner cannot be removed from the project.",
     "invalid_role": "This role cannot be used in this project.",
     "user_not_in_workspace": "This person is not a member of the workspace yet. Invite them to the workspace first.",
-    "workspace_forbidden": "You are not a member of this workspace."
+    "workspace_forbidden": "You are not a member of this workspace.",
+    "error_scrum_needs_sprints": "Scrum needs sprints, which this workspace does not use."
   },
   "user": {
     "not_found": "User not found."
@@ -178,7 +180,8 @@
     "error_dependency_exists": "This dependency already exists.",
     "error_invalid_epic": "This epic does not belong to the task's project or workspace.",
     "error_invalid_sprint": "This sprint does not belong to the task's project.",
-    "error_parent_deadline_before_subtask": "The deadline cannot be earlier than a subtask's deadline."
+    "error_parent_deadline_before_subtask": "The deadline cannot be earlier than a subtask's deadline.",
+    "error_invalid_phase": "That phase does not belong to this project."
   },
   "sprint": {
     "error_end_before_start": "The end date must be after the start date",
@@ -1363,5 +1366,83 @@
     "personal_hint": "Personal workspaces are for one person, so sprints, roadmap, automation and members are not used here. Use a team workspace to work together.",
     "team_hint": "A workspace admin can turn it on in Workspace settings → Features.",
     "back": "Back to the board"
+  },
+  "methodology": {
+    "label": "Way of working",
+    "kanban": "Kanban",
+    "kanban_hint": "A board: tasks flow through the columns.",
+    "scrum": "Scrum",
+    "scrum_hint": "Work in sprints of a few weeks.",
+    "waterfall": "Waterfall",
+    "waterfall_hint": "Phases one after another, on a Gantt chart."
+  },
+  "waterfall": {
+    "title": "Waterfall",
+    "subtitle": "Plan the project as phases that run one after another.",
+    "summary": "{{phases}} phases · {{done}}/{{total}} tasks done",
+    "empty": "This project has no phases yet. Start from the standard phases or add your own.",
+    "use_template": "Use the standard phases",
+    "template_title": "Standard phases",
+    "template_create": "Create phases",
+    "template_hint": "Each phase gets the same number of days, back to back. You can change names and dates later.",
+    "days_per_phase": "Days per phase",
+    "phases": {
+      "requirements": "Requirements",
+      "design": "Design",
+      "build": "Build",
+      "testing": "Testing",
+      "release": "Release"
+    },
+    "phase": "Phase",
+    "add_phase": "Add phase",
+    "edit_phase": "Edit phase",
+    "delete_phase": "Delete phase",
+    "delete_phase_body": "Delete the phase \"{{name}}\"? Its tasks stay in the project without a phase.",
+    "phase_name": "Name",
+    "start_date": "Start date",
+    "end_date": "End date",
+    "description": "Description",
+    "status": {
+      "planned": "Planned",
+      "in_progress": "In progress",
+      "done": "Done"
+    },
+    "start": "Start phase",
+    "complete": "Complete phase",
+    "reopen": "Reopen phase",
+    "move_up": "Move up",
+    "move_down": "Move down",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "no_dates": "No dates yet",
+    "add_task": "Add task",
+    "no_phase": "Without a phase ({{count}})",
+    "no_phase_option": "No phase",
+    "today": "Today",
+    "gate_start_title": "Earlier phases are not done",
+    "gate_start_body": "In Waterfall a phase starts once the ones before it are done. Start \"{{name}}\" anyway?",
+    "gate_complete_title": "This phase still has open tasks",
+    "gate_complete_body": "Some tasks of \"{{name}}\" are not done. Complete the phase anyway?",
+    "start_anyway": "Start anyway",
+    "complete_anyway": "Complete anyway",
+    "toast_start": "Started: {{name}}",
+    "toast_complete": "Completed: {{name}}",
+    "toast_reopen": "Reopened: {{name}}",
+    "not_waterfall_title": "This project does not use Waterfall",
+    "not_waterfall_body": "Switch the project to Waterfall to plan it as phases on a Gantt chart.",
+    "switch_methodology": "Change the way of working"
+  },
+  "phase": {
+    "not_found": "This phase no longer exists.",
+    "error_not_waterfall": "Phases are only for Waterfall projects.",
+    "error_too_many": "A project can have at most 20 phases.",
+    "error_already_planned": "This project already has phases.",
+    "error_name_required": "A phase needs a name.",
+    "error_end_before_start": "The end date is before the start date.",
+    "error_not_planned": "Only a planned phase can be started.",
+    "error_previous_not_done": "The phases before this one are not done yet.",
+    "error_not_in_progress": "Only a phase in progress can be completed.",
+    "error_tasks_not_done": "This phase still has tasks that are not done.",
+    "error_not_done": "Only a completed phase can be reopened."
   }
 }

@@ -65,7 +65,8 @@
     "workspaces_title": "Danh sách Workspace",
     "profile": "Hồ sơ",
     "projectSettings": "Cài đặt",
-    "view_all_projects": "Xem tất cả"
+    "view_all_projects": "Xem tất cả",
+    "waterfall": "Waterfall"
   },
   "auth": {
     "login_title": "TaskFlow AI",
@@ -155,7 +156,8 @@
     "cannot_remove_owner": "Không thể gỡ chủ dự án khỏi dự án.",
     "invalid_role": "Không dùng được vai trò này trong dự án.",
     "user_not_in_workspace": "Người này chưa là thành viên workspace. Hãy mời vào workspace trước.",
-    "workspace_forbidden": "Bạn không phải thành viên của workspace này."
+    "workspace_forbidden": "Bạn không phải thành viên của workspace này.",
+    "error_scrum_needs_sprints": "Scrum cần sprint, mà workspace này không dùng sprint."
   },
   "user": {
     "not_found": "Không tìm thấy người dùng."
@@ -178,7 +180,8 @@
     "error_dependency_exists": "Phụ thuộc này đã tồn tại.",
     "error_invalid_epic": "Epic này không thuộc dự án hoặc workspace của task.",
     "error_invalid_sprint": "Sprint này không thuộc dự án của task.",
-    "error_parent_deadline_before_subtask": "Hạn chót không được sớm hơn hạn chót của sub-task."
+    "error_parent_deadline_before_subtask": "Hạn chót không được sớm hơn hạn chót của sub-task.",
+    "error_invalid_phase": "Giai đoạn đó không thuộc dự án này."
   },
   "sprint": {
     "error_end_before_start": "Ngày kết thúc phải sau ngày bắt đầu",
@@ -1362,5 +1365,83 @@
     "personal_hint": "Workspace cá nhân dành cho một người nên không dùng sprint, roadmap, tự động hoá và thành viên. Hãy dùng workspace nhóm để làm việc cùng nhau.",
     "team_hint": "Quản trị viên workspace có thể bật trong Cài đặt workspace → Tính năng.",
     "back": "Quay lại bảng công việc"
+  },
+  "methodology": {
+    "label": "Cách làm việc",
+    "kanban": "Kanban",
+    "kanban_hint": "Bảng công việc: task đi qua các cột.",
+    "scrum": "Scrum",
+    "scrum_hint": "Làm theo sprint vài tuần một lần.",
+    "waterfall": "Waterfall",
+    "waterfall_hint": "Các giai đoạn nối tiếp nhau, xem trên biểu đồ Gantt."
+  },
+  "waterfall": {
+    "title": "Waterfall",
+    "subtitle": "Lập kế hoạch dự án theo các giai đoạn nối tiếp nhau.",
+    "summary": "{{phases}} giai đoạn · {{done}}/{{total}} task đã xong",
+    "empty": "Dự án chưa có giai đoạn nào. Bắt đầu từ bộ giai đoạn chuẩn hoặc tự thêm.",
+    "use_template": "Dùng bộ giai đoạn chuẩn",
+    "template_title": "Bộ giai đoạn chuẩn",
+    "template_create": "Tạo giai đoạn",
+    "template_hint": "Mỗi giai đoạn có cùng số ngày, nối tiếp nhau. Có thể đổi tên và ngày sau.",
+    "days_per_phase": "Số ngày mỗi giai đoạn",
+    "phases": {
+      "requirements": "Phân tích yêu cầu",
+      "design": "Thiết kế",
+      "build": "Lập trình",
+      "testing": "Kiểm thử",
+      "release": "Triển khai"
+    },
+    "phase": "Giai đoạn",
+    "add_phase": "Thêm giai đoạn",
+    "edit_phase": "Sửa giai đoạn",
+    "delete_phase": "Xoá giai đoạn",
+    "delete_phase_body": "Xoá giai đoạn \"{{name}}\"? Các task của nó vẫn ở lại dự án, không thuộc giai đoạn nào.",
+    "phase_name": "Tên",
+    "start_date": "Ngày bắt đầu",
+    "end_date": "Ngày kết thúc",
+    "description": "Mô tả",
+    "status": {
+      "planned": "Chưa bắt đầu",
+      "in_progress": "Đang làm",
+      "done": "Đã xong"
+    },
+    "start": "Bắt đầu giai đoạn",
+    "complete": "Hoàn thành giai đoạn",
+    "reopen": "Mở lại giai đoạn",
+    "move_up": "Lên trên",
+    "move_down": "Xuống dưới",
+    "collapse": "Thu gọn",
+    "expand": "Mở rộng",
+    "no_dates": "Chưa có ngày",
+    "add_task": "Thêm task",
+    "no_phase": "Chưa thuộc giai đoạn nào ({{count}})",
+    "no_phase_option": "Không thuộc giai đoạn",
+    "today": "Hôm nay",
+    "gate_start_title": "Các giai đoạn trước chưa xong",
+    "gate_start_body": "Với Waterfall, một giai đoạn chỉ bắt đầu khi các giai đoạn trước đã xong. Vẫn bắt đầu \"{{name}}\"?",
+    "gate_complete_title": "Giai đoạn còn task chưa xong",
+    "gate_complete_body": "Một số task của \"{{name}}\" chưa xong. Vẫn hoàn thành giai đoạn?",
+    "start_anyway": "Vẫn bắt đầu",
+    "complete_anyway": "Vẫn hoàn thành",
+    "toast_start": "Đã bắt đầu: {{name}}",
+    "toast_complete": "Đã hoàn thành: {{name}}",
+    "toast_reopen": "Đã mở lại: {{name}}",
+    "not_waterfall_title": "Dự án này không dùng Waterfall",
+    "not_waterfall_body": "Chuyển dự án sang Waterfall để lập kế hoạch theo giai đoạn trên biểu đồ Gantt.",
+    "switch_methodology": "Đổi cách làm việc"
+  },
+  "phase": {
+    "not_found": "Giai đoạn này không còn tồn tại.",
+    "error_not_waterfall": "Giai đoạn chỉ dùng cho dự án Waterfall.",
+    "error_too_many": "Một dự án có tối đa 20 giai đoạn.",
+    "error_already_planned": "Dự án đã có các giai đoạn.",
+    "error_name_required": "Giai đoạn cần có tên.",
+    "error_end_before_start": "Ngày kết thúc trước ngày bắt đầu.",
+    "error_not_planned": "Chỉ giai đoạn chưa bắt đầu mới bắt đầu được.",
+    "error_previous_not_done": "Các giai đoạn trước chưa xong.",
+    "error_not_in_progress": "Chỉ giai đoạn đang làm mới hoàn thành được.",
+    "error_tasks_not_done": "Giai đoạn còn task chưa xong.",
+    "error_not_done": "Chỉ giai đoạn đã xong mới mở lại được."
   }
 }
