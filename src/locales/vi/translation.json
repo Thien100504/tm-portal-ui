@@ -254,7 +254,11 @@
       "commented_on": "{{title}}",
       "unblocked": "🚀 Task mở khóa: {{title}}",
       "unblocked_message": "Tất cả task phụ thuộc đã hoàn thành. Bạn có thể bắt đầu làm!",
-      "generic": "📋 {{title}}"
+      "generic": "📋 {{title}}",
+      "due_soon": "⏰ Sắp đến hạn (trong 24 giờ): {{title}}",
+      "due_soon_message": "Hạn chót: {{deadline}} (giờ UTC)",
+      "overdue": "🔥 Quá hạn: {{title}}",
+      "overdue_message": "Hạn chót đã qua: {{deadline}} (giờ UTC)"
     },
     "project": {
       "member_added": "📥 Bạn được thêm vào project: {{name}}",
