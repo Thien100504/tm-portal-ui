@@ -184,7 +184,7 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        <GoogleSignInButton text="signin_with" />
+        <GoogleSignInButton mode="signin" />
 
         <div className="mt-6 text-center text-[12px] text-muted-foreground">
           {t('auth.no_account')}{' '}

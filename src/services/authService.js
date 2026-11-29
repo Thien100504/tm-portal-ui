@@ -24,10 +24,10 @@ const authService = {
   },
 
   /**
-   * Sign in with the ID token Google Identity Services gave the page
+   * Sign in (mode 'signin') or sign up ('signup') with the ID token Google gave the page
    */
-  async loginWithGoogle(credential) {
-    const response = await api.post('/auth/google', { credential });
+  async loginWithGoogle(credential, mode = 'signin') {
+    const response = await api.post('/auth/google', { credential, mode });
     const tokens = response.data;
     setTokens(tokens.access_token, tokens.refresh_token);
     return tokens;

@@ -48,7 +48,7 @@ export function useAuth() {
 
   // ---- Mutation: sign in with Google (ID token from Google Identity Services) ----
   const googleLoginMutation = useMutation({
-    mutationFn: (credential) => authService.loginWithGoogle(credential),
+    mutationFn: ({ credential, mode }) => authService.loginWithGoogle(credential, mode),
     onSuccess: onSignedIn,
   });
 

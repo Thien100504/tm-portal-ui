@@ -7,6 +7,10 @@ import userService from '@/services/userService';
 import { toast } from 'sonner';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { GoogleButton } from '@/components/GoogleSignInButton';
+import { useGoogleClientId } from '@/hooks/useGoogleClientId';
+import { getApiError } from '@/lib/apiError';
+import AvatarFace from '@/components/ui/AvatarFace';
 
 function Field({ label, hint, children }) {
   return (
@@ -15,6 +19,68 @@ function Field({ label, hint, children }) {
       {hint && <p className="text-[12px] text-muted-foreground">{hint}</p>}
       <div className="mt-1">{children}</div>
     </div>
+  );
+}
+
+/** Link or unlink Google, so "Sign in with Google" works for this account. */
+function GoogleLink({ user, setUser }) {
+  const { t } = useTranslation();
+  const clientId = useGoogleClientId();
+  const [unlinking, setUnlinking] = useState(false);
+  if (!user || (!clientId && !user.google_linked)) return null;
+
+  const link = async (credential) => {
+    try {
+      setUser(await userService.linkGoogle(credential));
+      toast.success(t('profile.google_link_done'));
+    } catch (error) {
+      toast.error(t('common.error'), { description: getApiError(error) });
+    }
+  };
+
+  const unlink = async () => {
+    setUnlinking(true);
+    try {
+      setUser(await userService.unlinkGoogle());
+      toast.success(t('profile.google_unlink_done'));
+    } catch (error) {
+      toast.error(t('common.error'), { description: getApiError(error) });
+    } finally {
+      setUnlinking(false);
+    }
+  };
+
+  return (
+    <Field label={t('profile.google_title')}>
+      {user.google_linked ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 px-3 py-2.5">
+          <p className="text-[12px] text-muted-foreground">
+            {user.has_password ? t('profile.google_linked_ok') : t('profile.google_linked_only')}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={unlink}
+            disabled={!user.has_password || unlinking}
+          >
+            {unlinking && <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />}
+            {t('profile.google_unlink')}
+          </Button>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          <p className="text-[12px] text-muted-foreground">{t('profile.google_not_linked')}</p>
+          <div className="max-w-xs">
+            <GoogleButton
+              clientId={clientId}
+              label={t('profile.google_link')}
+              onCredential={link}
+            />
+          </div>
+        </div>
+      )}
+    </Field>
   );
 }
 
@@ -100,7 +166,7 @@ export default function ProfilePage() {
             <div className="flex items-center gap-6 pb-4 border-b border-border/50">
               <div className="relative group">
                 <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-[color:var(--color-primary)]/20 to-[color:var(--color-ai)]/20 flex items-center justify-center border-2 border-border text-2xl font-bold text-foreground">
-                  {user?.full_name?.charAt(0)?.toUpperCase()}
+                  <AvatarFace name={user?.full_name} src={user?.avatar_url} />
                 </div>
                 <button
                   type="button"
@@ -151,11 +217,7 @@ export default function ProfilePage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6 p-5">
-            {user?.google_linked && (
-              <p className="text-[12px] text-muted-foreground">
-                {t('profile.google_linked', { email: user.email })}
-              </p>
-            )}
+            <GoogleLink user={user} setUser={setUser} />
             <Field
               label={t('profile.new_password', { defaultValue: 'New Password' })}
               hint={

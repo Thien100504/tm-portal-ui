@@ -14,6 +14,7 @@ import {
 import { Button } from '@/components/ui/Button';
 import TaskTypeBadge from '@/components/ui/TaskTypeBadge';
 import { TASK_TYPES } from '@/lib/taskTypes';
+import AvatarFace from '@/components/ui/AvatarFace';
 
 export default function KanbanFilter({
   filters,
@@ -270,7 +271,7 @@ export default function KanbanFilter({
                         >
                           <div className="flex items-center gap-2">
                             <div className="w-5 h-5 rounded-full bg-gradient-to-tr from-primary to-ai text-[9px] font-bold text-white flex items-center justify-center shadow-sm uppercase">
-                              {m.user?.full_name?.charAt(0) || 'U'}
+                              <AvatarFace name={m.user?.full_name} src={m.user?.avatar_url} />
                             </div>
                             <span className="truncate max-w-[150px]">
                               {m.user?.full_name || m.user?.email}
