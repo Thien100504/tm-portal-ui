@@ -61,12 +61,31 @@ export function clearTokens() {
   localStorage.removeItem(REFRESH_TOKEN_KEY);
 }
 
-// Tabs share localStorage: when another tab refreshes or clears the tokens,
-// update this tab's store too (the WebSocket hook reconnects on a new token)
+/** The user id (`sub`) inside a JWT, or null. Only read, never trusted for access. */
+export function tokenSubject(token) {
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(payload)).sub ?? null;
+  } catch {
+    return null;
+  }
+}
+
+// Tabs share localStorage. When another tab refreshes the token of the same
+// user, this tab just takes the new token (the WebSocket hook reconnects on it).
+// When another tab signs out, or signs in as someone else, this tab still holds
+// the previous account's data in memory (AI chats, tasks...): reload it, so it
+// never shows one account's data with another account's token.
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
-    if (event.key === ACCESS_TOKEN_KEY) {
-      useAuthStore.setState({ accessToken: event.newValue });
+    // key null = the whole storage was cleared
+    if (event.key !== ACCESS_TOKEN_KEY && event.key !== null) return;
+    const current = tokenSubject(useAuthStore.getState().accessToken);
+    const next = tokenSubject(localStorage.getItem(ACCESS_TOKEN_KEY));
+    if (current && next === current) {
+      useAuthStore.setState({ accessToken: localStorage.getItem(ACCESS_TOKEN_KEY) });
+    } else if (current !== next) {
+      window.location.reload();
     }
   });
 }

@@ -4,6 +4,14 @@ import { useAuthStore } from '@/store/authStore';
 const API_BASE = '/api/v1';
 
 // Assistant sidebar sessions: one project, or the whole workspace (projectId empty)
+function browserTimeZone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
+  } catch {
+    return undefined; // the server falls back to its default zone
+  }
+}
+
 const chatService = {
   /** { configured: false } when the server has no AI key, so the assistant cannot answer */
   async getStatus() {
@@ -56,7 +64,8 @@ const chatService = {
     const res = await fetch(`${API_BASE}/chat/sessions/${sessionId}/stream`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ content, lang }),
+      // the browser's time zone, so the assistant knows the user's date and weekday
+      body: JSON.stringify({ content, lang, tz: browserTimeZone() }),
       signal,
     });
     if (!res.ok) {
