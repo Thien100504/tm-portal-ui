@@ -1,5 +1,8 @@
 # Stage 1: Build React App
-FROM node:20-alpine AS build
+# Always on the machine running the build (BUILDPLATFORM): the output is plain
+# static files, the same for every architecture. Building it again under ARM64
+# emulation (QEMU) for the server took an hour once the npm cache was invalidated.
+FROM --platform=$BUILDPLATFORM node:20-alpine AS build
 WORKDIR /app
 COPY package*.json .npmrc ./
 RUN npm ci
