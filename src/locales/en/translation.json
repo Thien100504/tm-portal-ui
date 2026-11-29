@@ -122,7 +122,12 @@
     "google_email_registered": "This email already has an account. Sign in with your password, then link Google in Profile → Security.",
     "google_already_linked": "This Google account is already linked to another TaskManager account.",
     "google_unlink_needs_password": "Set a password before unlinking Google, or you could not sign in any more.",
-    "google_needs_https": "Google sign-in only works when the page is opened over https://."
+    "google_needs_https": "Google sign-in only works when the page is opened over https://.",
+    "attempts_left_one": "Wrong email or password. {{count}} try left before sign-in is locked for 15 minutes.",
+    "attempts_left_other": "Wrong email or password. {{count}} tries left before sign-in is locked for 15 minutes.",
+    "account_locked_short": "Sign-in is temporarily locked after 5 wrong passwords in a row.",
+    "try_again_in": "Try again in {{time}}",
+    "account_disabled_notice": "Your account was disabled by an administrator, so you were signed out. Contact the administrator to have it enabled again."
   },
   "password": {
     "requires_uppercase": "Password must contain at least one uppercase letter.",

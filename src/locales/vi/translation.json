@@ -122,7 +122,11 @@
     "google_email_registered": "Email này đã có tài khoản. Hãy đăng nhập bằng mật khẩu, rồi liên kết Google trong Hồ sơ → Bảo mật.",
     "google_already_linked": "Tài khoản Google này đã liên kết với một tài khoản TaskManager khác.",
     "google_unlink_needs_password": "Hãy đặt mật khẩu trước khi huỷ liên kết Google, nếu không bạn sẽ không đăng nhập được.",
-    "google_needs_https": "Đăng nhập bằng Google chỉ dùng được khi mở trang bằng địa chỉ https://."
+    "google_needs_https": "Đăng nhập bằng Google chỉ dùng được khi mở trang bằng địa chỉ https://.",
+    "attempts_left_other": "Email hoặc mật khẩu không đúng. Còn {{count}} lần thử, sai tiếp sẽ bị khoá đăng nhập 15 phút.",
+    "account_locked_short": "Đăng nhập bị khoá tạm thời vì nhập sai mật khẩu 5 lần liên tiếp.",
+    "try_again_in": "Thử lại sau {{time}}",
+    "account_disabled_notice": "Tài khoản của bạn đã bị quản trị viên khoá nên đã được đăng xuất. Hãy liên hệ quản trị viên để mở lại."
   },
   "password": {
     "requires_uppercase": "Mật khẩu phải chứa ít nhất một chữ hoa.",
