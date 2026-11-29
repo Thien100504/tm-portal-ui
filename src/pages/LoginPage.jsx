@@ -189,12 +189,12 @@ export default function LoginPage() {
               <label className="block text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
                 {t('auth.password')}
               </label>
-              <a
-                href="#"
+              <Link
+                to="/forgot-password"
                 className="text-[11px] font-medium text-[color:var(--color-ai)] hover:text-[color:var(--color-ai-soft)] transition-colors"
               >
                 {t('auth.forgot_password')}
-              </a>
+              </Link>
             </div>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
