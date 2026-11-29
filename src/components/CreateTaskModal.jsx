@@ -219,24 +219,27 @@ export default function CreateTaskModal({
             />
           </div>
 
-          <div>
-            <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
-              <Layers className="w-3 h-3" /> {t('hierarchy.epic')}
-            </label>
-            <CustomSelect
-              options={epicOptions}
-              value={shownEpicId}
-              disabled={!!parentStory}
-              onChange={(val) => setFormData({ ...formData, epic_id: val })}
-            />
-            {parentStory && (
-              <p className="text-[10px] text-muted-foreground mt-1">
-                {t('hierarchy.follows_story')}
-              </p>
-            )}
-          </div>
+          {/* Epic / story belong to the Roadmap: not where epics are off (personal) */}
+          {isOn('enable_epics') && (
+            <div>
+              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
+                <Layers className="w-3 h-3" /> {t('hierarchy.epic')}
+              </label>
+              <CustomSelect
+                options={epicOptions}
+                value={shownEpicId}
+                disabled={!!parentStory}
+                onChange={(val) => setFormData({ ...formData, epic_id: val })}
+              />
+              {parentStory && (
+                <p className="text-[10px] text-muted-foreground mt-1">
+                  {t('hierarchy.follows_story')}
+                </p>
+              )}
+            </div>
+          )}
 
-          {formData.type !== 'story' && (
+          {isOn('enable_epics') && formData.type !== 'story' && (
             <div>
               <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
                 <BookOpen className="w-3 h-3" /> {t('hierarchy.story')}

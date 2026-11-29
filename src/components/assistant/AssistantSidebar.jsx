@@ -470,7 +470,7 @@ function ChatView({
                 ) : msg.content ? (
                   <ChatMarkdown text={msg.content} />
                 ) : streaming && !msg.actions ? (
-                  '▋'
+                  <TypingDots label={t('assistant.thinking')} />
                 ) : null}
                 {msg.actions?.map((action) => (
                   <ConfirmCard key={action.token} action={action} sessionId={sessionId} />
@@ -535,6 +535,21 @@ function ChatView({
  * Right-hand AI assistant: pick a scope (the whole workspace or one project),
  * then browse, rename and delete conversations or chat in one.
  */
+/** Three soft dots while the assistant works on its first words. */
+function TypingDots({ label }) {
+  return (
+    <span role="status" className="inline-flex items-center gap-1 py-1" aria-label={label}>
+      {[0, 1, 2].map((i) => (
+        <span
+          key={i}
+          className="w-1.5 h-1.5 rounded-full bg-[color:var(--color-ai)]/70 animate-bounce motion-reduce:animate-none"
+          style={{ animationDelay: `${i * 150}ms`, animationDuration: '900ms' }}
+        />
+      ))}
+    </span>
+  );
+}
+
 export default function AssistantSidebar() {
   const { t } = useTranslation();
   const { pathname } = useLocation();

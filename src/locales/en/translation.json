@@ -1249,7 +1249,8 @@
         "enable_epics": "Epics are turned off in this workspace.",
         "enable_automation": "Automation is turned off in this workspace."
       },
-      "waterfall_no_sprints": "This is a Waterfall project: it uses phases, not sprints."
+      "waterfall_no_sprints": "This is a Waterfall project: it uses phases, not sprints.",
+      "sprint_not_found": "That sprint was not found, or it is already completed."
     }
   },
   "taskList": {
@@ -1303,7 +1304,8 @@
       "done": "Deleted",
       "cancelled": "Cancelled",
       "expired": "This request has expired. Ask the assistant again."
-    }
+    },
+    "thinking": "Thinking…"
   },
   "hierarchy": {
     "add_story": "Story",

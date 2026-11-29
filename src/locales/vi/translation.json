@@ -1248,7 +1248,8 @@
         "enable_epics": "Workspace này đang tắt tính năng epic.",
         "enable_automation": "Workspace này đang tắt tính năng tự động hóa."
       },
-      "waterfall_no_sprints": "Dự án Waterfall dùng giai đoạn, không dùng sprint."
+      "waterfall_no_sprints": "Dự án Waterfall dùng giai đoạn, không dùng sprint.",
+      "sprint_not_found": "Không tìm thấy sprint đó, hoặc sprint đã kết thúc."
     }
   },
   "taskList": {
@@ -1302,7 +1303,8 @@
       "done": "Đã xoá",
       "cancelled": "Đã huỷ",
       "expired": "Yêu cầu này đã hết hạn. Hãy nhờ trợ lý lại."
-    }
+    },
+    "thinking": "Đang trả lời…"
   },
   "hierarchy": {
     "add_story": "Story",
