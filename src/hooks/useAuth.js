@@ -32,15 +32,24 @@ export function useAuth() {
     }
   }
 
+  // Both sign-in methods end the same way: load the profile, open the dashboard
+  const onSignedIn = async (tokenResponse) => {
+    const me = await authService.getMe();
+    setAuth(me, tokenResponse.access_token);
+    queryClient.setQueryData(['auth', 'me'], me);
+    navigate('/dashboard');
+  };
+
   // ---- Mutation: login ----
   const loginMutation = useMutation({
     mutationFn: (data) => authService.login(data),
-    onSuccess: async (tokenResponse) => {
-      const me = await authService.getMe();
-      setAuth(me, tokenResponse.access_token);
-      queryClient.setQueryData(['auth', 'me'], me);
-      navigate('/dashboard');
-    },
+    onSuccess: onSignedIn,
+  });
+
+  // ---- Mutation: sign in with Google (ID token from Google Identity Services) ----
+  const googleLoginMutation = useMutation({
+    mutationFn: (credential) => authService.loginWithGoogle(credential),
+    onSuccess: onSignedIn,
   });
 
   // ---- Mutation: register ----
@@ -78,6 +87,8 @@ export function useAuth() {
     loginAsync: loginMutation.mutateAsync,
     isLoggingIn: loginMutation.isPending,
     loginError: loginMutation.error,
+
+    loginWithGoogleAsync: googleLoginMutation.mutateAsync,
 
     register: registerMutation.mutate,
     registerAsync: registerMutation.mutateAsync,

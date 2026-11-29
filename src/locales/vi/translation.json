@@ -107,7 +107,15 @@
     "invalid_email": "Email không hợp lệ",
     "password_mismatch": "Mật khẩu không khớp",
     "account_locked": "Tài khoản của bạn đã bị khóa tạm thời do đăng nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.",
-    "logged_out": "Đã đăng xuất."
+    "logged_out": "Đã đăng xuất.",
+    "or": "hoặc",
+    "google_error_fallback": "Đăng nhập bằng Google thất bại",
+    "google_button_failed": "Không tải được nút đăng nhập Google. Hãy kiểm tra kết nối mạng hoặc trình chặn quảng cáo.",
+    "google_unavailable": "Máy chủ chưa kết nối được tới Google. Vui lòng thử lại sau.",
+    "google_disabled": "Máy chủ chưa bật đăng nhập bằng Google.",
+    "google_invalid_token": "Phiên đăng nhập Google không hợp lệ hoặc đã hết hạn. Vui lòng thử lại.",
+    "google_email_unverified": "Email của tài khoản Google này chưa được Google xác minh.",
+    "google_account_mismatch": "Email này đã liên kết với một tài khoản Google khác."
   },
   "password": {
     "requires_uppercase": "Mật khẩu phải chứa ít nhất một chữ hoa.",
@@ -1163,7 +1171,9 @@
     "confirm_password": "Xác nhận mật khẩu mới",
     "password_mismatch": "Mật khẩu không khớp",
     "update_success": "Cập nhật hồ sơ thành công",
-    "update_error": "Cập nhật hồ sơ thất bại"
+    "update_error": "Cập nhật hồ sơ thất bại",
+    "google_linked": "Đã liên kết với Google ({{email}}). Bạn có thể đăng nhập bằng nút Google.",
+    "password_hint_google": "Tài khoản tạo bằng Google chưa có mật khẩu. Đặt mật khẩu để đăng nhập được cả bằng email."
   },
   "ai_metrics": {
     "reject_confirm": "Từ chối kết quả phân rã này và xóa các subtask AI đã tạo?",

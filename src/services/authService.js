@@ -24,6 +24,24 @@ const authService = {
   },
 
   /**
+   * Sign in with the ID token Google Identity Services gave the page
+   */
+  async loginWithGoogle(credential) {
+    const response = await api.post('/auth/google', { credential });
+    const tokens = response.data;
+    setTokens(tokens.access_token, tokens.refresh_token);
+    return tokens;
+  },
+
+  /**
+   * Sign-in methods the server offers ({ google_client_id } or null)
+   */
+  async getProviders() {
+    const response = await api.get('/auth/providers');
+    return response.data;
+  },
+
+  /**
    * Register a new user account
    */
   async register(data) {

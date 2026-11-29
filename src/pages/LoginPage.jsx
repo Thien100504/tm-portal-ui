@@ -12,6 +12,7 @@ import MouseGlowBackground from '@/components/MouseGlowBackground';
 import { Button } from '@/components/ui/Button';
 import { toast } from 'sonner';
 import { getApiError } from '@/lib/apiError';
+import GoogleSignInButton from '@/components/GoogleSignInButton';
 
 export default function LoginPage() {
   const { loginAsync } = useAuth();
@@ -182,6 +183,8 @@ export default function LoginPage() {
             )}
           </Button>
         </form>
+
+        <GoogleSignInButton text="signin_with" />
 
         <div className="mt-6 text-center text-[12px] text-muted-foreground">
           {t('auth.no_account')}{' '}
