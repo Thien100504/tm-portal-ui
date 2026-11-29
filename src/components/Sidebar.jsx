@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import projectService from '@/services/projectService';
 import { useTranslation } from 'react-i18next';
+import { isFeatureOn } from '@/hooks/useProjectWorkspace';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import workspaceService from '@/services/workspaceService';
@@ -323,9 +324,6 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
     enabled: !!projectId,
     staleTime: 30_000,
   });
-  const projectWorkspace =
-    (projectId && workspaces.find((w) => w.id === currentProject?.workspace_id)) || activeWorkspace;
-
   const handleWorkspaceChange = (id) => {
     setActiveWsId(id);
     qc.invalidateQueries({ queryKey: ['projects', id] });
@@ -395,9 +393,12 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
       isChild: true,
     });
 
-    const isPersonalWs = projectWorkspace?.type === 'personal';
+    // Same flags as the API (a personal workspace has the team features off).
+    // Only from the project's own workspace, so nothing flashes while it loads.
+    const ownWorkspace = workspaces.find((w) => w.id === currentProject?.workspace_id);
+    const featureOn = (key) => !!ownWorkspace && isFeatureOn(ownWorkspace, key);
 
-    if (!isPersonalWs && projectWorkspace?.settings?.enable_sprint !== false) {
+    if (featureOn('enable_sprint')) {
       projectChildren.push({
         to: `/projects/${projectId}/sprints`,
         label: t('sidebar.sprints'),
@@ -412,7 +413,7 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
       });
     }
 
-    if (!isPersonalWs && projectWorkspace?.settings?.enable_epics !== false) {
+    if (featureOn('enable_epics')) {
       projectChildren.push({
         to: `/projects/${projectId}/roadmap`,
         label: t('sidebar.roadmap'),
@@ -421,7 +422,7 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
       });
     }
 
-    if (!isPersonalWs && projectWorkspace?.settings?.enable_automation !== false) {
+    if (featureOn('enable_automation')) {
       projectChildren.push({
         to: `/projects/${projectId}/automation`,
         label: t('sidebar.automation'),
@@ -430,12 +431,15 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
       });
     }
 
-    projectChildren.push({
-      to: `/projects/${projectId}/settings`,
-      label: t('sidebar.projectSettings', { defaultValue: 'Settings' }),
-      icon: Settings,
-      isChild: true,
-    });
+    // Project settings only manage members, so there is nothing there without them
+    if (featureOn('enable_members')) {
+      projectChildren.push({
+        to: `/projects/${projectId}/settings`,
+        label: t('sidebar.projectSettings', { defaultValue: 'Settings' }),
+        icon: Settings,
+        isChild: true,
+      });
+    }
 
     if (projectChildren.length > 0) {
       projectChildren[projectChildren.length - 1].isLastChild = true;

@@ -30,6 +30,12 @@ const taskService = {
     return res.data;
   },
 
+  // Kanban multi-select drag: one request; returns { moved: [ids], failed: [{ id, detail }] }
+  async bulkUpdateStatus(taskIds, status) {
+    const res = await api.post('/tasks/bulk/status', { task_ids: taskIds, status });
+    return res.data;
+  },
+
   async updatePosition(taskId, status, insertAfterId = null) {
     const res = await api.put(`/tasks/${taskId}/position`, {
       status,

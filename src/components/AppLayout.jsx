@@ -37,6 +37,7 @@ import MouseGlowBackground from './MouseGlowBackground';
 import { ReactLenis } from '@studio-freight/react-lenis';
 import { useWebSocket } from '@/hooks/useWebSocket';
 import { useActiveWorkspace } from '@/hooks/useActiveWorkspace';
+import { useProjectWorkspace } from '@/hooks/useProjectWorkspace';
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 import { vi as viLocale, enUS as enLocale } from 'date-fns/locale';
@@ -406,6 +407,11 @@ function TopBar({ onMenuClick }) {
     enabled: !!projectId,
   });
 
+  // On a project page the badge and avatars follow the project's own workspace,
+  // which is not always the one picked in the sidebar
+  const { workspace: projectWorkspace, isOn: projectFeatureOn } = useProjectWorkspace(projectId);
+  const badgeWorkspace = projectId ? projectWorkspace : activeWorkspace;
+
   const crumbs = [];
   if (projectId) {
     const pName = project?.name || t('projectOverview.loading');
@@ -480,16 +486,16 @@ function TopBar({ onMenuClick }) {
             </div>
           );
         })}
-        {activeWorkspace && (
+        {badgeWorkspace && (
           <Badge
             variant="glass"
             className={`ml-3 px-1.5 py-0.5 text-[9px] font-semibold border shrink-0 ${
-              activeWorkspace.type === 'personal'
+              badgeWorkspace.type === 'personal'
                 ? 'bg-[color:var(--color-ai)]/10 border-[color:var(--color-ai)]/20 text-[color:var(--color-ai)]'
                 : 'bg-[color:var(--color-primary)]/10 border-[color:var(--color-primary)]/20 text-[color:var(--color-primary)]'
             }`}
           >
-            {t('workspace.type.' + activeWorkspace.type)}
+            {t('workspace.type.' + badgeWorkspace.type)}
           </Badge>
         )}
       </div>
@@ -505,7 +511,7 @@ function TopBar({ onMenuClick }) {
         </Tooltip>
 
         {/* Project Members AvatarStack */}
-        {projectId && members.length > 0 && (
+        {projectId && projectFeatureOn('enable_members') && members.length > 0 && (
           <div className="hidden md:flex -space-x-1.5 ml-2 mr-2">
             {members.slice(0, 4).map((m) => (
               <DropdownMenu
