@@ -17,6 +17,7 @@ import AutomationPage from '@/pages/AutomationPage';
 import ReportsPage from '@/pages/ReportsPage';
 import NotificationsPage from '@/pages/NotificationsPage';
 import TimelinePage from '@/pages/TimelinePage';
+import WaterfallPage from '@/pages/WaterfallPage';
 import SettingsPage from '@/pages/SettingsPage';
 import WorkspaceSettingsPage from '@/pages/WorkspaceSettingsPage';
 import AdminPage from '@/pages/AdminPage';
@@ -66,6 +67,7 @@ export default function App() {
                 </FeatureGate>
               }
             />
+            <Route path="/projects/:id/waterfall" element={<WaterfallPage />} />
             <Route
               path="/projects/:id/timeline"
               element={

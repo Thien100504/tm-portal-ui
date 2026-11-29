@@ -397,8 +397,16 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
     // Only from the project's own workspace, so nothing flashes while it loads.
     const ownWorkspace = workspaces.find((w) => w.id === currentProject?.workspace_id);
     const featureOn = (key) => !!ownWorkspace && isFeatureOn(ownWorkspace, key);
+    const isWaterfall = currentProject?.methodology === 'waterfall';
 
-    if (featureOn('enable_sprint')) {
+    if (isWaterfall) {
+      projectChildren.push({
+        to: `/projects/${projectId}/waterfall`,
+        label: t('sidebar.waterfall'),
+        icon: GanttChart,
+        isChild: true,
+      });
+    } else if (featureOn('enable_sprint')) {
       projectChildren.push({
         to: `/projects/${projectId}/sprints`,
         label: t('sidebar.sprints'),
