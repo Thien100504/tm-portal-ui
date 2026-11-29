@@ -1222,10 +1222,27 @@
       "rule_deleted": "Đã xóa rule: {{name}}",
       "delete_pending": "Đang chờ bạn xác nhận xóa",
       "project_created": "Đã tạo dự án: {{name}}",
-      "project_create_failed": "Không tạo được dự án"
+      "project_create_failed": "Không tạo được dự án",
+      "action_failed": "Chưa thực hiện được: {{reason}}",
+      "epic_created": "Đã tạo epic: {{name}}",
+      "epic_updated": "Đã cập nhật epic: {{name}}"
     },
     "error_action_expired": "Yêu cầu xoá này đã hết hạn hoặc đã được dùng.",
-    "error_rate_limited": "Dịch vụ AI tạm hết hạn mức sử dụng. Vui lòng thử lại sau."
+    "error_rate_limited": "Dịch vụ AI tạm hết hạn mức sử dụng. Vui lòng thử lại sau.",
+    "reason": {
+      "unexpected": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+      "invalid_input": "Thông tin chưa hợp lệ.",
+      "no_permission": "Bạn không có quyền làm việc này trong dự án.",
+      "not_found": "Không tìm thấy trong dự án này.",
+      "duplicate_task": "Đã có task trùng tên.",
+      "member_not_found": "Người này không phải thành viên dự án.",
+      "feature_off": {
+        "enable_members": "Workspace này đang tắt tính năng thành viên.",
+        "enable_sprint": "Workspace này đang tắt tính năng sprint.",
+        "enable_epics": "Workspace này đang tắt tính năng epic.",
+        "enable_automation": "Workspace này đang tắt tính năng tự động hóa."
+      }
+    }
   },
   "taskList": {
     "hidden_subtasks": "{{count}} subtask ẩn"

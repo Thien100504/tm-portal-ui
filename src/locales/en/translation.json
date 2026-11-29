@@ -1223,10 +1223,27 @@
       "rule_deleted": "Deleted rule: {{name}}",
       "delete_pending": "Waiting for you to confirm the deletion",
       "project_created": "Created project: {{name}}",
-      "project_create_failed": "Could not create the project"
+      "project_create_failed": "Could not create the project",
+      "action_failed": "Not done: {{reason}}",
+      "epic_created": "Created epic: {{name}}",
+      "epic_updated": "Updated epic: {{name}}"
     },
     "error_action_expired": "This delete request has expired or was already used.",
-    "error_rate_limited": "The AI service has reached its usage limit for now. Please try again later."
+    "error_rate_limited": "The AI service has reached its usage limit for now. Please try again later.",
+    "reason": {
+      "unexpected": "Something went wrong. Please try again.",
+      "invalid_input": "The details were not valid.",
+      "no_permission": "You do not have permission for this in this project.",
+      "not_found": "It was not found in this project.",
+      "duplicate_task": "A task with this name already exists.",
+      "member_not_found": "That person is not a member of this project.",
+      "feature_off": {
+        "enable_members": "Members are turned off in this workspace.",
+        "enable_sprint": "Sprints are turned off in this workspace.",
+        "enable_epics": "Epics are turned off in this workspace.",
+        "enable_automation": "Automation is turned off in this workspace."
+      }
+    }
   },
   "taskList": {
     "hidden_subtasks": "{{count}} hidden subtask(s)"
