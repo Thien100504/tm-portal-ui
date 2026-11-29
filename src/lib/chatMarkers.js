@@ -12,8 +12,7 @@ function toastText(t, raw) {
     // A failed assistant action names its reason as an i18n key of its own
     // (an API error key such as sprint.error_already_active, or chatbot.reason.*)
     if (params.reason_key) {
-      const reason =
-        t(params.reason_key, { defaultValue: '' }) || t('chatbot.reason.unexpected');
+      const reason = t(params.reason_key, { defaultValue: '' }) || t('chatbot.reason.unexpected');
       return t(key, { ...params, reason });
     }
     return t(key, params);
