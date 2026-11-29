@@ -719,53 +719,56 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-muted/30 border border-border/60 rounded-lg p-3 min-w-0">
-                    <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
-                      <Layers className="w-3.5 h-3.5" /> {t('hierarchy.epic')}
+                {/* Epic / story belong to the Roadmap: not where epics are off (personal) */}
+                {isOn('enable_epics') && (
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="bg-muted/30 border border-border/60 rounded-lg p-3 min-w-0">
+                      <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
+                        <Layers className="w-3.5 h-3.5" /> {t('hierarchy.epic')}
+                      </div>
+                      {isEditing && !editParent ? (
+                        <CustomSelect
+                          options={epicOptions}
+                          value={draftTask.epic_id || ''}
+                          onChange={(val) => setDraftTask({ ...draftTask, epic_id: val })}
+                        />
+                      ) : (
+                        <EpicChip
+                          epic={epicsById[isEditing ? editParent?.epic_id : taskDetail?.epic_id]}
+                        />
+                      )}
+                      {isEditing && editParent && (
+                        <p className="text-[10px] text-muted-foreground mt-1">
+                          {t('hierarchy.follows_story')}
+                        </p>
+                      )}
                     </div>
-                    {isEditing && !editParent ? (
-                      <CustomSelect
-                        options={epicOptions}
-                        value={draftTask.epic_id || ''}
-                        onChange={(val) => setDraftTask({ ...draftTask, epic_id: val })}
-                      />
-                    ) : (
-                      <EpicChip
-                        epic={epicsById[isEditing ? editParent?.epic_id : taskDetail?.epic_id]}
-                      />
-                    )}
-                    {isEditing && editParent && (
-                      <p className="text-[10px] text-muted-foreground mt-1">
-                        {t('hierarchy.follows_story')}
-                      </p>
-                    )}
-                  </div>
 
-                  <div className="bg-muted/30 border border-border/60 rounded-lg p-3 min-w-0">
-                    <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
-                      <BookOpen className="w-3.5 h-3.5" /> {t('hierarchy.story')}
+                    <div className="bg-muted/30 border border-border/60 rounded-lg p-3 min-w-0">
+                      <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
+                        <BookOpen className="w-3.5 h-3.5" /> {t('hierarchy.story')}
+                      </div>
+                      {isEditing && canMoveUnderStory ? (
+                        <CustomSelect
+                          options={storyOptionsFor(taskDetail)}
+                          value={draftTask.parent_task_id || ''}
+                          onChange={(val) => setDraftTask({ ...draftTask, parent_task_id: val })}
+                        />
+                      ) : (
+                        <p className="text-[12px] text-foreground truncate">
+                          {tasksById[taskDetail?.parent_task_id]?.title || '—'}
+                        </p>
+                      )}
+                      {isEditing && !canMoveUnderStory && (
+                        <p className="text-[10px] text-muted-foreground mt-1">
+                          {draftTask.type === 'story'
+                            ? t('hierarchy.story_is_top_level')
+                            : t('hierarchy.has_subtasks')}
+                        </p>
+                      )}
                     </div>
-                    {isEditing && canMoveUnderStory ? (
-                      <CustomSelect
-                        options={storyOptionsFor(taskDetail)}
-                        value={draftTask.parent_task_id || ''}
-                        onChange={(val) => setDraftTask({ ...draftTask, parent_task_id: val })}
-                      />
-                    ) : (
-                      <p className="text-[12px] text-foreground truncate">
-                        {tasksById[taskDetail?.parent_task_id]?.title || '—'}
-                      </p>
-                    )}
-                    {isEditing && !canMoveUnderStory && (
-                      <p className="text-[10px] text-muted-foreground mt-1">
-                        {draftTask.type === 'story'
-                          ? t('hierarchy.story_is_top_level')
-                          : t('hierarchy.has_subtasks')}
-                      </p>
-                    )}
                   </div>
-                </div>
+                )}
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="bg-muted/30 border border-border/60 rounded-lg p-3">
