@@ -9,6 +9,7 @@ import projectService from '@/services/projectService';
 import rbacService from '@/services/rbacService';
 import { Modal } from '@/components/ui/Modal';
 import CustomSelect from '@/components/ui/CustomSelect';
+import AvatarFace from '@/components/ui/AvatarFace';
 
 export default function ProjectMembersModal({ project, onClose }) {
   const { t } = useTranslation();
@@ -141,7 +142,7 @@ export default function ProjectMembersModal({ project, onClose }) {
                     >
                       <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-primary to-ai text-white flex items-center justify-center font-bold text-xs uppercase shadow-sm">
-                          {user.full_name?.charAt(0) || 'U'}
+                          <AvatarFace name={user.full_name} src={user.avatar_url} />
                         </div>
                         <div>
                           <p className="text-xs font-semibold">{user.full_name}</p>
@@ -204,7 +205,7 @@ export default function ProjectMembersModal({ project, onClose }) {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <div className="w-8 h-8 rounded-full bg-muted text-muted-foreground flex items-center justify-center font-bold text-xs uppercase shadow-sm">
-                      {m.user?.full_name?.charAt(0) || 'U'}
+                      <AvatarFace name={m.user?.full_name} src={m.user?.avatar_url} />
                     </div>
                     <div>
                       <p className="text-xs font-medium">{m.user?.full_name || t('common.user')}</p>

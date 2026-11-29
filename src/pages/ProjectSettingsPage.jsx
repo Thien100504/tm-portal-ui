@@ -26,6 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/Table';
+import AvatarFace from '@/components/ui/AvatarFace';
 
 export default function ProjectSettingsPage() {
   const { t } = useTranslation();
@@ -234,7 +235,7 @@ function ProjectMembersTab({ projectId, project, currentUser, isPM }) {
                   >
                     <div className="flex items-center gap-2.5">
                       <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-[11px]">
-                        {wsMem.user?.full_name?.charAt(0).toUpperCase() || 'U'}
+                        <AvatarFace name={wsMem.user?.full_name} src={wsMem.user?.avatar_url} />
                       </div>
                       <div>
                         <p className="text-[12px] font-medium text-foreground">
@@ -272,7 +273,7 @@ function ProjectMembersTab({ projectId, project, currentUser, isPM }) {
                       >
                         <div className="flex items-center gap-2.5">
                           <div className="w-8 h-8 rounded-full bg-[color:var(--color-ai)]/10 text-[color:var(--color-ai)] flex items-center justify-center font-bold text-[11px]">
-                            {user.full_name?.charAt(0).toUpperCase() || 'U'}
+                            <AvatarFace name={user.full_name} src={user.avatar_url} />
                           </div>
                           <div>
                             <p className="text-[12px] font-medium text-foreground">
@@ -336,7 +337,7 @@ function ProjectMembersTab({ projectId, project, currentUser, isPM }) {
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[color:var(--color-primary)]/20 to-[color:var(--color-ai)]/20 text-[color:var(--color-ai)] flex items-center justify-center font-bold text-[11px]">
-                          {member.user?.full_name?.charAt(0).toUpperCase() || 'U'}
+                          <AvatarFace name={member.user?.full_name} src={member.user?.avatar_url} />
                         </div>
                         <div>
                           <p className="font-medium text-foreground text-[13px] flex items-center gap-1.5">

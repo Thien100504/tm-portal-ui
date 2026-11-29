@@ -32,7 +32,7 @@ import BulkActionBar from '@/components/BulkActionBar';
 import taskService from '@/services/taskService';
 import projectService from '@/services/projectService';
 import sprintService from '@/services/sprintService';
-import { isFeatureOn } from '@/hooks/useProjectWorkspace';
+import { isFeatureOn, sprintsOn } from '@/hooks/useProjectWorkspace';
 import workspaceService from '@/services/workspaceService';
 import { format } from 'date-fns';
 import { vi } from 'date-fns/locale';
@@ -290,6 +290,7 @@ const TaskCard = React.memo(function TaskCard({
 });
 
 import { useTheme } from '@/contexts/useTheme';
+import AvatarFace from '@/components/ui/AvatarFace';
 
 export default function KanbanPage() {
   const activeWsId = useWorkspaceStore((state) => state.activeWorkspaceId);
@@ -320,8 +321,8 @@ export default function KanbanPage() {
   // projectWorkspace falls back to the active one, which may have sprints on
   const ownWorkspace = workspaces.find((w) => w.id === projectData?.workspace_id);
   const isWaterfall = projectData?.methodology === 'waterfall';
-  // a Waterfall project runs on phases, not sprints
-  const sprintOn = !!ownWorkspace && isFeatureOn(ownWorkspace, 'enable_sprint') && !isWaterfall;
+  // only a Scrum project runs on sprints (Kanban: the board alone, Waterfall: phases)
+  const sprintOn = !!ownWorkspace && sprintsOn(ownWorkspace, projectData);
   const membersOn = !!ownWorkspace && isFeatureOn(ownWorkspace, 'enable_members');
   if (activeView === 'calendar' && wsSettings.enable_calendar === false) activeView = 'board';
   if (activeView === 'list' && wsSettings.enable_list_view === false) activeView = 'board';
@@ -916,7 +917,7 @@ export default function KanbanPage() {
                     className="w-6 h-6 rounded-full bg-gradient-to-tr from-primary to-ai text-[9px] font-bold text-white flex items-center justify-center ring-2 ring-card group-hover:ring-muted transition-colors shadow-sm"
                     title={m.user?.full_name}
                   >
-                    {m.user?.full_name?.charAt(0).toUpperCase() || 'U'}
+                    <AvatarFace name={m.user?.full_name} src={m.user?.avatar_url} />
                   </div>
                 ))}
                 {members.length > 4 && (

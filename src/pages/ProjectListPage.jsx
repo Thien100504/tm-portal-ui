@@ -31,6 +31,7 @@ import MethodologyPicker from '@/components/MethodologyPicker';
 import { isFeatureOn } from '@/hooks/useProjectWorkspace';
 import ProjectCardMenu from '@/components/projects/ProjectCardMenu';
 import ProjectTrash from '@/components/projects/ProjectTrash';
+import AvatarFace from '@/components/ui/AvatarFace';
 
 function CreateProjectModal({ onClose }) {
   const { t } = useTranslation();
@@ -364,7 +365,7 @@ export default function ProjectListPage() {
                         className="w-6 h-6 rounded-full bg-gradient-to-tr from-primary to-ai text-[9px] font-bold text-white flex items-center justify-center ring-2 ring-card shadow-sm"
                         title={m.user?.full_name}
                       >
-                        {m.user?.full_name?.charAt(0).toUpperCase() || 'U'}
+                        <AvatarFace name={m.user?.full_name} src={m.user?.avatar_url} />
                       </div>
                     ))}
                     {(project.members || []).length > 5 && (

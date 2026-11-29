@@ -47,6 +47,7 @@ import { useAssistantStore } from '@/store/assistantStore';
 import { useAiStatus } from '@/hooks/useAiStatus';
 import usePomodoroStore from '@/store/usePomodoroStore';
 import ArchivedProjectBanner from '@/components/ArchivedProjectBanner';
+import AvatarFace from '@/components/ui/AvatarFace';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -521,7 +522,7 @@ function TopBar({ onMenuClick }) {
                 align="center"
                 trigger={
                   <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-primary to-ai text-[10px] font-bold text-white flex items-center justify-center ring-2 ring-background hover:ring-muted transition-colors shadow-sm cursor-pointer">
-                    {m.user?.full_name?.charAt(0).toUpperCase() || 'U'}
+                    <AvatarFace name={m.user?.full_name} src={m.user?.avatar_url} />
                   </div>
                 }
                 content={
