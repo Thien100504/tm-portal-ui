@@ -8,7 +8,14 @@ const ERROR_MARKER = /\[error:([\w.]+)\]/g;
 
 function toastText(t, raw) {
   try {
-    const { key, params } = JSON.parse(raw);
+    const { key, params = {} } = JSON.parse(raw);
+    // A failed assistant action names its reason as an i18n key of its own
+    // (an API error key such as sprint.error_already_active, or chatbot.reason.*)
+    if (params.reason_key) {
+      const reason =
+        t(params.reason_key, { defaultValue: '' }) || t('chatbot.reason.unexpected');
+      return t(key, { ...params, reason });
+    }
     return t(key, params);
   } catch {
     return raw.trim(); // older servers sent plain text
