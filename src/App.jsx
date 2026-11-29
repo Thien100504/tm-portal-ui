@@ -8,6 +8,8 @@ import { useTranslation } from 'react-i18next';
 // Pages
 import LoginPage from '@/pages/LoginPage';
 import RegisterPage from '@/pages/RegisterPage';
+import ForgotPasswordPage from '@/pages/ForgotPasswordPage';
+import ResetPasswordPage from '@/pages/ResetPasswordPage';
 import DashboardPage from '@/pages/DashboardPage';
 import ProjectListPage from '@/pages/ProjectListPage';
 import ProjectOverviewPage from '@/pages/ProjectOverviewPage';
@@ -51,6 +53,8 @@ export default function App() {
         {/* Public routes */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
 
         {/* Protected routes with Sidebar Layout */}
         <Route element={<ProtectedRoute />}>

@@ -34,6 +34,23 @@ const authService = {
   },
 
   /**
+   * Ask for a reset link by email. The answer is the same whether or not the
+   * email has an account.
+   */
+  async forgotPassword(email, lang) {
+    const response = await api.post('/auth/forgot-password', { email, lang });
+    return response.data;
+  },
+
+  /**
+   * Choose a new password with the token from the email
+   */
+  async resetPassword(token, password) {
+    const response = await api.post('/auth/reset-password', { token, password });
+    return response.data;
+  },
+
+  /**
    * Sign-in methods the server offers ({ google_client_id } or null)
    */
   async getProviders() {
