@@ -209,7 +209,8 @@
     "error_invalid_target_sprint": "Target sprint not found or is no longer available.",
     "error_not_completed": "Sprint has not been completed yet.",
     "error_cannot_delete_active": "Cannot delete an active or completed sprint.",
-    "error_newer_sprint_started": "Only the most recently started sprint can be reopened."
+    "error_newer_sprint_started": "Only the most recently started sprint can be reopened.",
+    "error_not_scrum": "Sprints are only for Scrum projects. A project manager can switch the project to Scrum in \"Edit project\"."
   },
   "automation": {
     "invalid_trigger": "Invalid automation trigger type.",
@@ -1395,12 +1396,13 @@
     "title": "This feature is turned off",
     "personal_hint": "Personal workspaces are for one person, so sprints, roadmap, automation and members are not used here. Use a team workspace to work together.",
     "team_hint": "A workspace admin can turn it on in Workspace settings → Features.",
-    "back": "Back to the board"
+    "back": "Back to the board",
+    "not_scrum_hint": "This project uses Kanban: work flows continuously on the board, without sprints. A project manager can switch it to Scrum in \"Edit project\"."
   },
   "methodology": {
     "label": "Way of working",
     "kanban": "Kanban",
-    "kanban_hint": "A board: tasks flow through the columns.",
+    "kanban_hint": "Continuous flow on a board: tasks move through the columns, no sprints.",
     "scrum": "Scrum",
     "scrum_hint": "Work in sprints of a few weeks.",
     "waterfall": "Waterfall",
