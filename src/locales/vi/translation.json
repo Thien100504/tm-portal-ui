@@ -121,7 +121,8 @@
     "google_not_registered": "Tài khoản Google này chưa đăng ký. Hãy đăng ký bằng Google trước, hoặc đăng nhập bằng mật khẩu rồi liên kết Google trong Hồ sơ.",
     "google_email_registered": "Email này đã có tài khoản. Hãy đăng nhập bằng mật khẩu, rồi liên kết Google trong Hồ sơ → Bảo mật.",
     "google_already_linked": "Tài khoản Google này đã liên kết với một tài khoản TaskManager khác.",
-    "google_unlink_needs_password": "Hãy đặt mật khẩu trước khi huỷ liên kết Google, nếu không bạn sẽ không đăng nhập được."
+    "google_unlink_needs_password": "Hãy đặt mật khẩu trước khi huỷ liên kết Google, nếu không bạn sẽ không đăng nhập được.",
+    "google_needs_https": "Đăng nhập bằng Google chỉ dùng được khi mở trang bằng địa chỉ https://."
   },
   "password": {
     "requires_uppercase": "Mật khẩu phải chứa ít nhất một chữ hoa.",

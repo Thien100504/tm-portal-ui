@@ -9,6 +9,10 @@ import { getApiError } from '@/lib/apiError';
 const GIS_SRC = 'https://accounts.google.com/gsi/client';
 let gisPromise = null;
 
+// Google refuses sign-in on plain http pages other than localhost ("doesn't
+// comply with Google's OAuth 2.0 policy"), so the button is not offered there
+const SECURE_PAGE = typeof window !== 'undefined' && window.isSecureContext;
+
 /** Load Google Identity Services once per page. */
 function loadGis() {
   if (window.google?.accounts?.id) return Promise.resolve();
@@ -74,7 +78,7 @@ export function GoogleButton({ clientId, label, onCredential, disabled = false }
   });
 
   useEffect(() => {
-    if (!clientId) return undefined;
+    if (!clientId || !SECURE_PAGE) return undefined;
     let cancelled = false;
     loadGis()
       .then(() => {
@@ -104,10 +108,10 @@ export function GoogleButton({ clientId, label, onCredential, disabled = false }
     };
   }, [clientId]);
 
-  if (failed) {
+  if (failed || !SECURE_PAGE) {
     return (
       <p className="text-center text-[12px] text-muted-foreground">
-        {t('auth.google_button_failed')}
+        {t(SECURE_PAGE ? 'auth.google_button_failed' : 'auth.google_needs_https')}
       </p>
     );
   }

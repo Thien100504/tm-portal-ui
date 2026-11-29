@@ -121,7 +121,8 @@
     "google_not_registered": "This Google account is not registered. Sign up with Google first, or sign in with your password and link Google in your profile.",
     "google_email_registered": "This email already has an account. Sign in with your password, then link Google in Profile → Security.",
     "google_already_linked": "This Google account is already linked to another TaskManager account.",
-    "google_unlink_needs_password": "Set a password before unlinking Google, or you could not sign in any more."
+    "google_unlink_needs_password": "Set a password before unlinking Google, or you could not sign in any more.",
+    "google_needs_https": "Google sign-in only works when the page is opened over https://."
   },
   "password": {
     "requires_uppercase": "Password must contain at least one uppercase letter.",
