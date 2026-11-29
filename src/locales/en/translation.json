@@ -115,7 +115,14 @@
     "google_disabled": "Google sign-in is not enabled on this server.",
     "google_invalid_token": "The Google sign-in is invalid or has expired. Please try again.",
     "google_email_unverified": "Google has not verified the email of this Google account.",
-    "google_account_mismatch": "This email is already linked to a different Google account."
+    "google_account_mismatch": "This email is already linked to a different Google account.",
+    "google_signin": "Sign in with Google",
+    "google_signup": "Sign up with Google",
+    "google_not_registered": "This Google account is not registered. Sign up with Google first, or sign in with your password and link Google in your profile.",
+    "google_email_registered": "This email already has an account. Sign in with your password, then link Google in Profile → Security.",
+    "google_already_linked": "This Google account is already linked to another TaskManager account.",
+    "google_unlink_needs_password": "Set a password before unlinking Google, or you could not sign in any more.",
+    "google_needs_https": "Google sign-in only works when the page is opened over https://."
   },
   "password": {
     "requires_uppercase": "Password must contain at least one uppercase letter.",
@@ -1173,8 +1180,15 @@
     "password_mismatch": "Passwords do not match",
     "update_success": "Profile updated successfully",
     "update_error": "Failed to update profile",
-    "google_linked": "Linked with Google ({{email}}). You can sign in with the Google button.",
-    "password_hint_google": "This account was created with Google and has no password yet. Set one to also sign in with your email."
+    "password_hint_google": "This account was created with Google and has no password yet. Set one to also sign in with your email.",
+    "google_title": "Sign in with Google",
+    "google_linked_ok": "Linked to a Google account: you can sign in with Google or your password.",
+    "google_linked_only": "Linked to a Google account. Set a password below to also sign in with your email (and to be able to unlink).",
+    "google_not_linked": "Link your Google account to sign in quickly with \"Sign in with Google\".",
+    "google_link": "Link Google",
+    "google_unlink": "Unlink",
+    "google_link_done": "Google linked",
+    "google_unlink_done": "Google unlinked"
   },
   "ai_metrics": {
     "reject_confirm": "Reject this breakdown and delete the subtasks it created?",

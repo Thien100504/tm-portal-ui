@@ -48,7 +48,7 @@ export function useAuth() {
 
   // ---- Mutation: sign in with Google (ID token from Google Identity Services) ----
   const googleLoginMutation = useMutation({
-    mutationFn: (credential) => authService.loginWithGoogle(credential),
+    mutationFn: ({ credential, mode }) => authService.loginWithGoogle(credential, mode),
     onSuccess: onSignedIn,
   });
 
@@ -76,11 +76,19 @@ export function useAuth() {
     },
   });
 
+  // Replace the signed-in user after a profile change (store + cached query),
+  // so every screen shows the new name, picture and sign-in methods at once
+  const updateUser = (me) => {
+    setUser(me);
+    queryClient.setQueryData(['auth', 'me'], me);
+  };
+
   return {
     // State
     user,
     isAuthenticated,
     isLoading: currentUserQuery.isLoading,
+    setUser: updateUser,
 
     // Mutations
     login: loginMutation.mutate,

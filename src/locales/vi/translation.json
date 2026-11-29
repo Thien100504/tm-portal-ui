@@ -115,7 +115,14 @@
     "google_disabled": "Máy chủ chưa bật đăng nhập bằng Google.",
     "google_invalid_token": "Phiên đăng nhập Google không hợp lệ hoặc đã hết hạn. Vui lòng thử lại.",
     "google_email_unverified": "Email của tài khoản Google này chưa được Google xác minh.",
-    "google_account_mismatch": "Email này đã liên kết với một tài khoản Google khác."
+    "google_account_mismatch": "Email này đã liên kết với một tài khoản Google khác.",
+    "google_signin": "Đăng nhập bằng Google",
+    "google_signup": "Đăng ký bằng Google",
+    "google_not_registered": "Tài khoản Google này chưa đăng ký. Hãy đăng ký bằng Google trước, hoặc đăng nhập bằng mật khẩu rồi liên kết Google trong Hồ sơ.",
+    "google_email_registered": "Email này đã có tài khoản. Hãy đăng nhập bằng mật khẩu, rồi liên kết Google trong Hồ sơ → Bảo mật.",
+    "google_already_linked": "Tài khoản Google này đã liên kết với một tài khoản TaskManager khác.",
+    "google_unlink_needs_password": "Hãy đặt mật khẩu trước khi huỷ liên kết Google, nếu không bạn sẽ không đăng nhập được.",
+    "google_needs_https": "Đăng nhập bằng Google chỉ dùng được khi mở trang bằng địa chỉ https://."
   },
   "password": {
     "requires_uppercase": "Mật khẩu phải chứa ít nhất một chữ hoa.",
@@ -1172,8 +1179,15 @@
     "password_mismatch": "Mật khẩu không khớp",
     "update_success": "Cập nhật hồ sơ thành công",
     "update_error": "Cập nhật hồ sơ thất bại",
-    "google_linked": "Đã liên kết với Google ({{email}}). Bạn có thể đăng nhập bằng nút Google.",
-    "password_hint_google": "Tài khoản tạo bằng Google chưa có mật khẩu. Đặt mật khẩu để đăng nhập được cả bằng email."
+    "password_hint_google": "Tài khoản tạo bằng Google chưa có mật khẩu. Đặt mật khẩu để đăng nhập được cả bằng email.",
+    "google_title": "Đăng nhập bằng Google",
+    "google_linked_ok": "Đã liên kết với tài khoản Google: bạn đăng nhập được bằng Google hoặc mật khẩu.",
+    "google_linked_only": "Đã liên kết với tài khoản Google. Đặt mật khẩu bên dưới nếu muốn đăng nhập cả bằng email (và để có thể huỷ liên kết).",
+    "google_not_linked": "Liên kết tài khoản Google để đăng nhập nhanh bằng nút \"Đăng nhập bằng Google\".",
+    "google_link": "Liên kết Google",
+    "google_unlink": "Huỷ liên kết",
+    "google_link_done": "Đã liên kết Google",
+    "google_unlink_done": "Đã huỷ liên kết Google"
   },
   "ai_metrics": {
     "reject_confirm": "Từ chối kết quả phân rã này và xóa các subtask AI đã tạo?",

@@ -41,6 +41,7 @@ import {
   TableRow,
 } from '@/components/ui/Table';
 import { toast } from 'sonner';
+import AvatarFace from '@/components/ui/AvatarFace';
 
 const MotionCard = motion(Card);
 
@@ -252,7 +253,7 @@ export default function AdminPage() {
                             <TableCell className="py-3 px-4">
                               <div className="flex items-center gap-3">
                                 <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[color:var(--color-primary)]/20 to-[color:var(--color-ai)]/20 flex items-center justify-center font-bold text-xs text-[color:var(--color-ai)]">
-                                  {userItem.full_name.charAt(0).toUpperCase()}
+                                  <AvatarFace name={userItem.full_name} src={userItem.avatar_url} />
                                 </div>
                                 <div>
                                   <p className="font-semibold text-foreground flex items-center gap-1.5">
@@ -552,7 +553,7 @@ function EditUserModal({ user, currentUserId, onClose }) {
         {/* User info header */}
         <div className="flex items-center gap-3 p-3 bg-muted/30 rounded-lg border border-border/50">
           <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[color:var(--color-primary)]/20 to-[color:var(--color-ai)]/20 flex items-center justify-center font-bold text-sm text-[color:var(--color-ai)]">
-            {user.full_name.charAt(0).toUpperCase()}
+            <AvatarFace name={user.full_name} src={user.avatar_url} />
           </div>
           <div>
             <p className="font-semibold text-foreground text-[13px] flex items-center gap-2">

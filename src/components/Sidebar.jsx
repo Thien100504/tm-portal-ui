@@ -40,6 +40,7 @@ import CreateWorkspaceModal from '@/components/workspaces/CreateWorkspaceModal';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import SidebarSearch from './SidebarSearch';
+import AvatarFace from '@/components/ui/AvatarFace';
 
 function NavGroup({ label, items, active, search, isCollapsed, projectsPopup }) {
   const { motionLevel = 70, themeStyle = 'standard' } = useTheme();
@@ -800,7 +801,7 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
               title={t('profile.title', { defaultValue: 'Profile' })}
             >
               <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[color:var(--color-primary)] to-[color:var(--color-ai)] text-white font-bold text-[11px] flex items-center justify-center shrink-0 shadow-sm">
-                {user.full_name?.charAt(0).toUpperCase() || 'U'}
+                <AvatarFace name={user.full_name} src={user.avatar_url} />
               </div>
               {!effectiveIsCollapsed && (
                 <div className="flex-1 min-w-0">
