@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, KeyRound, Loader2, Mail, MailCheck, ShieldQuestion } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import MouseGlowBackground from '@/components/MouseGlowBackground';
+import AuthPageToggles from '@/components/AuthPageToggles';
 import { Button } from '@/components/ui/Button';
 import { useTheme } from '@/contexts/useTheme';
 import { useAuthProviders } from '@/hooks/useAuthProviders';
@@ -20,6 +21,7 @@ export function AuthCard({ icon: Icon, title, subtitle, children }) {
   const isGlass = themeStyle === 'glass';
   return (
     <MouseGlowBackground>
+      <AuthPageToggles />
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
