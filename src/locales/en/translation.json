@@ -1303,7 +1303,8 @@
       "done": "Deleted",
       "cancelled": "Cancelled",
       "expired": "This request has expired. Ask the assistant again."
-    }
+    },
+    "thinking": "Thinking…"
   },
   "hierarchy": {
     "add_story": "Story",

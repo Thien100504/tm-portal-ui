@@ -1302,7 +1302,8 @@
       "done": "Đã xoá",
       "cancelled": "Đã huỷ",
       "expired": "Yêu cầu này đã hết hạn. Hãy nhờ trợ lý lại."
-    }
+    },
+    "thinking": "Đang trả lời…"
   },
   "hierarchy": {
     "add_story": "Story",
