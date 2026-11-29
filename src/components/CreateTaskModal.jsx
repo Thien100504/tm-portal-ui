@@ -1,6 +1,14 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Loader2, User as UserIcon, Flag, Shapes, Layers, BookOpen } from 'lucide-react';
+import {
+  Loader2,
+  User as UserIcon,
+  Flag,
+  Shapes,
+  Layers,
+  BookOpen,
+  GanttChart,
+} from 'lucide-react';
 import DatePicker from '@/components/ui/DatePicker';
 import { useTranslation } from 'react-i18next';
 import taskService from '@/services/taskService';
@@ -12,6 +20,7 @@ import { useProjectWorkspace } from '@/hooks/useProjectWorkspace';
 import { getApiError } from '@/lib/apiError';
 import { TASK_TYPES } from '@/lib/taskTypes';
 import { useTaskHierarchy } from '@/hooks/useTaskHierarchy';
+import { useProjectPhases } from '@/hooks/useProjectPhases';
 
 export default function CreateTaskModal({
   projectId,
@@ -21,6 +30,7 @@ export default function CreateTaskModal({
   defaultType,
   defaultEpicId,
   defaultParentId,
+  defaultPhaseId,
   members = [],
   onClose,
 }) {
@@ -29,12 +39,14 @@ export default function CreateTaskModal({
   // the project's own workspace (not the active one), with the personal defaults
   const { isOn } = useProjectWorkspace(projectId);
   const { epicOptions, storyOptionsFor, tasksById } = useTaskHierarchy(projectId);
+  const { isWaterfall, phaseOptions } = useProjectPhases(projectId);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
     type: defaultType || 'task',
     epic_id: defaultEpicId || '',
     parent_task_id: defaultParentId || '',
+    phase_id: defaultPhaseId || '',
     priority: 'medium',
     assignee_id: '',
     deadline: initialDeadline || '',
@@ -115,6 +127,7 @@ export default function CreateTaskModal({
       payload.epic_id = formData.epic_id;
     }
     if (formData.assignee_id) payload.assignee_id = formData.assignee_id;
+    if (isWaterfall && formData.phase_id) payload.phase_id = formData.phase_id;
     if (formData.deadline) {
       const d = new Date(`${formData.deadline}T23:59:59`);
       payload.deadline = d.toISOString();
@@ -166,6 +179,19 @@ export default function CreateTaskModal({
             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-[13px] focus:outline-none focus:border-[color:var(--color-ai)] focus:ring-1 focus:ring-[color:var(--color-ai)] transition-all resize-none scrollbar-thin"
           />
         </div>
+
+        {isWaterfall && phaseOptions.length > 0 && (
+          <div>
+            <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
+              <GanttChart className="w-3 h-3" /> {t('waterfall.phase')}
+            </label>
+            <CustomSelect
+              options={[{ value: '', label: t('waterfall.no_phase_option') }, ...phaseOptions]}
+              value={formData.phase_id}
+              onChange={(val) => setFormData({ ...formData, phase_id: val })}
+            />
+          </div>
+        )}
 
         <div className="grid grid-cols-2 gap-4">
           {isOn('enable_members') && (

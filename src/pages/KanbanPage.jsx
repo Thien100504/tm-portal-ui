@@ -15,6 +15,7 @@ import {
   Sparkles,
   Users,
   Goal,
+  GanttChart,
   Play,
   Square,
   BarChart2,
@@ -318,7 +319,9 @@ export default function KanbanPage() {
   // Decide from the project's own workspace only: until the project loads,
   // projectWorkspace falls back to the active one, which may have sprints on
   const ownWorkspace = workspaces.find((w) => w.id === projectData?.workspace_id);
-  const sprintOn = !!ownWorkspace && isFeatureOn(ownWorkspace, 'enable_sprint');
+  const isWaterfall = projectData?.methodology === 'waterfall';
+  // a Waterfall project runs on phases, not sprints
+  const sprintOn = !!ownWorkspace && isFeatureOn(ownWorkspace, 'enable_sprint') && !isWaterfall;
   const membersOn = !!ownWorkspace && isFeatureOn(ownWorkspace, 'enable_members');
   if (activeView === 'calendar' && wsSettings.enable_calendar === false) activeView = 'board';
   if (activeView === 'list' && wsSettings.enable_list_view === false) activeView = 'board';
@@ -926,6 +929,15 @@ export default function KanbanPage() {
             sprints={sprints}
             showAssignees={membersOn}
           />
+
+          {isWaterfall && (
+            <Link
+              to={`/projects/${projectId}/waterfall`}
+              className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground bg-card hover:bg-muted border border-border px-3 py-1.5 rounded-md transition-colors shadow-sm"
+            >
+              <GanttChart className="w-3.5 h-3.5" /> {t('sidebar.waterfall')}
+            </Link>
+          )}
 
           {sprintOn && (
             <Link

@@ -16,6 +16,7 @@ import {
   Flag,
   Shapes,
   Layers,
+  GanttChart,
   BookOpen,
   CheckSquare,
   MessageSquare,
@@ -42,6 +43,7 @@ import { ConfirmDeleteDialog } from '@/components/ui/ConfirmDeleteDialog';
 import { useProjectWorkspace } from '@/hooks/useProjectWorkspace';
 import { useProjectPermissions } from '@/hooks/useProjectPermissions';
 import { useTaskHierarchy } from '@/hooks/useTaskHierarchy';
+import { useProjectPhases } from '@/hooks/useProjectPhases';
 import { getApiError } from '@/lib/apiError';
 
 // Removed hardcoded constants here, moved inside component to use translations
@@ -57,6 +59,7 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
   const { isOn } = useProjectWorkspace(projectId);
   const { can } = useProjectPermissions(projectId);
   const { epicsById, tasksById, epicOptions, storyOptionsFor } = useTaskHierarchy(projectId);
+  const { isWaterfall, phases, phaseOptions } = useProjectPhases(projectId);
   const [comment, setComment] = useState('');
   const [newSubtask, setNewSubtask] = useState('');
   const [activeTab, setActiveTab] = useState('details');
@@ -153,6 +156,7 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
         old?.map((t) => (t.id === task.id ? { ...t, ...updatedTask } : t))
       );
       qc.invalidateQueries({ queryKey: ['tasks', projectId] });
+      qc.invalidateQueries({ queryKey: ['phases', projectId] });
       qc.invalidateQueries({ queryKey: ['task', task.id] });
     },
   });
@@ -202,6 +206,7 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
     onSettled: () => {
       qc.invalidateQueries({ queryKey: ['task', task.id] });
       qc.invalidateQueries({ queryKey: ['tasks', projectId] });
+      qc.invalidateQueries({ queryKey: ['phases', projectId] });
     },
   });
 
@@ -219,6 +224,7 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
       status: taskDetail?.status || 'todo',
       epic_id: taskDetail?.epic_id || '',
       parent_task_id: taskDetail?.parent_task_id || '',
+      phase_id: taskDetail?.phase_id || '',
     });
     setIsEditing(true);
   };
@@ -227,7 +233,10 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
     if (draftTask.status !== taskDetail.status) {
       updateStatusMutation.mutate({ status: draftTask.status });
     }
-    const { status: _status, epic_id, parent_task_id, ...restDraft } = draftTask;
+    const { status: _status, epic_id, parent_task_id, phase_id, ...restDraft } = draftTask;
+    if (isWaterfall && (phase_id || null) !== (taskDetail?.phase_id || null)) {
+      restDraft.phase_id = phase_id || null;
+    }
     // Only send hierarchy fields that changed; a moved task follows its new story's epic
     if ((parent_task_id || null) !== (taskDetail?.parent_task_id || null)) {
       restDraft.parent_task_id = parent_task_id || null;
@@ -254,6 +263,7 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
     mutationFn: () => taskService.deleteTask(task.id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['tasks', projectId] });
+      qc.invalidateQueries({ queryKey: ['phases', projectId] });
       onClose();
     },
   });
@@ -271,6 +281,7 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['task', task.id] });
       qc.invalidateQueries({ queryKey: ['tasks', projectId] });
+      qc.invalidateQueries({ queryKey: ['phases', projectId] });
       setNewSubtask('');
     },
   });
@@ -330,6 +341,7 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
                 onClick: () => {
                   aiService.submitFeedback(projectId, metric.id, 'rejected').then(() => {
                     qc.invalidateQueries({ queryKey: ['tasks', projectId] });
+                    qc.invalidateQueries({ queryKey: ['phases', projectId] });
                     qc.invalidateQueries({ queryKey: ['ai-metrics', projectId] });
                     qc.invalidateQueries({ queryKey: ['task', task.id] });
                   });
@@ -683,6 +695,29 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
                     />
                   </button>
                 </div>
+
+                {isWaterfall && (
+                  <div className="bg-muted/30 border border-border/60 rounded-lg p-3 min-w-0">
+                    <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
+                      <GanttChart className="w-3.5 h-3.5" /> {t('waterfall.phase')}
+                    </div>
+                    {isEditing ? (
+                      <CustomSelect
+                        options={[
+                          { value: '', label: t('waterfall.no_phase_option') },
+                          ...phaseOptions,
+                        ]}
+                        value={draftTask.phase_id || ''}
+                        onChange={(val) => setDraftTask({ ...draftTask, phase_id: val })}
+                      />
+                    ) : (
+                      <span className="text-[13px]">
+                        {phases.find((p) => p.id === taskDetail?.phase_id)?.name ||
+                          t('waterfall.no_phase_option')}
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="bg-muted/30 border border-border/60 rounded-lg p-3 min-w-0">
@@ -1144,10 +1179,12 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
                                 .then(() => {
                                   qc.invalidateQueries({ queryKey: ['task', task.id] });
                                   qc.invalidateQueries({ queryKey: ['tasks', projectId] });
+                                  qc.invalidateQueries({ queryKey: ['phases', projectId] });
                                 })
                                 .catch(() => {
                                   qc.invalidateQueries({ queryKey: ['task', task.id] });
                                   qc.invalidateQueries({ queryKey: ['tasks', projectId] });
+                                  qc.invalidateQueries({ queryKey: ['phases', projectId] });
                                 });
                             }}
                             className={`w-4 h-4 rounded-[3px] border flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors ${

@@ -18,10 +18,16 @@ import { Modal } from '@/components/ui/Modal';
 import { useWorkspaceStore } from '@/store/workspaceStore';
 import { useActiveWorkspace } from '@/hooks/useActiveWorkspace';
 import NoWorkspaceState from '@/components/workspaces/NoWorkspaceState';
+import MethodologyPicker from '@/components/MethodologyPicker';
+import { isFeatureOn } from '@/hooks/useProjectWorkspace';
 
 function CreateProjectModal({ onClose }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
+  // new projects go to the active workspace; Scrum needs it to use sprints
+  const { activeWorkspace } = useActiveWorkspace();
+  const sprintOn = isFeatureOn(activeWorkspace, 'enable_sprint');
+  const [methodology, setMethodology] = useState('kanban');
   const {
     register,
     handleSubmit,
@@ -64,6 +70,7 @@ function CreateProjectModal({ onClose }) {
             ...data,
             start_date: data.start_date || null,
             end_date: data.end_date || null,
+            methodology,
           })
         )}
         className="p-5 flex flex-col gap-4"
@@ -98,6 +105,8 @@ function CreateProjectModal({ onClose }) {
             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-[13px] focus:outline-none focus:border-[color:var(--color-ai)] focus:ring-1 focus:ring-[color:var(--color-ai)] transition-all resize-none scrollbar-thin"
           />
         </div>
+
+        <MethodologyPicker value={methodology} onChange={setMethodology} sprintOn={sprintOn} />
 
         <div className="grid grid-cols-2 gap-4">
           <div>

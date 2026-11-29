@@ -8,10 +8,13 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import CustomSelect from '@/components/ui/CustomSelect';
 import DatePicker from '@/components/ui/DatePicker';
+import MethodologyPicker from '@/components/MethodologyPicker';
+import { useProjectWorkspace } from '@/hooks/useProjectWorkspace';
 
 export default function EditProjectModal({ project, onClose }) {
   const qc = useQueryClient();
   const { t } = useTranslation();
+  const { isOn } = useProjectWorkspace(project?.id);
 
   const {
     register,
@@ -27,6 +30,7 @@ export default function EditProjectModal({ project, onClose }) {
       end_date: project?.end_date || '',
       telegram_chat_id: project?.telegram_chat_id || '',
       status: project?.status || 'active',
+      methodology: project?.methodology || 'kanban',
     },
   });
 
@@ -35,6 +39,9 @@ export default function EditProjectModal({ project, onClose }) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['projects'] });
       qc.invalidateQueries({ queryKey: ['projects', project.id] });
+      // the sidebar, board and Waterfall page read the methodology from here
+      qc.invalidateQueries({ queryKey: ['project', project.id] });
+      qc.invalidateQueries({ queryKey: ['phases', project.id] });
       onClose();
     },
     onError: (err) => toast.error(err.translatedMessage || t('common.error')),
@@ -136,6 +143,12 @@ export default function EditProjectModal({ project, onClose }) {
             onChange={(val) => setValue('status', val)}
           />
         </div>
+
+        <MethodologyPicker
+          value={watch('methodology')}
+          onChange={(val) => setValue('methodology', val)}
+          sprintOn={isOn('enable_sprint') || project?.methodology === 'scrum'}
+        />
       </form>
     </Modal>
   );
