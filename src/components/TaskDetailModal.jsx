@@ -43,6 +43,8 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
   const [activeTab, setActiveTab] = useState('details');
   const [isEditing, setIsEditing] = useState(false);
   const [draftTask, setDraftTask] = useState({});
+  // the values when editing started: saving sends only what the user changed
+  const [editBase, setEditBase] = useState({});
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showAiRegenConfirm, setShowAiRegenConfirm] = useState(false);
 
@@ -123,7 +125,7 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
   });
 
   const handleEditClick = () => {
-    setDraftTask({
+    const values = {
       title: taskDetail?.title || '',
       description: taskDetail?.description || '',
       type: taskDetail?.type || 'task',
@@ -137,25 +139,36 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
       epic_id: taskDetail?.epic_id || '',
       parent_task_id: taskDetail?.parent_task_id || '',
       phase_id: taskDetail?.phase_id || '',
-    });
+    };
+    setDraftTask(values);
+    setEditBase(values);
     setIsEditing(true);
   };
 
+  // Send only the fields the user changed while editing, compared with the values
+  // when editing started (not with the task now: it is refetched every few
+  // seconds, and a field someone else changed meanwhile, such as a card dragged
+  // to another column, must not be overwritten with the old value)
   const handleSaveClick = () => {
-    if (draftTask.status !== taskDetail.status) {
-      updateStatusMutation.mutate({ status: draftTask.status });
+    const changed = (key) => (draftTask[key] || null) !== (editBase[key] || null);
+    const { status, epic_id, parent_task_id, phase_id, ...fields } = draftTask;
+
+    if (changed('status')) {
+      updateStatusMutation.mutate({ status });
     }
-    const { status: _status, epic_id, parent_task_id, phase_id, ...restDraft } = draftTask;
-    if (isWaterfall && (phase_id || null) !== (taskDetail?.phase_id || null)) {
-      restDraft.phase_id = phase_id || null;
+    const payload = Object.fromEntries(Object.entries(fields).filter(([key]) => changed(key)));
+    if (isWaterfall && changed('phase_id')) {
+      payload.phase_id = phase_id || null;
     }
-    // Only send hierarchy fields that changed; a moved task follows its new story's epic
-    if ((parent_task_id || null) !== (taskDetail?.parent_task_id || null)) {
-      restDraft.parent_task_id = parent_task_id || null;
-    } else if (!parent_task_id && (epic_id || null) !== (taskDetail?.epic_id || null)) {
-      restDraft.epic_id = epic_id || null;
+    // a moved task follows its new story's epic
+    if (changed('parent_task_id')) {
+      payload.parent_task_id = parent_task_id || null;
+    } else if (!parent_task_id && changed('epic_id')) {
+      payload.epic_id = epic_id || null;
     }
-    updateTaskMutation.mutate(restDraft);
+    if (Object.keys(payload).length > 0) {
+      updateTaskMutation.mutate(payload);
+    }
     setIsEditing(false);
   };
 

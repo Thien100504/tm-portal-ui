@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MotionGlobalConfig } from 'framer-motion';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/lib/i18n';
@@ -68,12 +68,17 @@ const TASK = {
 
 function renderPanel(task = TASK) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  render(
     <QueryClientProvider client={client}>
       <TaskDetailModal task={task} projectId="p1" onClose={vi.fn()} />
     </QueryClientProvider>
   );
+  return client;
 }
+
+const startEditing = () =>
+  fireEvent.click(screen.getByRole('button', { name: i18n.t('taskDetail.edit') }));
+const save = () => fireEvent.click(screen.getByRole('button', { name: i18n.t('taskDetail.save') }));
 
 beforeAll(async () => {
   MotionGlobalConfig.skipAnimations = true;
@@ -102,9 +107,9 @@ describe('TaskDetailModal', () => {
     expect(tab(`${i18n.t('taskDetail.subtasks')} \\(2\\)`)).toBeTruthy();
   });
 
-  it('saves the edited fields, without hierarchy fields that did not change', async () => {
+  it('saves only the fields that were edited', async () => {
     renderPanel();
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('taskDetail.edit') }));
+    startEditing();
 
     fireEvent.change(screen.getByDisplayValue('Write the API'), {
       target: { value: 'Write the REST API' },
@@ -112,20 +117,44 @@ describe('TaskDetailModal', () => {
     fireEvent.change(screen.getByDisplayValue('Endpoints and tests'), {
       target: { value: 'Endpoints, tests and docs' },
     });
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('taskDetail.save') }));
+    save();
 
     await waitFor(() => expect(taskService.updateTask).toHaveBeenCalledTimes(1));
-    const [id, payload] = taskService.updateTask.mock.calls[0];
-    expect(id).toBe('t1');
-    expect(payload).toMatchObject({
+    expect(taskService.updateTask).toHaveBeenCalledWith('t1', {
       title: 'Write the REST API',
       description: 'Endpoints, tests and docs',
-      priority: 'high',
     });
-    expect(payload).not.toHaveProperty('status');
-    expect(payload).not.toHaveProperty('epic_id');
-    expect(payload).not.toHaveProperty('parent_task_id');
-    expect(payload).not.toHaveProperty('phase_id');
+    expect(taskService.updateStatus).not.toHaveBeenCalled();
+    expect(taskService.assignTask).not.toHaveBeenCalled();
+  });
+
+  it('keeps what someone else changed while the form was open', async () => {
+    const client = renderPanel();
+    startEditing();
+
+    // meanwhile the card is dragged to Review and its priority lowered elsewhere
+    const changedElsewhere = { ...TASK, status: 'review', priority: 'low', assignee_id: 'u9' };
+    taskService.getTask.mockImplementation(async () => changedElsewhere);
+    act(() => client.setQueryData(['task', 't1'], changedElsewhere));
+
+    fireEvent.change(screen.getByDisplayValue('Write the API'), {
+      target: { value: 'Write the REST API' },
+    });
+    save();
+
+    await waitFor(() => expect(taskService.updateTask).toHaveBeenCalledTimes(1));
+    expect(taskService.updateTask).toHaveBeenCalledWith('t1', { title: 'Write the REST API' });
+    expect(taskService.updateStatus).not.toHaveBeenCalled();
+    expect(taskService.assignTask).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing when nothing was edited', async () => {
+    renderPanel();
+    startEditing();
+    save();
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(taskService.updateTask).not.toHaveBeenCalled();
     expect(taskService.updateStatus).not.toHaveBeenCalled();
   });
 
