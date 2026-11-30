@@ -5,7 +5,6 @@ import AppLayout from '@/components/AppLayout';
 import { lazy, Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import LoginPage from '@/pages/LoginPage';
 import { Toaster } from 'sonner';
 
 // Pages: the login page is in the main bundle (the first page of a new
@@ -34,6 +33,7 @@ function lazyPage(load) {
   };
 }
 
+const LoginPage = lazyPage(() => import('@/pages/LoginPage'));
 const RegisterPage = lazyPage(() => import('@/pages/RegisterPage'));
 const ForgotPasswordPage = lazyPage(() => import('@/pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazyPage(() => import('@/pages/ResetPasswordPage'));

@@ -14,6 +14,28 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, './src'),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // What rarely changes between releases gets chunks of its own:
+        // browsers keep them cached when only the app code changed
+        manualChunks(id) {
+          const pkg = (names) => new RegExp(`node_modules[\\\\/](${names})[\\\\/]`).test(id);
+          if (/[\\/]src[\\/]locales[\\/]/.test(id)) return 'locales';
+          if (!id.includes('node_modules')) return undefined;
+          if (pkg('react|react-dom|scheduler|react-router|react-router-dom')) return 'vendor-react';
+          if (pkg('framer-motion|motion-dom|motion-utils')) return 'vendor-motion';
+          if (
+            pkg(
+              'axios|@tanstack|i18next|react-i18next|i18next-browser-languagedetector|zustand|sonner|tailwind-merge|clsx'
+            )
+          )
+            return 'vendor-core';
+          return undefined;
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{js,jsx}'],
