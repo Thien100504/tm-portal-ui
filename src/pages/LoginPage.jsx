@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
+import { z } from '@/lib/z';
 import { motion } from 'framer-motion';
 import { Mail, Lock, LogIn, ArrowRight, Sparkles, Sun, Moon, ShieldAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
