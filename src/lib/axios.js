@@ -2,6 +2,7 @@ import axios from 'axios';
 import i18n from './i18n';
 import { useAuthStore } from '@/store/authStore';
 import { CLIENT_ID } from './clientId';
+import { goTo, reloadPage } from './navigation';
 
 const API_BASE_URL = '/api/v1';
 
@@ -24,7 +25,10 @@ function translateDetail(detail) {
   return null;
 }
 
-// Keys for localStorage
+// Keys for localStorage. Only the access token (15 minutes) is stored here: the
+// refresh token is an HttpOnly cookie the server sets, which page scripts (and so
+// an XSS) cannot read. REFRESH_TOKEN_KEY is the old storage, read once to move a
+// signed-in user onto the cookie, then removed.
 const ACCESS_TOKEN_KEY = 'access_token';
 const REFRESH_TOKEN_KEY = 'refresh_token';
 
@@ -45,13 +49,28 @@ export function getAccessToken() {
   return localStorage.getItem(ACCESS_TOKEN_KEY);
 }
 
-export function getRefreshToken() {
-  return localStorage.getItem(REFRESH_TOKEN_KEY);
+/** The refresh token of the old storage, if any (sessions from before the cookie). */
+function takeLegacyRefreshToken() {
+  const token = localStorage.getItem(REFRESH_TOKEN_KEY);
+  localStorage.removeItem(REFRESH_TOKEN_KEY);
+  return token;
 }
 
-export function setTokens(accessToken, refreshToken) {
+/** Ask the server for new tokens: the browser sends the refresh cookie itself. */
+export async function refreshTokens() {
+  const legacy = takeLegacyRefreshToken();
+  const { data } = await axios.post(
+    `${API_BASE_URL}/auth/refresh`,
+    legacy ? { refresh_token: legacy } : {},
+    { withCredentials: true }
+  );
+  setTokens(data.access_token);
+  return data;
+}
+
+export function setTokens(accessToken) {
   localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
-  localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+  localStorage.removeItem(REFRESH_TOKEN_KEY);
   // Keep the store in sync so token consumers (e.g. the WebSocket hook) pick up the new token
   useAuthStore.setState({ accessToken });
 }
@@ -85,7 +104,7 @@ if (typeof window !== 'undefined') {
     if (current && next === current) {
       useAuthStore.setState({ accessToken: localStorage.getItem(ACCESS_TOKEN_KEY) });
     } else if (current !== next) {
-      window.location.reload();
+      reloadPage();
     }
   });
 }
@@ -148,7 +167,7 @@ api.interceptors.response.use(
       !originalRequest?.url?.includes('/auth/login')
     ) {
       clearTokens();
-      window.location.href = '/login?reason=disabled';
+      goTo('/login?reason=disabled');
       return Promise.reject(error);
     }
 
@@ -175,20 +194,10 @@ api.interceptors.response.use(
 
       originalRequest._retry = true;
       isRefreshing = true;
-
-      const refreshToken = getRefreshToken();
-      if (!refreshToken) {
-        clearTokens();
-        window.location.href = '/login';
-        return Promise.reject(error);
-      }
+      const accessBefore = getAccessToken();
 
       try {
-        const { data } = await axios.post(`${API_BASE_URL}/auth/refresh`, {
-          refresh_token: refreshToken,
-        });
-
-        setTokens(data.access_token, data.refresh_token);
+        const data = await refreshTokens();
         processQueue(null, data.access_token);
 
         if (originalRequest.headers) {
@@ -196,15 +205,15 @@ api.interceptors.response.use(
         }
         return api(originalRequest);
       } catch (refreshError) {
-        // Refresh tokens are one-time: if another tab already rotated ours, reuse its
-        // tokens. Give that tab a moment to save them before deciding to log out.
-        let latestRefreshToken = getRefreshToken();
-        if (latestRefreshToken === refreshToken) {
+        // Refresh tokens are one-time and the cookie is shared by every tab: if
+        // another tab rotated it at the same moment, it also saved a new access
+        // token. Give it a moment before deciding to log out.
+        let latestAccessToken = getAccessToken();
+        if (latestAccessToken === accessBefore) {
           await new Promise((resolve) => setTimeout(resolve, 500));
-          latestRefreshToken = getRefreshToken();
+          latestAccessToken = getAccessToken();
         }
-        if (latestRefreshToken && latestRefreshToken !== refreshToken) {
-          const latestAccessToken = getAccessToken();
+        if (latestAccessToken && latestAccessToken !== accessBefore) {
           useAuthStore.setState({ accessToken: latestAccessToken });
           processQueue(null, latestAccessToken);
           if (originalRequest.headers) {
@@ -216,7 +225,7 @@ api.interceptors.response.use(
         clearTokens();
         // the refresh is refused for a disabled account too: tell the user why
         const disabled = refreshError?.response?.data?.detail === 'auth.user_inactive';
-        window.location.href = disabled ? '/login?reason=disabled' : '/login';
+        goTo(disabled ? '/login?reason=disabled' : '/login');
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;
