@@ -156,7 +156,8 @@
     "password_reset_disabled": "This server has password reset by email turned off. Contact an administrator.",
     "reset_token_invalid": "The reset link is invalid or has expired.",
     "reset_requested": "If the email has an account, a reset link was sent.",
-    "password_reset_done": "Password changed."
+    "password_reset_done": "Password changed.",
+    "current_password_invalid": "The current password is not correct."
   },
   "password": {
     "requires_uppercase": "Password must contain at least one uppercase letter.",
@@ -1258,7 +1259,9 @@
     "google_link": "Link Google",
     "google_unlink": "Unlink",
     "google_link_done": "Google linked",
-    "google_unlink_done": "Google unlinked"
+    "google_unlink_done": "Google unlinked",
+    "current_password": "Current password",
+    "password_changed_relogin": "Password changed. Every session was signed out, please sign in again."
   },
   "ai_metrics": {
     "reject_confirm": "Reject this breakdown and delete the subtasks it created?",

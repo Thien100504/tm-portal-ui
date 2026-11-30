@@ -155,7 +155,8 @@
     "password_reset_disabled": "Máy chủ này chưa bật đặt lại mật khẩu qua email. Hãy liên hệ quản trị viên.",
     "reset_token_invalid": "Link đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.",
     "reset_requested": "Nếu email có tài khoản, link đặt lại mật khẩu đã được gửi.",
-    "password_reset_done": "Đã đổi mật khẩu."
+    "password_reset_done": "Đã đổi mật khẩu.",
+    "current_password_invalid": "Mật khẩu hiện tại không đúng."
   },
   "password": {
     "requires_uppercase": "Mật khẩu phải chứa ít nhất một chữ hoa.",
@@ -1255,7 +1256,9 @@
     "google_link": "Liên kết Google",
     "google_unlink": "Huỷ liên kết",
     "google_link_done": "Đã liên kết Google",
-    "google_unlink_done": "Đã huỷ liên kết Google"
+    "google_unlink_done": "Đã huỷ liên kết Google",
+    "current_password": "Mật khẩu hiện tại",
+    "password_changed_relogin": "Đã đổi mật khẩu. Mọi phiên đăng nhập đã kết thúc, vui lòng đăng nhập lại."
   },
   "ai_metrics": {
     "reject_confirm": "Từ chối kết quả phân rã này và xóa các subtask AI đã tạo?",
