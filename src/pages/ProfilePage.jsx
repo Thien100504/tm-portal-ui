@@ -86,10 +86,11 @@ function GoogleLink({ user, setUser }) {
 
 export default function ProfilePage() {
   const { t } = useTranslation();
-  const { user, setUser } = useAuth();
+  const { user, setUser, logout } = useAuth();
 
   const [formData, setFormData] = useState({
     full_name: '',
+    current_password: '',
     password: '',
     confirm_password: '',
   });
@@ -114,17 +115,33 @@ export default function ProfilePage() {
       const payload = { full_name: data.full_name };
       if (data.password) {
         payload.password = data.password;
+        // an account that has a password confirms it (a Google-only one sets its first)
+        if (user?.has_password !== false) payload.current_password = data.current_password;
       }
-      return await userService.updateMe(payload);
+      const updated = await userService.updateMe(payload);
+      return { updated, passwordChanged: !!data.password };
     },
-    onSuccess: (updatedUser) => {
-      setUser(updatedUser);
-      setFormData((prev) => ({ ...prev, password: '', confirm_password: '' }));
+    onSuccess: ({ updated, passwordChanged }) => {
+      setFormData((prev) => ({
+        ...prev,
+        current_password: '',
+        password: '',
+        confirm_password: '',
+      }));
+      if (passwordChanged) {
+        // the server ended every session, this one included
+        toast.success(t('profile.password_changed_relogin'));
+        logout();
+        return;
+      }
+      setUser(updated);
       toast.success(t('profile.update_success', { defaultValue: 'Profile updated successfully' }));
     },
     onError: (error) => {
       toast.error(
-        error.message || t('profile.update_error', { defaultValue: 'Failed to update profile' })
+        error?.response
+          ? getApiError(error, t('profile.update_error'))
+          : error.message || t('profile.update_error', { defaultValue: 'Failed to update profile' })
       );
     },
   });
@@ -237,6 +254,21 @@ export default function ProfilePage() {
                 className="w-full bg-background border border-border rounded-lg px-3 py-2 text-[13px] focus:outline-none focus:border-[color:var(--color-ai)] focus:ring-1 focus:ring-[color:var(--color-ai)] transition-all"
               />
             </Field>
+
+            {formData.password && user?.has_password !== false && (
+              <Field label={t('profile.current_password')}>
+                <input
+                  type="password"
+                  name="current_password"
+                  autoComplete="current-password"
+                  value={formData.current_password}
+                  onChange={handleChange}
+                  placeholder="••••••••"
+                  required
+                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-[13px] focus:outline-none focus:border-[color:var(--color-ai)] focus:ring-1 focus:ring-[color:var(--color-ai)] transition-all"
+                />
+              </Field>
+            )}
 
             {formData.password && (
               <Field
