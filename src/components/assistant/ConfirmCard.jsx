@@ -9,9 +9,50 @@ import chatService from '@/services/chatService';
 
 const MAX_SHOWN = 10;
 
+// Per kind: the question, the button, whether it destroys, the success toast
+// and the data to refresh. The server makes the card; the model cannot.
+const KINDS = {
+  delete_tasks: {
+    title: (t, a) => t('assistant.confirm.delete_tasks', { count: a.titles?.length || 0 }),
+    button: 'delete',
+    hint: 'hint',
+    done: 'done',
+    destructive: true,
+    listTitles: true,
+    toast: (t, res) => t('chatbot.toast.tasks_deleted', { count: res.count }),
+    refresh: ['tasks', 'projects', 'epics'],
+  },
+  delete_rule: {
+    title: (t, a) => t('assistant.confirm.delete_rule', { name: a.titles?.[0] || '' }),
+    button: 'delete',
+    hint: 'hint',
+    done: 'done',
+    destructive: true,
+    toast: (t, res) => t('chatbot.toast.rule_deleted', { name: res.name }),
+    refresh: ['automation-rules'],
+  },
+  complete_sprint: {
+    title: (t, a) => t('assistant.confirm.complete_sprint', { name: a.titles?.[0] || '' }),
+    button: 'complete',
+    hint: 'hint_complete',
+    done: 'done_complete',
+    toast: (t, res) => t('chatbot.toast.sprint_completed', { name: res.name }),
+    refresh: ['sprints', 'tasks', 'projects'],
+  },
+  complete_phase: {
+    title: (t, a) => t('assistant.confirm.complete_phase', { name: a.titles?.[0] || '' }),
+    button: 'complete',
+    hint: 'hint_complete',
+    done: 'done_complete',
+    toast: (t, res) => t('chatbot.toast.phase_completed', { name: res.name }),
+    refresh: ['phases', 'tasks', 'projects'],
+  },
+};
+
 /**
- * A delete the assistant asked for. Nothing happens until the user presses
- * Delete here: the server then checks the one-time token and the user's rights.
+ * An action the assistant asked for: a delete, or completing a sprint or a
+ * phase. Nothing happens until the user presses the button here: the server
+ * then checks the one-time token and the user's rights.
  */
 export default function ConfirmCard({ action, sessionId }) {
   const { t, i18n } = useTranslation();
@@ -19,7 +60,7 @@ export default function ConfirmCard({ action, sessionId }) {
   const [state, setState] = useState('pending'); // pending | busy | done | cancelled | expired
   const [error, setError] = useState('');
   const lang = i18n.language?.startsWith('vi') ? 'vi' : 'en';
-  const isRule = action.kind === 'delete_rule';
+  const kind = KINDS[action.kind] || KINDS.delete_tasks;
 
   const decide = async (confirm) => {
     setState('busy');
@@ -30,14 +71,8 @@ export default function ConfirmCard({ action, sessionId }) {
         setState('cancelled');
         return;
       }
-      toast.success(
-        isRule
-          ? t('chatbot.toast.rule_deleted', { name: res.name })
-          : t('chatbot.toast.tasks_deleted', { count: res.count })
-      );
-      ['tasks', 'automation-rules', 'projects', 'epics'].forEach((key) =>
-        qc.invalidateQueries({ queryKey: [key] })
-      );
+      toast.success(kind.toast(t, res));
+      kind.refresh.forEach((key) => qc.invalidateQueries({ queryKey: [key] }));
       setState('done');
     } catch (err) {
       if (err?.response?.status === 404) {
@@ -49,21 +84,27 @@ export default function ConfirmCard({ action, sessionId }) {
     }
   };
 
-  const title = isRule
-    ? t('assistant.confirm.delete_rule', { name: action.titles?.[0] || '' })
-    : t('assistant.confirm.delete_tasks', { count: action.titles?.length || 0 });
+  const title = kind.title(t, action);
 
   return (
     <div
       role="group"
       aria-label={title}
-      className="mt-2 rounded-lg border border-destructive/30 bg-destructive/5 p-2.5 text-[12px]"
+      className={`mt-2 rounded-lg border p-2.5 text-[12px] ${
+        kind.destructive
+          ? 'border-destructive/30 bg-destructive/5'
+          : 'border-[color:var(--color-ai)]/30 bg-[color:var(--color-ai)]/5'
+      }`}
     >
       <div className="flex items-start gap-2">
-        <AlertTriangle className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
+        <AlertTriangle
+          className={`w-4 h-4 shrink-0 mt-0.5 ${
+            kind.destructive ? 'text-destructive' : 'text-[color:var(--color-ai)]'
+          }`}
+        />
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-foreground">{title}</p>
-          {!isRule && (
+          {kind.listTitles && (
             <ul className="mt-1 list-disc pl-4 text-muted-foreground">
               {action.titles.slice(0, MAX_SHOWN).map((name, n) => (
                 <li key={n} className="truncate">
@@ -75,18 +116,18 @@ export default function ConfirmCard({ action, sessionId }) {
           {state === 'pending' || state === 'busy' ? (
             <>
               <p className="mt-1 text-[11px] text-muted-foreground">
-                {t('assistant.confirm.hint')}
+                {t(`assistant.confirm.${kind.hint}`)}
               </p>
               {error && <p className="mt-1 text-[11px] text-destructive">{error}</p>}
               <div className="mt-2 flex gap-2">
                 <Button
                   size="sm"
-                  variant="destructive"
+                  variant={kind.destructive ? 'destructive' : 'default'}
                   onClick={() => decide(true)}
                   disabled={state === 'busy'}
                 >
                   {state === 'busy' && <Loader2 className="w-3 h-3 animate-spin" />}
-                  {t('assistant.confirm.delete')}
+                  {t(`assistant.confirm.${kind.button}`)}
                 </Button>
                 <Button
                   size="sm"
@@ -105,7 +146,7 @@ export default function ConfirmCard({ action, sessionId }) {
               }`}
             >
               {state === 'done' ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}
-              {t(`assistant.confirm.${state}`)}
+              {t(`assistant.confirm.${state === 'done' ? kind.done : state}`)}
             </p>
           )}
         </div>
