@@ -1,4 +1,4 @@
-import api, { setTokens, clearTokens, getRefreshToken } from '@/lib/axios';
+import api, { setTokens, clearTokens, refreshTokens } from '@/lib/axios';
 
 /**
  * Authentication API service
@@ -19,7 +19,7 @@ const authService = {
       },
     });
     const tokens = response.data;
-    setTokens(tokens.access_token, tokens.refresh_token);
+    setTokens(tokens.access_token);
     return tokens;
   },
 
@@ -29,7 +29,7 @@ const authService = {
   async loginWithGoogle(credential, mode = 'signin') {
     const response = await api.post('/auth/google', { credential, mode });
     const tokens = response.data;
-    setTokens(tokens.access_token, tokens.refresh_token);
+    setTokens(tokens.access_token);
     return tokens;
   },
 
@@ -71,24 +71,18 @@ const authService = {
    */
   async logout() {
     try {
-      // Send the refresh token too, so the server revokes it along with the access token
-      await api.post('/auth/logout', { refresh_token: getRefreshToken() });
+      // the server revokes the refresh cookie too and clears it
+      await api.post('/auth/logout', {}, { withCredentials: true });
     } finally {
       clearTokens();
     }
   },
 
   /**
-   * Refresh the access token using the stored refresh token
+   * Get new tokens with the refresh cookie
    */
   async refreshToken() {
-    const refreshToken = localStorage.getItem('refresh_token');
-    const response = await api.post('/auth/refresh', {
-      refresh_token: refreshToken,
-    });
-    const tokens = response.data;
-    setTokens(tokens.access_token, tokens.refresh_token);
-    return tokens;
+    return refreshTokens();
   },
 
   /**
