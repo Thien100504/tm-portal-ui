@@ -80,9 +80,11 @@ export function useWebSocket(projectId = null, onNotification = null) {
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       // Read the token on every (re)connect: the axios interceptor may have refreshed it
       const token = getAccessToken() || accessToken;
+      // The token goes in the first message (below), never in the URL, so it does
+      // not end up in proxy or access logs
       const url = projectId
-        ? `${protocol}//${window.location.host}/ws/projects/${projectId}?token=${token}`
-        : `${protocol}//${window.location.host}/ws/global?token=${token}`;
+        ? `${protocol}//${window.location.host}/ws/projects/${projectId}`
+        : `${protocol}//${window.location.host}/ws/global`;
 
       const ws = new WebSocket(url);
       wsRef.current = ws;
@@ -92,6 +94,7 @@ export function useWebSocket(projectId = null, onNotification = null) {
           ws.close();
           return;
         }
+        ws.send(JSON.stringify({ type: 'auth', token }));
         // WS-1: only refetch on a real reconnect (attempt > 0), not on the first page load
         const wasReconnect = attemptRef.current > 0;
         attemptRef.current = 0; // reset backoff on success
