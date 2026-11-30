@@ -32,11 +32,12 @@ function split(path) {
   return path.replace(/\/+$/, '').split('/').filter(Boolean);
 }
 
+// Tests are skipped: they call a fake server with made-up paths, never the API
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
     const full = join(dir, name);
-    if (statSync(full).isDirectory()) return walk(full);
-    return /\.(js|jsx|ts|tsx)$/.test(name) ? [full] : [];
+    if (statSync(full).isDirectory()) return name === 'test' ? [] : walk(full);
+    return /\.(js|jsx|ts|tsx)$/.test(name) && !/\.test\.[jt]sx?$/.test(name) ? [full] : [];
   });
 }
 
