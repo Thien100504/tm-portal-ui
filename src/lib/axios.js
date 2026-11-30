@@ -2,6 +2,7 @@ import axios from 'axios';
 import i18n from './i18n';
 import { useAuthStore } from '@/store/authStore';
 import { CLIENT_ID } from './clientId';
+import { goTo, reloadPage } from './navigation';
 
 const API_BASE_URL = '/api/v1';
 
@@ -103,7 +104,7 @@ if (typeof window !== 'undefined') {
     if (current && next === current) {
       useAuthStore.setState({ accessToken: localStorage.getItem(ACCESS_TOKEN_KEY) });
     } else if (current !== next) {
-      window.location.reload();
+      reloadPage();
     }
   });
 }
@@ -166,7 +167,7 @@ api.interceptors.response.use(
       !originalRequest?.url?.includes('/auth/login')
     ) {
       clearTokens();
-      window.location.href = '/login?reason=disabled';
+      goTo('/login?reason=disabled');
       return Promise.reject(error);
     }
 
@@ -224,7 +225,7 @@ api.interceptors.response.use(
         clearTokens();
         // the refresh is refused for a disabled account too: tell the user why
         const disabled = refreshError?.response?.data?.detail === 'auth.user_inactive';
-        window.location.href = disabled ? '/login?reason=disabled' : '/login';
+        goTo(disabled ? '/login?reason=disabled' : '/login');
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;
