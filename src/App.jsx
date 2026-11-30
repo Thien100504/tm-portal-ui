@@ -2,32 +2,57 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import FeatureGate from '@/components/FeatureGate';
 import AppLayout from '@/components/AppLayout';
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-// Pages
 import LoginPage from '@/pages/LoginPage';
-import RegisterPage from '@/pages/RegisterPage';
-import ForgotPasswordPage from '@/pages/ForgotPasswordPage';
-import ResetPasswordPage from '@/pages/ResetPasswordPage';
-import DashboardPage from '@/pages/DashboardPage';
-import ProjectListPage from '@/pages/ProjectListPage';
-import ProjectOverviewPage from '@/pages/ProjectOverviewPage';
-import KanbanPage from '@/pages/KanbanPage';
-import SprintBoardPage from '@/pages/SprintBoardPage';
-import AutomationPage from '@/pages/AutomationPage';
-import ReportsPage from '@/pages/ReportsPage';
-import NotificationsPage from '@/pages/NotificationsPage';
-import TimelinePage from '@/pages/TimelinePage';
-import WaterfallPage from '@/pages/WaterfallPage';
-import SettingsPage from '@/pages/SettingsPage';
-import WorkspaceSettingsPage from '@/pages/WorkspaceSettingsPage';
-import AdminPage from '@/pages/AdminPage';
-import RoadmapPage from '@/pages/RoadmapPage';
-import ProjectSettingsPage from '@/pages/ProjectSettingsPage';
-import ProfilePage from '@/pages/ProfilePage';
-
 import { Toaster } from 'sonner';
+
+// Pages: the login page is in the main bundle (the first page of a new
+// visitor); every other page is its own chunk, loaded when first opened.
+// The Suspense is per page, so the layout and sidebar stay while it loads.
+function PageLoading() {
+  return (
+    <div
+      className="flex h-full min-h-[40vh] items-center justify-center"
+      role="status"
+      aria-live="polite"
+    >
+      <div className="h-6 w-6 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-primary" />
+    </div>
+  );
+}
+
+function lazyPage(load) {
+  const Page = lazy(load);
+  return function LazyPage(props) {
+    return (
+      <Suspense fallback={<PageLoading />}>
+        <Page {...props} />
+      </Suspense>
+    );
+  };
+}
+
+const RegisterPage = lazyPage(() => import('@/pages/RegisterPage'));
+const ForgotPasswordPage = lazyPage(() => import('@/pages/ForgotPasswordPage'));
+const ResetPasswordPage = lazyPage(() => import('@/pages/ResetPasswordPage'));
+const DashboardPage = lazyPage(() => import('@/pages/DashboardPage'));
+const ProjectListPage = lazyPage(() => import('@/pages/ProjectListPage'));
+const ProjectOverviewPage = lazyPage(() => import('@/pages/ProjectOverviewPage'));
+const KanbanPage = lazyPage(() => import('@/pages/KanbanPage'));
+const SprintBoardPage = lazyPage(() => import('@/pages/SprintBoardPage'));
+const AutomationPage = lazyPage(() => import('@/pages/AutomationPage'));
+const ReportsPage = lazyPage(() => import('@/pages/ReportsPage'));
+const NotificationsPage = lazyPage(() => import('@/pages/NotificationsPage'));
+const TimelinePage = lazyPage(() => import('@/pages/TimelinePage'));
+const WaterfallPage = lazyPage(() => import('@/pages/WaterfallPage'));
+const SettingsPage = lazyPage(() => import('@/pages/SettingsPage'));
+const WorkspaceSettingsPage = lazyPage(() => import('@/pages/WorkspaceSettingsPage'));
+const AdminPage = lazyPage(() => import('@/pages/AdminPage'));
+const RoadmapPage = lazyPage(() => import('@/pages/RoadmapPage'));
+const ProjectSettingsPage = lazyPage(() => import('@/pages/ProjectSettingsPage'));
+const ProfilePage = lazyPage(() => import('@/pages/ProfilePage'));
 
 export default function App() {
   const { i18n } = useTranslation();
