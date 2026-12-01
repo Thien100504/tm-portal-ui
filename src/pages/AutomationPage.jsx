@@ -275,6 +275,16 @@ function triggerLabel(rule, t) {
   return t(trig.labelKey);
 }
 
+// Who a "send notification" rule notifies; rules saved without a list notify
+// the assignee (same default as the API)
+const NOTIFY_RECIPIENTS = ['assignee', 'creator', 'managers'];
+const DEFAULT_RECIPIENTS = ['assignee'];
+
+function recipientsLabel(rule, t) {
+  const list = rule.actions?.recipients || DEFAULT_RECIPIENTS;
+  return list.map((r) => t(`automationPage.recipients.${r}`)).join(', ');
+}
+
 function actionLabel(rule, members = [], sprints = [], t) {
   const a = getAction(rule.actions?.type);
   if (!a) return rule.actions?.type || '?';
@@ -291,6 +301,9 @@ function actionLabel(rule, members = [], sprints = [], t) {
   }
   if (a.valueType === 'number') {
     return `${t(a.labelKey)} ${val}`;
+  }
+  if (a.id === 'send_custom_notification') {
+    return `${t(a.labelKey)} "${val}" → ${recipientsLabel(rule, t)}`;
   }
   if (a.valueType === 'text') {
     return `${t(a.labelKey)} "${val}"`;
@@ -370,6 +383,13 @@ function RuleModal({ rule, sprints = [], members = [], onClose, onSave, isSaving
   });
   const [actionId, setActionId] = useState(rule?.actions?.type || 'set_status');
   const [actionValue, setActionValue] = useState(rule?.actions?.value || '');
+  const [recipients, setRecipients] = useState(rule?.actions?.recipients || DEFAULT_RECIPIENTS);
+  const toggleRecipient = (r) =>
+    setRecipients((list) =>
+      list.includes(r)
+        ? list.filter((x) => x !== r)
+        : NOTIFY_RECIPIENTS.filter((x) => x === r || list.includes(x))
+    );
 
   const trigger = getTrigger(triggerId);
   const action = getAction(actionId);
@@ -424,6 +444,13 @@ function RuleModal({ rule, sprints = [], members = [], onClose, onSave, isSaving
 
     const actions = { type: actionId };
     if (action?.hasValue && actionValue) actions.value = actionValue;
+    if (actionId === 'send_custom_notification') {
+      if (recipients.length === 0) {
+        toast.error(t('automationPage.pick_recipients'));
+        return;
+      }
+      actions.recipients = recipients;
+    }
 
     onSave({
       name: finalName,
@@ -570,7 +597,7 @@ function RuleModal({ rule, sprints = [], members = [], onClose, onSave, isSaving
 
             {/* Action value */}
             {action?.hasValue && (
-              <div>
+              <div className="space-y-2.5">
                 {action.valueType === 'text' ? (
                   <textarea
                     value={actionValue}
@@ -613,6 +640,40 @@ function RuleModal({ rule, sprints = [], members = [], onClose, onSave, isSaving
                     placeholder="..."
                     t={t}
                   />
+                )}
+                {actionId === 'send_custom_notification' && (
+                  <div>
+                    <p className="text-[11px] font-medium text-muted-foreground mb-1.5">
+                      {t('automationPage.recipients.label')}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5" role="group">
+                      {NOTIFY_RECIPIENTS.map((r) => {
+                        const on = recipients.includes(r);
+                        return (
+                          <button
+                            key={r}
+                            type="button"
+                            aria-pressed={on}
+                            onClick={() => toggleRecipient(r)}
+                            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium transition-colors ${
+                              on
+                                ? 'border-rose-500/40 bg-rose-500/10 text-foreground'
+                                : 'border-border text-muted-foreground hover:text-foreground'
+                            }`}
+                          >
+                            <span
+                              className={`w-3.5 h-3.5 rounded border flex items-center justify-center ${
+                                on ? 'bg-rose-500 border-rose-500 text-white' : 'border-border'
+                              }`}
+                            >
+                              {on && <Check className="w-2.5 h-2.5" />}
+                            </span>
+                            {t(`automationPage.recipients.${r}`)}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 )}
               </div>
             )}
