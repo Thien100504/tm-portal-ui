@@ -91,7 +91,12 @@ export default function CustomSelect({
         }`}
       >
         <div className="flex items-center gap-2 truncate">
-          {icon && <div className="text-muted-foreground">{icon}</div>}
+          {/* the field's own icon, or the chosen option's (a status dot...) */}
+          {(icon || selectedOption?.icon) && (
+            <div className="text-muted-foreground flex items-center">
+              {icon || selectedOption.icon}
+            </div>
+          )}
           <span
             className={`truncate ${!selectedOption ? 'text-muted-foreground font-normal' : 'text-foreground font-medium'}`}
           >
