@@ -1583,5 +1583,16 @@
     "error_not_in_progress": "Chỉ giai đoạn đang làm mới hoàn thành được.",
     "error_tasks_not_done": "Giai đoạn còn task chưa xong.",
     "error_not_done": "Chỉ giai đoạn đã xong mới mở lại được."
+  },
+  "planActual": {
+    "on_time": "Đúng hạn",
+    "late_by": "Trễ {{count}} ngày",
+    "overdue_by": "Quá hạn {{count}} ngày",
+    "legend": {
+      "plan": "Kế hoạch",
+      "actual": "Thực tế",
+      "late": "Xong trễ",
+      "overdue": "Đang quá hạn"
+    }
   }
 }
