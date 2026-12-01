@@ -534,7 +534,8 @@
     "hours_value": "{{count}} giờ",
     "story_points_placeholder": "Fibonacci: 1, 2, 3, 5, 8...",
     "hours_placeholder": "VD: 2.5",
-    "ai_estimate_short": "AI ước lượng"
+    "ai_estimate_short": "AI ước lượng",
+    "completed_meta": "hoàn thành {{date}}"
   },
   "automationPage": {
     "create_failed": "Tạo rule thất bại",
@@ -1307,7 +1308,24 @@
     "needs_attention": "cần xử lý",
     "all_on_track": "đúng tiến độ",
     "export_success": "Xuất PDF thành công! Kiểm tra thư mục tải về.",
-    "export_failed": "Xuất PDF thất bại. Vui lòng thử lại."
+    "export_failed": "Xuất PDF thất bại. Vui lòng thử lại.",
+    "on_time": {
+      "title_team": "Đúng hạn theo thành viên",
+      "title_me": "Đúng hạn của tôi",
+      "summary": "{{done}} task xong · {{onTime}} đúng hạn · {{late}} trễ",
+      "period": "Khoảng thời gian",
+      "days": "{{count}} ngày",
+      "days_value": "{{count}} ngày",
+      "member": "Thành viên",
+      "done": "Đã xong",
+      "on_time": "Đúng hạn",
+      "late": "Trễ",
+      "avg_late": "TB trễ",
+      "overdue_now": "Đang quá hạn",
+      "rate": "% đúng hạn",
+      "empty": "Chưa có task nào hoàn thành trong khoảng này.",
+      "note": "Đúng hạn: xong trong hoặc trước ngày deadline (giờ Việt Nam). Task không có deadline chỉ tính vào Đã xong."
+    }
   },
   "chatbot": {
     "connection_error": "_(Lỗi kết nối, vui lòng thử lại.)_",

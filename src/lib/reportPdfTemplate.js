@@ -18,7 +18,7 @@ function esc(value) {
     .replace(/'/g, '&#39;');
 }
 
-export async function exportReportPDF({ stats, t, lang }) {
+export async function exportReportPDF({ stats, onTime, t, lang }) {
   const now = new Date();
   const dateStr = now.toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-US', {
     year: 'numeric',
@@ -208,6 +208,55 @@ export async function exportReportPDF({ stats, t, lang }) {
     </div>`
       : '';
 
+  const onTimeMembers = onTime?.members ?? [];
+  const rateColor = (rate) =>
+    rate === null || rate === undefined
+      ? '#94a3b8'
+      : rate >= 80
+        ? '#16a34a'
+        : rate >= 50
+          ? '#d97706'
+          : '#dc2626';
+  const onTimeHTML =
+    onTimeMembers.length > 0
+      ? `
+    <div style="border:1px solid #e2e8f0;border-radius:12px;padding:20px 20px 14px;background:#fff;margin-bottom:20px">
+      ${sectionTitle(
+        `${onTime.scope === 'team' ? t('reports.on_time.title_team') : t('reports.on_time.title_me')} · ${esc(onTime.date_from)} → ${esc(onTime.date_to)}`
+      )}
+      <table style="width:100%;border-collapse:collapse;font-size:11px">
+        <thead>
+          <tr style="color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;font-size:9px">
+            <th style="text-align:left;padding:0 6px 8px">${t('reports.on_time.member')}</th>
+            <th style="text-align:right;padding:0 6px 8px">${t('reports.on_time.done')}</th>
+            <th style="text-align:right;padding:0 6px 8px">${t('reports.on_time.on_time')}</th>
+            <th style="text-align:right;padding:0 6px 8px">${t('reports.on_time.late')}</th>
+            <th style="text-align:right;padding:0 6px 8px">${t('reports.on_time.avg_late')}</th>
+            <th style="text-align:right;padding:0 6px 8px">${t('reports.on_time.overdue_now')}</th>
+            <th style="text-align:right;padding:0 6px 8px">${t('reports.on_time.rate')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${onTimeMembers
+            .map(
+              (m) => `
+          <tr style="border-top:1px solid #f1f5f9">
+            <td style="padding:7px 6px;font-weight:500;color:#1e293b">${esc(m.full_name)}</td>
+            <td style="padding:7px 6px;text-align:right">${m.done}</td>
+            <td style="padding:7px 6px;text-align:right;color:#16a34a">${m.on_time}</td>
+            <td style="padding:7px 6px;text-align:right;color:${m.late ? '#dc2626' : '#1e293b'}">${m.late}</td>
+            <td style="padding:7px 6px;text-align:right;color:#64748b">${m.avg_days_late ?? '—'}</td>
+            <td style="padding:7px 6px;text-align:right;color:${m.overdue_now ? '#dc2626' : '#1e293b'}">${m.overdue_now}</td>
+            <td style="padding:7px 6px;text-align:right;font-weight:700;color:${rateColor(m.on_time_rate)}">${m.on_time_rate === null ? '—' : `${m.on_time_rate}%`}</td>
+          </tr>`
+            )
+            .join('')}
+        </tbody>
+      </table>
+      <p style="font-size:9px;color:#94a3b8;margin-top:10px">${t('reports.on_time.note')}</p>
+    </div>`
+      : '';
+
   const blockedHTML =
     stats.is_pm && stats.blocked_tasks?.length > 0
       ? `
@@ -273,6 +322,7 @@ export async function exportReportPDF({ stats, t, lang }) {
     ${projectProgressHTML}
   </div>
 
+  ${onTimeHTML}
   ${upcomingHTML}
   ${teamHTML}
   ${blockedHTML}
