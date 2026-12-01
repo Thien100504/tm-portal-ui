@@ -269,6 +269,18 @@ export default function TaskFields({
               })}
             </>
           )}
+          {taskDetail.status === 'done' && taskDetail.completed_at && (
+            <>
+              {' · '}
+              <span className="text-[color:var(--color-success)]">
+                {t('taskDetail.completed_meta', {
+                  date: format(new Date(taskDetail.completed_at), 'dd/MM/yyyy HH:mm', {
+                    locale: dateFnsLocale,
+                  }),
+                })}
+              </span>
+            </>
+          )}
         </p>
       )}
     </>
