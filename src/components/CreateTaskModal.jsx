@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Loader2,
-  User as UserIcon,
-  Flag,
-  Shapes,
-  Layers,
+  AlignLeft,
   BookOpen,
+  Calendar,
+  CircleDot,
+  Clock,
+  Flag,
+  Gauge,
   GanttChart,
+  Layers,
+  Loader2,
+  Shapes,
+  User as UserIcon,
 } from 'lucide-react';
 import DatePicker from '@/components/ui/DatePicker';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +26,29 @@ import { getApiError } from '@/lib/apiError';
 import { TASK_TYPES } from '@/lib/taskTypes';
 import { useTaskHierarchy } from '@/hooks/useTaskHierarchy';
 import { useProjectPhases } from '@/hooks/useProjectPhases';
+import { priorityOptions, statusOptions } from '@/components/task-detail/options';
 
+const inputClass =
+  'w-full bg-background border border-border rounded-lg px-3 py-2 text-[13px] focus:outline-none focus:border-[color:var(--color-ai)] focus:ring-1 focus:ring-[color:var(--color-ai)] transition-all';
+
+/** A labelled field of the form; the labels and icons match the task panel's rows. */
+function Field({ icon: Icon, label, required, hint, className = '', children }) {
+  return (
+    <div className={`min-w-0 ${className}`}>
+      <label className="text-[12px] font-medium text-muted-foreground flex items-center gap-1.5 mb-1.5">
+        {Icon && <Icon className="w-3.5 h-3.5" />} {label}
+        {required && <span className="text-[color:var(--color-destructive)]">*</span>}
+      </label>
+      {children}
+      {hint && <p className="text-[10px] text-muted-foreground mt-1">{hint}</p>}
+    </div>
+  );
+}
+
+/**
+ * The new-task form, in the order of the task panel: who and when first, then
+ * where it sits (phase, epic, story), then the description.
+ */
 export default function CreateTaskModal({
   projectId,
   sprintId,
@@ -54,13 +81,7 @@ export default function CreateTaskModal({
     story_points: '',
     estimated_hours: '',
   });
-
-  const STATUS_OPTIONS = [
-    { value: 'todo', label: t('kanban.columns.todo') },
-    { value: 'in_progress', label: t('kanban.columns.in_progress') },
-    { value: 'review', label: t('kanban.columns.review') },
-    { value: 'done', label: t('kanban.columns.done') },
-  ];
+  const set = (key) => (value) => setFormData({ ...formData, [key]: value });
 
   const TYPE_OPTIONS = TASK_TYPES.filter(
     (type) => type !== 'story' || !formData.parent_task_id
@@ -69,12 +90,6 @@ export default function CreateTaskModal({
   // A task under a story lives in the story's epic
   const parentStory = formData.parent_task_id ? tasksById[formData.parent_task_id] : null;
   const shownEpicId = parentStory ? parentStory.epic_id || '' : formData.epic_id;
-
-  const PRIORITY_OPTIONS = [
-    { value: 'high', label: t('taskDetail.priority_high') },
-    { value: 'medium', label: t('taskDetail.priority_medium') },
-    { value: 'low', label: t('taskDetail.priority_low') },
-  ];
 
   const MEMBER_OPTIONS = [
     { value: '', label: t('taskDetail.unassigned') },
@@ -136,6 +151,9 @@ export default function CreateTaskModal({
     mutation.mutate(payload);
   };
 
+  const showPhase = isWaterfall && phaseOptions.length > 0;
+  const showEpics = isOn('enable_epics');
+
   return (
     <Modal
       title={t('createTask.title', 'Create new task')}
@@ -152,178 +170,127 @@ export default function CreateTaskModal({
         </div>
       }
     >
-      <form id="create-task-form" onSubmit={handleSubmit} className="p-5 flex flex-col gap-4">
-        <div>
-          <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1.5">
-            {t('createTask.name_label', 'Task name')} <span className="text-destructive">*</span>
-          </label>
+      <form id="create-task-form" onSubmit={handleSubmit} className="p-5 flex flex-col gap-5">
+        <Field label={t('createTask.name_label', 'Task name')} required>
           <input
             autoFocus
             type="text"
             value={formData.title}
-            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+            onChange={(e) => set('title')(e.target.value)}
             placeholder={t('createTask.name_placeholder', 'Enter task name...')}
-            className="w-full bg-background border border-border rounded-lg px-3 py-2 text-[13px] focus:outline-none focus:border-[color:var(--color-ai)] focus:ring-1 focus:ring-[color:var(--color-ai)] transition-all"
+            className={`${inputClass} text-[14px] font-medium`}
           />
-        </div>
+        </Field>
 
-        <div>
-          <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1.5">
-            {t('createTask.desc_label', 'Description')}
-          </label>
-          <textarea
-            value={formData.description}
-            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-            placeholder={t('createTask.desc_placeholder', 'Detailed description...')}
-            rows={3}
-            className="w-full bg-background border border-border rounded-lg px-3 py-2 text-[13px] focus:outline-none focus:border-[color:var(--color-ai)] focus:ring-1 focus:ring-[color:var(--color-ai)] transition-all resize-none scrollbar-thin"
-          />
-        </div>
-
-        {isWaterfall && phaseOptions.length > 0 && (
-          <div>
-            <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
-              <GanttChart className="w-3 h-3" /> {t('waterfall.phase')}
-            </label>
-            <CustomSelect
-              options={[{ value: '', label: t('waterfall.no_phase_option') }, ...phaseOptions]}
-              value={formData.phase_id}
-              onChange={(val) => setFormData({ ...formData, phase_id: val })}
-            />
-          </div>
-        )}
-
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-3">
           {isOn('enable_members') && (
-            <div>
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
-                <UserIcon className="w-3 h-3" /> Assignee
-              </label>
+            <Field icon={UserIcon} label={t('taskDetail.assignee')}>
               <CustomSelect
                 options={MEMBER_OPTIONS}
                 value={formData.assignee_id}
-                onChange={(val) => setFormData({ ...formData, assignee_id: val })}
+                onChange={set('assignee_id')}
                 placeholder={t('createTask.assignee_placeholder', 'Choose an assignee')}
               />
-            </div>
+            </Field>
           )}
-
-          <div>
-            <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
-              <Shapes className="w-3 h-3" /> {t('taskType.label')}
-            </label>
-            <CustomSelect
-              options={TYPE_OPTIONS}
-              value={formData.type}
-              onChange={(val) => setFormData({ ...formData, type: val })}
-            />
-          </div>
-
-          {/* Epic / story belong to the Roadmap: not where epics are off (personal) */}
-          {isOn('enable_epics') && (
-            <div>
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
-                <Layers className="w-3 h-3" /> {t('hierarchy.epic')}
-              </label>
-              <CustomSelect
-                options={epicOptions}
-                value={shownEpicId}
-                disabled={!!parentStory}
-                onChange={(val) => setFormData({ ...formData, epic_id: val })}
-              />
-              {parentStory && (
-                <p className="text-[10px] text-muted-foreground mt-1">
-                  {t('hierarchy.follows_story')}
-                </p>
-              )}
-            </div>
-          )}
-
-          {isOn('enable_epics') && formData.type !== 'story' && (
-            <div>
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
-                <BookOpen className="w-3 h-3" /> {t('hierarchy.story')}
-              </label>
-              <CustomSelect
-                options={storyOptionsFor(null)}
-                value={formData.parent_task_id}
-                onChange={(val) => setFormData({ ...formData, parent_task_id: val })}
-              />
-            </div>
-          )}
-
-          <div>
-            <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
-              <Flag className="w-3 h-3" /> Priority
-            </label>
-            <CustomSelect
-              options={PRIORITY_OPTIONS}
-              value={formData.priority}
-              onChange={(val) => setFormData({ ...formData, priority: val })}
-            />
-          </div>
-
-          <div>
-            <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
-              Deadline
-            </label>
+          <Field icon={Calendar} label={t('taskDetail.deadline')}>
             <DatePicker
               value={formData.deadline}
-              onChange={(e) => setFormData({ ...formData, deadline: e.target.value })}
+              onChange={(e) => set('deadline')(e.target.value)}
             />
-          </div>
-
-          <div>
-            <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
-              Status
-            </label>
+          </Field>
+          <Field icon={Flag} label={t('taskDetail.priority')}>
             <CustomSelect
-              options={STATUS_OPTIONS}
-              value={formData.status}
-              onChange={(val) => setFormData({ ...formData, status: val })}
+              options={priorityOptions(t)}
+              value={formData.priority}
+              onChange={set('priority')}
             />
-          </div>
-
+          </Field>
+          <Field icon={Shapes} label={t('taskType.label')}>
+            <CustomSelect options={TYPE_OPTIONS} value={formData.type} onChange={set('type')} />
+          </Field>
+          <Field icon={CircleDot} label={t('taskDetail.status')}>
+            <CustomSelect
+              options={statusOptions(t)}
+              value={formData.status}
+              onChange={set('status')}
+            />
+          </Field>
           {isOn('enable_story_points') && (
-            <div>
-              <label
-                className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 mb-1.5"
-                title="Fibonacci (1, 2, 3, 5, 8...)"
-              >
-                Story Points
-              </label>
+            <Field icon={Gauge} label={t('taskDetail.story_points')}>
               <input
                 type="number"
                 min="0"
                 step="1"
                 value={formData.story_points}
-                onChange={(e) => setFormData({ ...formData, story_points: e.target.value })}
-                placeholder="VD: 3, 5, 8"
-                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-[13px] font-mono focus:outline-none focus:border-[color:var(--color-ai)] focus:ring-1 focus:ring-[color:var(--color-ai)] transition-all"
+                onChange={(e) => set('story_points')(e.target.value)}
+                placeholder={t('taskDetail.story_points_placeholder')}
+                className={`${inputClass} font-mono`}
               />
-            </div>
+            </Field>
           )}
-
           {isOn('enable_time_tracking') && (
-            <div>
-              <label
-                className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 mb-1.5"
-                title="Estimated hours for this task"
-              >
-                Estimate (h)
-              </label>
+            <Field icon={Clock} label={t('taskDetail.estimated_hours')}>
               <input
                 type="number"
                 min="0"
                 step="0.5"
                 value={formData.estimated_hours}
-                onChange={(e) => setFormData({ ...formData, estimated_hours: e.target.value })}
-                placeholder="VD: 2.5"
-                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-[13px] font-mono focus:outline-none focus:border-[color:var(--color-ai)] focus:ring-1 focus:ring-[color:var(--color-ai)] transition-all"
+                onChange={(e) => set('estimated_hours')(e.target.value)}
+                placeholder={t('taskDetail.hours_placeholder')}
+                className={`${inputClass} font-mono`}
               />
-            </div>
+            </Field>
           )}
         </div>
+
+        {(showPhase || showEpics) && (
+          <div className="grid grid-cols-2 gap-x-4 gap-y-3 pt-4 border-t border-border/60">
+            {showPhase && (
+              <Field icon={GanttChart} label={t('waterfall.phase')} className="col-span-2">
+                <CustomSelect
+                  options={[{ value: '', label: t('waterfall.no_phase_option') }, ...phaseOptions]}
+                  value={formData.phase_id}
+                  onChange={set('phase_id')}
+                />
+              </Field>
+            )}
+            {/* Epic / story belong to the Roadmap: not where epics are off (personal) */}
+            {showEpics && (
+              <Field
+                icon={Layers}
+                label={t('hierarchy.epic')}
+                hint={parentStory ? t('hierarchy.follows_story') : null}
+              >
+                <CustomSelect
+                  options={epicOptions}
+                  value={shownEpicId}
+                  disabled={!!parentStory}
+                  onChange={set('epic_id')}
+                />
+              </Field>
+            )}
+            {showEpics && formData.type !== 'story' && (
+              <Field icon={BookOpen} label={t('hierarchy.story')}>
+                <CustomSelect
+                  options={storyOptionsFor(null)}
+                  value={formData.parent_task_id}
+                  onChange={set('parent_task_id')}
+                />
+              </Field>
+            )}
+          </div>
+        )}
+
+        <Field icon={AlignLeft} label={t('createTask.desc_label', 'Description')}>
+          <textarea
+            value={formData.description}
+            onChange={(e) => set('description')(e.target.value)}
+            placeholder={t('createTask.desc_placeholder', 'Detailed description...')}
+            rows={4}
+            className={`${inputClass} resize-y scrollbar-thin`}
+          />
+        </Field>
       </form>
     </Modal>
   );

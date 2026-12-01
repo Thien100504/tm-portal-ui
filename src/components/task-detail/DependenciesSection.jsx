@@ -6,6 +6,7 @@ import taskService from '@/services/taskService';
 import CustomSelect from '@/components/ui/CustomSelect';
 import { Button } from '@/components/ui/Button';
 import { getApiError } from '@/lib/apiError';
+import { Section } from './PropertyRow';
 
 /** The tasks this task depends on; added and removed while editing. */
 export default function DependenciesSection({ task, projectId, taskDetail, isEditing }) {
@@ -67,16 +68,13 @@ export default function DependenciesSection({ task, projectId, taskDetail, isEdi
   });
 
   return (
-    <div>
-      <label className="text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-        <GitBranch className="w-3.5 h-3.5" /> {t('taskDetail.dependencies')}
-      </label>
-      <div className="mt-2.5 bg-muted/20 border border-border rounded-lg p-3">
-        <div className="space-y-2 mb-3">
+    <Section icon={GitBranch} title={t('taskDetail.dependencies')}>
+      <div>
+        <div className="space-y-2">
           {taskDetail?.dependencies?.map((dep) => (
             <div
               key={dep.id}
-              className="flex items-center justify-between text-[12px] text-foreground bg-card shadow-sm border border-border/50 px-3 py-2.5 rounded-md hover:border-[color:var(--color-ai)]/40 transition-colors group"
+              className="flex items-center justify-between text-[12px] text-foreground bg-card border border-border/60 px-3 py-2 rounded-lg hover:border-[color:var(--color-ai)]/40 transition-colors group"
             >
               <div className="flex items-center gap-2">
                 <div className="w-5 h-5 rounded-full bg-[color:var(--color-warning)]/10 flex items-center justify-center">
@@ -90,7 +88,7 @@ export default function DependenciesSection({ task, projectId, taskDetail, isEdi
                   size="icon"
                   onClick={() => removeDependencyMutation.mutate(dep.id)}
                   disabled={removeDependencyMutation.isPending}
-                  className="opacity-0 group-hover:opacity-100 w-6 h-6 text-muted-foreground hover:text-[color:var(--color-destructive)] hover:bg-[color:var(--color-destructive)]/10"
+                  className="w-6 h-6 text-muted-foreground hover:text-[color:var(--color-destructive)] hover:bg-[color:var(--color-destructive)]/10"
                   title={t('taskDetail.remove_dep', 'Remove dependency')}
                 >
                   {removeDependencyMutation.isPending ? (
@@ -103,9 +101,7 @@ export default function DependenciesSection({ task, projectId, taskDetail, isEdi
             </div>
           ))}
           {(!taskDetail?.dependencies || taskDetail?.dependencies?.length === 0) && (
-            <p className="text-[11px] text-muted-foreground italic px-1 text-center py-2">
-              {t('taskDetail.no_dependents', 'No dependent tasks.')}
-            </p>
+            <p className="text-[12px] text-muted-foreground px-3">{t('taskDetail.no_deps')}</p>
           )}
         </div>
 
@@ -128,6 +124,6 @@ export default function DependenciesSection({ task, projectId, taskDetail, isEdi
           </div>
         )}
       </div>
-    </div>
+    </Section>
   );
 }

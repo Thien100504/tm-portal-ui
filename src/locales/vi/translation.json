@@ -519,7 +519,22 @@
     "ai_processing": "AI đang xử lý...",
     "ai_breakdown_btn": "Phân rã bằng AI",
     "remove_dep": "Xóa phụ thuộc",
-    "no_deps": "Không có phụ thuộc nào."
+    "no_deps": "Không có phụ thuộc nào.",
+    "due_in": "Còn {{count}} ngày",
+    "due_today": "Hạn hôm nay",
+    "overdue_by": "Trễ {{count}} ngày",
+    "overdue": "Đã quá hạn",
+    "options": "Tuỳ chọn",
+    "editing_hint": "Đang chỉnh sửa",
+    "created_meta": "Tạo bởi {{name}} ngày {{date}}",
+    "updated_meta": "cập nhật {{time}}",
+    "someone": "không rõ",
+    "story_points": "Story points",
+    "points_value": "{{count}} điểm",
+    "hours_value": "{{count}} giờ",
+    "story_points_placeholder": "Fibonacci: 1, 2, 3, 5, 8...",
+    "hours_placeholder": "VD: 2.5",
+    "ai_estimate_short": "AI ước lượng"
   },
   "automationPage": {
     "create_failed": "Tạo rule thất bại",
