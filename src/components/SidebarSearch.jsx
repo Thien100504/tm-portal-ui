@@ -1,22 +1,36 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { isModShortcut, keyLabels } from '@/lib/platform';
 import SearchPalette from './SearchPalette';
 
 /** The sidebar's search button: opens the search box in the middle of the page. */
-export default function SidebarSearch({ isCollapsed }) {
+export default function SidebarSearch({ isCollapsed, onNavigate }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  // what had focus before the box opened gets it back when it closes
+  const lastFocus = useRef(null);
+  const show = () => {
+    lastFocus.current = document.activeElement;
+    setOpen(true);
+  };
+  const hide = ({ navigated = false } = {}) => {
+    setOpen(false);
+    const back = lastFocus.current;
+    if (!navigated && back && document.contains(back)) setTimeout(() => back.focus?.(), 0);
+  };
 
   const { mod } = keyLabels();
+  const openRef = useRef(open);
+  openRef.current = open;
 
   // ⌘+K on a Mac, Ctrl+K elsewhere, opens it from anywhere (and closes it)
   useEffect(() => {
     const onKeyDown = (e) => {
       if (isModShortcut(e, 'k')) {
         e.preventDefault();
-        setOpen((o) => !o);
+        if (openRef.current) hide();
+        else show();
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -27,7 +41,7 @@ export default function SidebarSearch({ isCollapsed }) {
     <div className="py-2 px-2">
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={show}
         aria-haspopup="dialog"
         aria-label={t('search.open')}
         title={isCollapsed ? `${t('sidebar.search')} (${mod}+K)` : undefined}
@@ -47,7 +61,7 @@ export default function SidebarSearch({ isCollapsed }) {
           </>
         )}
       </button>
-      <SearchPalette open={open} onClose={() => setOpen(false)} />
+      <SearchPalette open={open} onClose={hide} onNavigate={onNavigate} />
     </div>
   );
 }
