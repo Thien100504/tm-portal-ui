@@ -446,7 +446,9 @@ function TopBar({ onMenuClick }) {
   return (
     <header
       data-app-topbar
-      className={`sticky top-0 z-30 flex h-12 items-center justify-between gap-4 border-b px-4 md:px-6 transition-colors ${
+      // above what opens in the main area (task panel z-50, dialogs z-40), so
+      // the header's tooltips and menus that hang below it stay visible
+      className={`sticky top-0 z-[60] flex h-12 items-center justify-between gap-4 border-b px-4 md:px-6 transition-colors ${
         isGlass ? 'bg-background/85 border-border backdrop-blur-md' : 'bg-background border-border'
       }`}
     >
