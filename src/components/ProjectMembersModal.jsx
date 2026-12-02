@@ -26,7 +26,7 @@ export default function ProjectMembersModal({ project, onClose }) {
   const { data: searchResults = [], isLoading: isSearching } = useQuery({
     queryKey: ['users', 'search', debouncedSearch],
     queryFn: () => userService.searchUsers(debouncedSearch),
-    enabled: debouncedSearch.length > 0,
+    enabled: debouncedSearch.length > 1, // the API needs 2+ characters
   });
 
   const { data: members = [], isLoading: isMembersLoading } = useQuery({

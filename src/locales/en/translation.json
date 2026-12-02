@@ -206,6 +206,7 @@
     "cannot_remove_owner": "The project owner cannot be removed from the project.",
     "invalid_role": "This role cannot be used in this project.",
     "user_not_in_workspace": "This person is not a member of the workspace yet. Invite them to the workspace first.",
+    "members_disabled": "Only projects in a team workspace with members switched on can have members.",
     "workspace_forbidden": "You are not a member of this workspace.",
     "error_scrum_needs_sprints": "Scrum needs sprints, which this workspace does not use.",
     "tabs": {

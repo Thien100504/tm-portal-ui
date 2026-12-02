@@ -205,6 +205,7 @@
     "cannot_remove_owner": "Không thể gỡ chủ dự án khỏi dự án.",
     "invalid_role": "Không dùng được vai trò này trong dự án.",
     "user_not_in_workspace": "Người này chưa là thành viên workspace. Hãy mời vào workspace trước.",
+    "members_disabled": "Chỉ dự án trong workspace nhóm (đã bật Thành viên) mới thêm được thành viên.",
     "workspace_forbidden": "Bạn không phải thành viên của workspace này.",
     "error_scrum_needs_sprints": "Scrum cần sprint, mà workspace này không dùng sprint.",
     "tabs": {
