@@ -44,6 +44,7 @@
   "sidebar": {
     "collapse_sidebar": "Collapse sidebar",
     "expand_sidebar": "Expand sidebar",
+    "resize_hint": "Drag to resize · double-click for the default width",
     "home": "Go to the dashboard",
     "dashboard": "Dashboard",
     "projects": "Projects",

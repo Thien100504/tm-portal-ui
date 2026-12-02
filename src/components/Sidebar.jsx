@@ -675,6 +675,14 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
     document.body.style.userSelect = 'none'; // Prevent text selection while dragging
   };
 
+  // a double click on the resize handle puts the default width back
+  const resetWidth = () => {
+    lastExpandedWidth.current = 240;
+    setIsCollapsed(false);
+    setWidth(240);
+    localStorage.setItem('sidebar-width', '240');
+  };
+
   const toggleCollapse = () => {
     if (!isCollapsed) {
       lastExpandedWidth.current = width;
@@ -785,6 +793,8 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
         <div
           className="absolute right-[-8px] top-0 bottom-0 w-[16px] cursor-col-resize z-50 hover:bg-[color:var(--color-ai)]/50 transition-colors opacity-0 hover:opacity-100"
           onMouseDown={handleMouseDown}
+          onDoubleClick={resetWidth}
+          title={t('sidebar.resize_hint')}
         />
       )}
 
