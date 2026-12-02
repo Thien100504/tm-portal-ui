@@ -448,6 +448,7 @@
     "current_members": "Danh sách thành viên",
     "added": "Đã thêm",
     "no_users_found": "Không tìm thấy người dùng",
+    "search_min_chars": "Nhập từ 2 ký tự để tìm",
     "search_results": "Kết quả tìm kiếm",
     "list": {
       "overdue": "⚠️ Quá hạn",

@@ -1,8 +1,11 @@
 import axios from '../lib/axios';
 
 const userService = {
-  searchUsers: async (query) => {
-    const response = await axios.get('/users/search', { params: { q: query } });
+  // workspaceId: only people of that workspace (the ones a project can add)
+  searchUsers: async (query, workspaceId) => {
+    const response = await axios.get('/users/search', {
+      params: { q: query, workspace_id: workspaceId || undefined },
+    });
     return response.data;
   },
   updateMe: async (data) => {

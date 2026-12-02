@@ -138,8 +138,8 @@ function ProjectMembersTab({ projectId, project, currentUser, isPM }) {
   });
 
   const { data: searchResults = [] } = useQuery({
-    queryKey: ['users', 'search', debouncedSearch],
-    queryFn: () => userService.searchUsers(debouncedSearch),
+    queryKey: ['users', 'search', project?.workspace_id, debouncedSearch],
+    queryFn: () => userService.searchUsers(debouncedSearch, project?.workspace_id),
     enabled: debouncedSearch.length > 1,
   });
 
