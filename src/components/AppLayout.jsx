@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLocation, Link, useNavigate, useOutlet } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -83,6 +83,8 @@ function NotificationBell() {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
 
+  // New notifications arrive over the WebSocket; the poll is a fallback for
+  // when it is down, and only asks for the count
   const { data: count = 0 } = useQuery({
     queryKey: ['notifications-count'],
     queryFn: () => notificationService.getUnreadCount(),
@@ -90,13 +92,22 @@ function NotificationBell() {
   });
 
   // Loaded ahead (with the unread count), so the list is there the moment the
-  // bell opens instead of an empty box filling in a moment later
+  // bell opens instead of an empty box filling in a moment later. It is not
+  // polled: it is fetched again when the unread count changes or the bell opens.
   const { data: notifications = [], isPending: listPending } = useQuery({
     queryKey: ['notifications', 'list', 8],
     queryFn: () => notificationService.getAll(8, 0),
-    refetchInterval: 60_000,
     select: (data) => (Array.isArray(data) ? data : (data?.items ?? [])),
   });
+  const seenCount = useRef(count);
+  useEffect(() => {
+    if (count === seenCount.current) return;
+    seenCount.current = count;
+    queryClient.invalidateQueries({ queryKey: ['notifications', 'list', 8] });
+  }, [count, queryClient]);
+  const refreshOnOpen = (open) => {
+    if (open) queryClient.invalidateQueries({ queryKey: ['notifications', 'list', 8] });
+  };
 
   // DropdownMenu closes on a click outside and reports it through
   // onOpenChange. (A second outside-click check here counted clicks inside the
@@ -104,39 +115,57 @@ function NotificationBell() {
   // so a notification marked read still looked unread.)
 
   // Show a notification as read at once; the server confirms it after
-  const showRead = (match, unreadLeft) => {
+  const showRead = async (match, unreadLeft) => {
+    // a list or count fetch already on its way would land after this update
+    // and bring back the unread state
+    await Promise.all([
+      queryClient.cancelQueries({ queryKey: ['notifications'] }),
+      queryClient.cancelQueries({ queryKey: ['notifications-count'] }),
+    ]);
     queryClient.setQueriesData({ queryKey: ['notifications'] }, (old) => {
       const mark = (list) => list.map((n) => (match(n) ? { ...n, is_read: true } : n));
       if (Array.isArray(old)) return mark(old);
       if (Array.isArray(old?.items)) return { ...old, items: mark(old.items) };
       return old;
     });
-    queryClient.setQueryData(['notifications-count'], unreadLeft);
+    const left =
+      typeof unreadLeft === 'function'
+        ? unreadLeft(queryClient.getQueryData(['notifications-count']))
+        : unreadLeft;
+    // our own change: the list is already right, no refetch for it
+    seenCount.current = left;
+    queryClient.setQueryData(['notifications-count'], left);
   };
   const syncNotifications = () => {
     queryClient.invalidateQueries({ queryKey: ['notifications-count'] });
     queryClient.invalidateQueries({ queryKey: ['notifications'] });
   };
 
+  const markFailed = (err) =>
+    toast.error(t('common.error'), {
+      description: t(err?.response?.data?.detail || 'server.notification_unavailable'),
+    });
+
   const handleMarkRead = async (id) => {
-    showRead(
+    await showRead(
       (n) => n.id === id,
       (c = 0) => Math.max(0, c - 1)
     );
     try {
       await notificationService.markRead(id);
-    } catch {
-      /* the refetch below puts the real state back */
+    } catch (err) {
+      markFailed(err);
     }
+    // after the write: the refetch shows the saved state
     syncNotifications();
   };
 
   const handleMarkAllRead = async () => {
-    showRead(() => true, 0);
+    await showRead(() => true, 0);
     try {
       await notificationService.markAllRead();
-    } catch {
-      /* the refetch below puts the real state back */
+    } catch (err) {
+      markFailed(err);
     }
     syncNotifications();
   };
@@ -147,6 +176,7 @@ function NotificationBell() {
     <div>
       <DropdownMenu
         mode="click"
+        onOpenChange={refreshOnOpen}
         trigger={
           <Button
             variant="outline"
