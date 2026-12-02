@@ -29,6 +29,17 @@ describe('findMatch', () => {
     expect(part('Thanh toán', 'toán')).toBe('toán');
   });
 
+  it('matches a query with some accents typed', () => {
+    expect(part('Nguyễn Văn Đức', 'nguyễn van')).toBe('Nguyễn Văn');
+    expect(findMatch('Nguyen Văn', 'nguyễn van')).toBeNull();
+    // the second "thanh" is the one with the typed accent
+    expect(part('Thanh và thánh', 'thánh')).toBe('thánh');
+  });
+
+  it('reads a decomposed query like the composed one', () => {
+    expect(part('Nguyễn Văn', 'Nguyễn'.normalize('NFD'))).toBe('Nguyễn');
+  });
+
   it('keeps the indexes right for decomposed text', () => {
     const nfd = 'Nguyễn'.normalize('NFD');
     expect(part(`Ông ${nfd}`, 'nguyen')).toBe(nfd);
