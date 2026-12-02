@@ -309,10 +309,10 @@ function Bar({ phase, range, t, locale, interactive, dragging, onGrab, onEdit, o
   });
   const lastDay = Math.max(end ?? -Infinity, actualEnd ?? -Infinity);
   const progress = phase.task_count ? (phase.done_count / phase.task_count) * 100 : 0;
-  const hover = {
-    onMouseEnter: (e) => onHover(e, { phase }),
+  const hover = (part) => ({
+    onMouseEnter: (e) => onHover(e, { phase, part }),
     onMouseLeave: () => onHover(null),
-  };
+  });
   const edge = (mode, side) => (
     <span
       onPointerDown={(e) => onGrab(e, { phase, mode })}
@@ -326,7 +326,7 @@ function Bar({ phase, range, t, locale, interactive, dragging, onGrab, onEdit, o
     <>
       {start != null && (
         <div
-          {...hover}
+          {...hover('plan')}
           role={interactive ? 'button' : undefined}
           tabIndex={interactive ? 0 : undefined}
           aria-label={interactive ? `${t('waterfall.edit_phase')}: ${phase.name}` : undefined}
@@ -364,7 +364,7 @@ function Bar({ phase, range, t, locale, interactive, dragging, onGrab, onEdit, o
       )}
       {actualStart != null && (
         <div
-          {...hover}
+          {...hover('actual')}
           className={`absolute top-[28px] h-1.5 rounded-full ${
             state ? SCHEDULE_TONE[state.kind].bar : 'bg-foreground/35'
           }`}
@@ -432,7 +432,7 @@ function Milestone({ task, day, range, t, locale, canDrag, dragging, onGrab, onO
 
 /** Details of the bar or deadline under the pointer. */
 function HoverCard({ hover, t, locale, canManage, canEditTasks }) {
-  const { phase, task } = hover;
+  const { phase, task, part } = hover;
   const above = hover.top > 200;
   const row = (term, value) => (
     <>
@@ -494,7 +494,7 @@ function HoverCard({ hover, t, locale, canManage, canEditTasks }) {
             {label}
           </span>
         )}
-        {canManage && (
+        {canManage && part === 'plan' && (
           <p className="mt-1.5 text-[10px] text-muted-foreground">{t('waterfall.bar_hint')}</p>
         )}
       </>
