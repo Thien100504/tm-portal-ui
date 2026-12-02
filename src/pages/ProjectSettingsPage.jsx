@@ -185,7 +185,10 @@ function ProjectMembersTab({ projectId, project, currentUser, isPM }) {
   const handleSearchChange = (e) => {
     setSearch(e.target.value);
     clearTimeout(window._projMemberSearchTimer);
-    window._projMemberSearchTimer = setTimeout(() => setDebouncedSearch(e.target.value.trim()), 400);
+    window._projMemberSearchTimer = setTimeout(
+      () => setDebouncedSearch(e.target.value.trim()),
+      400
+    );
   };
 
   return (
