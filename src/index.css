@@ -103,6 +103,9 @@
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --dur-hover: calc(120ms + (var(--motion-level) / 100) * 80ms);
   --dur-panel: calc(220ms + (var(--motion-level) / 100) * 130ms);
+  /* the sidebar collapsing/expanding: a plain ease-out, no overshoot */
+  --dur-sidebar: calc(160ms + (var(--motion-level) / 100) * 80ms);
+  --ease-sidebar: cubic-bezier(0.2, 0, 0, 1);
   --dur-modal: calc(280ms + (var(--motion-level) / 100) * 170ms);
   --dur-theme: calc(420ms + (var(--motion-level) / 100) * 280ms);
 }
@@ -742,6 +745,20 @@
    in and out. A CSS animation with fill-mode "both" keeps its last frame
    (opacity 1, translateX(0)) above the inline styles framer-motion animates,
    so the panel stayed in place while closing and then vanished at once. */
+
+/* Text that appears when the sidebar expands: after the width has started to
+   grow, so it never spills past the still-narrow sidebar. */
+@keyframes sidebar-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.sidebar-fade-in {
+  animation: sidebar-fade-in 150ms linear 90ms both;
+}
 
 @keyframes glass-modal-in {
   0% {

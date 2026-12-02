@@ -42,6 +42,9 @@
     "version_label": "Phiên bản {{version}}"
   },
   "sidebar": {
+    "collapse_sidebar": "Thu gọn thanh bên",
+    "expand_sidebar": "Mở rộng thanh bên",
+    "home": "Về trang Tổng quan",
     "dashboard": "Tổng quan",
     "projects": "Dự án",
     "sprints": "Sprints",

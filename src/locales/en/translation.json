@@ -42,6 +42,9 @@
     "version_label": "Version {{version}}"
   },
   "sidebar": {
+    "collapse_sidebar": "Collapse sidebar",
+    "expand_sidebar": "Expand sidebar",
+    "home": "Go to the dashboard",
     "dashboard": "Dashboard",
     "projects": "Projects",
     "sprints": "Sprints",
