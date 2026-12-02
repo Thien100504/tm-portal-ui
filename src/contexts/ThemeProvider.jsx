@@ -5,7 +5,7 @@ import { ThemeContext } from './ThemeContext';
 const LS = 'tm-theme-v1';
 
 const DEFAULTS = {
-  mode: 'dark',
+  mode: 'system', // follow the device until the user picks light or dark
   style: 'standard',
   transparency: 55,
   blur: 60,
