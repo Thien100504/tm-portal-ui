@@ -1592,5 +1592,23 @@
     "error_not_in_progress": "Only a phase in progress can be completed.",
     "error_tasks_not_done": "This phase still has tasks that are not done.",
     "error_not_done": "Only a completed phase can be reopened."
+  },
+  "search": {
+    "title": "Search",
+    "open": "Open search",
+    "placeholder": "Search projects, tasks, members…",
+    "hint": "Type to search the projects, tasks and members of this workspace",
+    "no_results": "No results for “{{query}}”",
+    "clear": "Clear search",
+    "groups": {
+      "projects": "Projects",
+      "tasks": "Tasks",
+      "members": "Members"
+    },
+    "keys": {
+      "move": "move",
+      "open": "open",
+      "close": "close"
+    }
   }
 }

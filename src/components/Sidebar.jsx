@@ -738,7 +738,7 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
         </AnimatePresence>
       </div>
 
-      <SidebarSearch isCollapsed={effectiveIsCollapsed} onExpand={() => setIsCollapsed(false)} />
+      <SidebarSearch isCollapsed={effectiveIsCollapsed} />
 
       <nav className="scrollbar-thin flex-1 overflow-y-auto py-1 px-2">
         <NavGroup
