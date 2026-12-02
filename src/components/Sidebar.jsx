@@ -166,7 +166,7 @@ function NavGroup({ label, items, active, search, isCollapsed, projectsPopup }) 
                       to={it.to}
                       data-active={isActive ? 'true' : undefined}
                       data-is-child={isChild ? 'true' : undefined}
-                      className={`group relative flex items-center transition-all duration-[var(--dur-sidebar)] ease-[var(--ease-sidebar)] ${
+                      className={`group relative flex flex-1 min-w-0 items-center transition-all duration-[var(--dur-sidebar)] ease-[var(--ease-sidebar)] ${
                         isActive
                           ? isChild && !isCollapsed
                             ? 'text-[color:var(--color-ai)] font-semibold bg-gradient-to-l from-[color:var(--color-ai)]/15 to-transparent border-r-[3px] border-[color:var(--color-ai)] rounded-l-xl'
@@ -209,13 +209,15 @@ function NavGroup({ label, items, active, search, isCollapsed, projectsPopup }) 
 
                       {/* Text Container */}
                       <div
-                        className={`flex items-center overflow-hidden whitespace-nowrap ${isCollapsed ? 'w-0 opacity-0' : 'w-[140px] opacity-100 pr-2'}`}
+                        // as wide as the sidebar leaves it, so the active item's
+                        // background follows the sidebar's width
+                        className={`flex flex-1 min-w-0 items-center overflow-hidden whitespace-nowrap ${isCollapsed ? 'opacity-0' : 'opacity-100 pr-2'}`}
                         style={{
                           // collapsing: the text fades out before the width closes;
                           // expanding: it fades in once the width has opened
                           transition: isCollapsed
-                            ? 'width var(--dur-sidebar) var(--ease-sidebar), padding var(--dur-sidebar) var(--ease-sidebar), opacity 90ms linear'
-                            : 'width var(--dur-sidebar) var(--ease-sidebar), padding var(--dur-sidebar) var(--ease-sidebar), opacity 150ms linear 90ms',
+                            ? 'opacity 90ms linear'
+                            : 'opacity 150ms linear 90ms',
                         }}
                       >
                         <span
