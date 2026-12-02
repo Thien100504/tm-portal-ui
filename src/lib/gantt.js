@@ -50,3 +50,31 @@ export function isWeekend(day) {
 export function shiftIso(iso, days) {
   return new Date(Date.parse(iso) + days * 864e5).toISOString();
 }
+
+/** 'YYYY-MM-DD' or an ISO datetime -> whole days since the epoch (UTC). */
+export function dayOf(value) {
+  if (!value) return null;
+  const [y, m, d] = String(value).slice(0, 10).split('-').map(Number);
+  return Date.UTC(y, m - 1, d) / 864e5;
+}
+
+/** A timestamp as its local 'YYYY-MM-DD', so it lines up with the planned dates. */
+export function localIso(value) {
+  const d = new Date(value);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** The user's today, not UTC's: from 0h to 7h in Vietnam UTC is still yesterday. */
+export function todayDay(now = new Date()) {
+  return dayOf(localIso(now));
+}
+
+/**
+ * The local day of a task deadline: a timestamp is read in local time like a
+ * phase's start and finish, whatever hour it was saved at.
+ */
+export function deadlineDay(value) {
+  if (!value) return null;
+  return String(value).length <= 10 ? dayOf(value) : dayOf(localIso(value));
+}

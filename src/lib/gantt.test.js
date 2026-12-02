@@ -1,5 +1,14 @@
-import { describe, expect, it } from 'vitest';
-import { clampZoom, dragDates, isWeekend, shiftIso, weekday } from './gantt';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+  clampZoom,
+  dayOf,
+  deadlineDay,
+  dragDates,
+  isWeekend,
+  shiftIso,
+  todayDay,
+  weekday,
+} from './gantt';
 
 describe('dragDates', () => {
   it('moves both ends together', () => {
@@ -37,5 +46,31 @@ describe('calendar helpers', () => {
     expect(clampZoom(1)).toBe(2);
     expect(clampZoom(200)).toBe(64);
     expect(clampZoom(12)).toBe(12);
+  });
+});
+
+describe('local days (Vietnam, UTC+7)', () => {
+  let tz;
+  beforeEach(() => {
+    tz = globalThis.process.env.TZ;
+    globalThis.process.env.TZ = 'Asia/Ho_Chi_Minh';
+  });
+  afterEach(() => {
+    globalThis.process.env.TZ = tz;
+  });
+
+  it('today is the local day, also before 7am', () => {
+    // 01:30 on 3 Dec in Vietnam is still 2 Dec in UTC
+    expect(todayDay(new Date('2026-12-02T18:30:00Z'))).toBe(dayOf('2026-12-03'));
+    expect(todayDay(new Date('2026-12-03T12:00:00Z'))).toBe(dayOf('2026-12-03'));
+  });
+
+  it('reads every deadline as a local day, whatever hour it was saved at', () => {
+    const day = dayOf('2026-12-03');
+    expect(deadlineDay('2026-12-03T16:59:00Z')).toBe(day); // 23:59 local (task form)
+    expect(deadlineDay('2026-12-03T00:00:00Z')).toBe(day); // 00:00 UTC (AI)
+    expect(deadlineDay('2026-12-02T17:00:00Z')).toBe(day); // 00:00 local
+    expect(deadlineDay('2026-12-03')).toBe(day);
+    expect(deadlineDay(null)).toBeNull();
   });
 });

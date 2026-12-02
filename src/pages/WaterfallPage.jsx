@@ -37,7 +37,18 @@ import CreateTaskModal from '@/components/CreateTaskModal';
 import EditProjectModal from '@/components/EditProjectModal';
 import PlanActualLegend from '@/components/ui/PlanActualLegend';
 import { SCHEDULE_TONE, scheduleLabel, scheduleState } from '@/lib/planActual';
-import { ZOOM_PRESETS, clampZoom, dragDates, isWeekend, shiftIso, weekday } from '@/lib/gantt';
+import {
+  ZOOM_PRESETS,
+  clampZoom,
+  dayOf,
+  deadlineDay,
+  dragDates,
+  isWeekend,
+  localIso,
+  shiftIso,
+  todayDay,
+  weekday,
+} from '@/lib/gantt';
 
 // The standard Waterfall phases (names come from the translations)
 const TEMPLATE = ['requirements', 'design', 'build', 'testing', 'release'];
@@ -65,13 +76,6 @@ const OVERRIDABLE = {
 };
 
 const DAY = 864e5;
-/** 'YYYY-MM-DD' or an ISO datetime -> whole days since the epoch (UTC). */
-function dayOf(value) {
-  if (!value) return null;
-  const [y, m, d] = String(value).slice(0, 10).split('-').map(Number);
-  return Date.UTC(y, m - 1, d) / DAY;
-}
-const todayDay = () => Math.floor(Date.now() / DAY);
 const isoOf = (day) => new Date(day * DAY).toISOString().slice(0, 10);
 
 const inputClass =
@@ -243,13 +247,6 @@ function OverrideModal({ ctx, onConfirm, onClose, isPending }) {
   );
 }
 
-/** A timestamp as its local 'YYYY-MM-DD', so it lines up with the planned dates. */
-function localIso(value) {
-  const d = new Date(value);
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
-
 /** A day number as 'dd/MM' (or 'dd/MM/yyyy'), in the user's language. */
 function fmtDay(day, locale, withYear = false) {
   return new Date(day * DAY).toLocaleDateString(locale === 'vi-VN' ? 'en-GB' : locale, {
@@ -286,7 +283,7 @@ const pct = (days, range) => `${(days / range.days) * 100}%`;
  * For a project manager the planned bar can be dragged to move the phase,
  * its edges to change one date, and a click opens the phase form.
  */
-function Bar({ phase, range, t, locale, interactive, dragging, onGrab, onEdit, onHover }) {
+function Bar({ phase, range, t, locale, interactive, dragging, onGrab, onEdit, onNudge, onHover }) {
   const start = dayOf(phase.start_date);
   const end = dayOf(phase.end_date) ?? start;
   const actualStart = phase.started_at ? dayOf(localIso(phase.started_at)) : null;
@@ -316,7 +313,8 @@ function Bar({ phase, range, t, locale, interactive, dragging, onGrab, onEdit, o
   const edge = (mode, side) => (
     <span
       onPointerDown={(e) => onGrab(e, { phase, mode })}
-      className={`absolute inset-y-0 ${side} w-2 flex items-center justify-center cursor-ew-resize`}
+      // at most a quarter of the bar each, so a short bar can still be moved
+      className={`absolute inset-y-0 ${side} w-[min(8px,25%)] flex items-center justify-center cursor-ew-resize`}
     >
       <span className="w-0.5 h-2.5 rounded-full bg-foreground/50 opacity-0 group-hover/bar:opacity-100 transition-opacity" />
     </span>
@@ -338,6 +336,10 @@ function Bar({ phase, range, t, locale, interactive, dragging, onGrab, onEdit, o
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
                     onEdit(phase);
+                  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                    // a day earlier or later; with Shift only the end moves
+                    e.preventDefault();
+                    onNudge(phase, e.shiftKey ? 'end' : 'move', e.key === 'ArrowRight' ? 1 : -1);
                   }
                 }
               : undefined
@@ -396,7 +398,19 @@ function Bar({ phase, range, t, locale, interactive, dragging, onGrab, onEdit, o
 }
 
 /** A task's deadline; whoever may edit tasks can drag it to another day. */
-function Milestone({ task, day, range, t, locale, canDrag, dragging, onGrab, onOpen, onHover }) {
+function Milestone({
+  task,
+  day,
+  range,
+  t,
+  locale,
+  canDrag,
+  dragging,
+  onGrab,
+  onNudge,
+  onOpen,
+  onHover,
+}) {
   if (day == null) return null;
   const done = task.status === 'done';
   return (
@@ -405,6 +419,15 @@ function Milestone({ task, day, range, t, locale, canDrag, dragging, onGrab, onO
       aria-label={`${t('waterfall.deadline')}: ${task.title}`}
       onPointerDown={canDrag ? (e) => onGrab(e, { task }) : undefined}
       onClick={() => onOpen(task)}
+      onKeyDown={
+        canDrag
+          ? (e) => {
+              if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+              e.preventDefault();
+              onNudge(task, e.key === 'ArrowRight' ? 1 : -1);
+            }
+          : undefined
+      }
       onMouseEnter={(e) => onHover(e, { task })}
       onMouseLeave={() => onHover(null)}
       className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 p-1 rounded transition-transform hover:scale-125 focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-ai)] ${
@@ -504,7 +527,7 @@ function HoverCard({ hover, t, locale, canManage, canEditTasks }) {
       <>
         <p className="font-semibold truncate">{task.title}</p>
         <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
-          {row(t('waterfall.deadline'), fmtDay(dayOf(task.deadline), locale, true))}
+          {row(t('waterfall.deadline'), fmtDay(deadlineDay(task.deadline), locale, true))}
         </dl>
         {canEditTasks && (
           <p className="mt-1.5 text-[10px] text-muted-foreground">{t('waterfall.deadline_hint')}</p>
@@ -670,13 +693,20 @@ export default function WaterfallPage() {
         {
           action: {
             label: t('waterfall.undo'),
-            onClick: () =>
+            onClick: () => {
+              // a later drag of the same bar is not undone with this one
+              const now = qc.getQueryData(phasesKey)?.find((p) => p.id === phase.id);
+              if (now && (now.start_date !== start_date || now.end_date !== end_date)) {
+                toast.info(t('waterfall.undo_stale'));
+                return;
+              }
               datesMutation.mutate({
                 phase,
                 start_date: phase.start_date,
                 end_date: phase.end_date,
                 undo: true,
-              }),
+              });
+            },
           },
         }
       );
@@ -694,18 +724,36 @@ export default function WaterfallPage() {
       toast.success(
         t('waterfall.toast_deadline', {
           name: task.title,
-          date: fmtDay(dayOf(deadline), locale, true),
+          date: fmtDay(deadlineDay(deadline), locale, true),
         }),
         {
           action: {
             label: t('waterfall.undo'),
-            onClick: () => deadlineMutation.mutate({ task, deadline: task.deadline, undo: true }),
+            onClick: () => {
+              const now = qc.getQueryData(tasksKey)?.find((x) => x.id === task.id);
+              if (now && Date.parse(now.deadline) !== Date.parse(deadline)) {
+                toast.info(t('waterfall.undo_stale'));
+                return;
+              }
+              deadlineMutation.mutate({ task, deadline: task.deadline, undo: true });
+            },
           },
         }
       );
     },
     onSettled: () => qc.invalidateQueries({ queryKey: tasksKey }),
   });
+
+  // keyboard: a focused bar or deadline moves by a day per arrow key
+  const nudgePhase = (phase, mode, delta) => {
+    const start = dayOf(phase.start_date);
+    if (start == null) return;
+    const next = dragDates(mode, start, dayOf(phase.end_date) ?? start, delta);
+    datesMutation.mutate({ phase, start_date: isoOf(next.start), end_date: isoOf(next.end) });
+  };
+  const nudgeDeadline = (task, delta) => {
+    if (task.deadline) deadlineMutation.mutate({ task, deadline: shiftIso(task.deadline, delta) });
+  };
 
   const tasksByPhase = useMemo(() => {
     const groups = {};
@@ -714,7 +762,7 @@ export default function WaterfallPage() {
       (groups[key] = groups[key] || []).push(task);
     }
     for (const list of Object.values(groups)) {
-      list.sort((a, b) => (dayOf(a.deadline) ?? 1e9) - (dayOf(b.deadline) ?? 1e9));
+      list.sort((a, b) => (deadlineDay(a.deadline) ?? 1e9) - (deadlineDay(b.deadline) ?? 1e9));
     }
     return groups;
   }, [tasks]);
@@ -723,7 +771,7 @@ export default function WaterfallPage() {
   const dataRange = useMemo(() => {
     const days = [];
     for (const p of phases) days.push(dayOf(p.start_date), dayOf(p.end_date));
-    for (const task of tasks) days.push(dayOf(task.deadline));
+    for (const task of tasks) days.push(deadlineDay(task.deadline));
     const known = days.filter((d) => d != null);
     if (!known.length) return null;
     const from = Math.min(...known, todayDay()) - 7;
@@ -982,7 +1030,7 @@ export default function WaterfallPage() {
     const mode = target.task ? 'move' : target.mode;
     let base;
     if (target.task) {
-      const day = dayOf(target.task.deadline);
+      const day = deadlineDay(target.task.deadline);
       base = { start: day, end: day };
     } else if (mode === 'draw') {
       const day = range.from + Math.floor((x0 - rect.left) / px);
@@ -1097,13 +1145,16 @@ export default function WaterfallPage() {
         {range && (
           <Milestone
             task={task}
-            day={drag?.kind === 'task' && drag.id === task.id ? drag.start : dayOf(task.deadline)}
+            day={
+              drag?.kind === 'task' && drag.id === task.id ? drag.start : deadlineDay(task.deadline)
+            }
             range={range}
             t={t}
             locale={locale}
             canDrag={canEditTasks}
             dragging={drag?.kind === 'task' && drag.id === task.id}
             onGrab={beginDrag}
+            onNudge={nudgeDeadline}
             onOpen={openTaskDetail}
             onHover={onHover}
           />
@@ -1468,6 +1519,7 @@ export default function WaterfallPage() {
                             dragging={dragging}
                             onGrab={beginDrag}
                             onEdit={editPhase}
+                            onNudge={nudgePhase}
                             onHover={onHover}
                           />
                         )}
