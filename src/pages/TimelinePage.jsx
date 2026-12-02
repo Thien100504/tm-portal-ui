@@ -14,6 +14,8 @@ import {
 import sprintService from '@/services/sprintService';
 import taskService from '@/services/taskService';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import PlanActualLegend from '@/components/ui/PlanActualLegend';
+import { SCHEDULE_TONE, scheduleLabel, scheduleState } from '@/lib/planActual';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -173,10 +175,25 @@ function SprintBarRow({ sprint, tasks, rangeStart, chartWidth, isEven, t }) {
   const done = sprintTasks.filter((t) => t.status === 'done').length;
   const prog = sprintTasks.length > 0 ? Math.round((done / sprintTasks.length) * 100) : null;
 
+  // When the sprint really ran: started_at to completed_at (or today while active)
+  const actualStart = parseDate(sprint.started_at);
+  const actualEnd = sprint.completed_at ? parseDate(sprint.completed_at) : actualStart && today;
+  const actualLeft = actualStart ? Math.max(0, dateToPx(actualStart, rangeStart)) : 0;
+  const actualWidth = actualStart
+    ? Math.max(4, dateToPx(actualEnd, rangeStart) - actualLeft + PX_PER_DAY)
+    : 0;
+  const schedule = scheduleState({
+    endDate: sprint.end_date,
+    completedAt: sprint.completed_at,
+    finished: sprint.status === 'completed',
+  });
+  const scheduleText = scheduleLabel(schedule, t);
+  const lastX = Math.max(barLeft + barWidth, actualLeft + actualWidth);
+
   const deadlines = sprintTasks
-    .filter((t) => t.due_date)
+    .filter((t) => t.deadline)
     .map((t) => {
-      const due = parseDate(t.due_date);
+      const due = parseDate(t.deadline);
       const x = dateToPx(due, rangeStart);
       const overdue = due < today && t.status !== 'done';
       const dot = overdue ? 'bg-rose-500' : (TASK_DOT_COLOR[t.status] ?? 'bg-slate-400');
@@ -209,10 +226,10 @@ function SprintBarRow({ sprint, tasks, rangeStart, chartWidth, isEven, t }) {
 
       {hasBar && (
         <>
-          {/* Sprint bar */}
+          {/* Sprint bar: the plan */}
           <div
-            className={`absolute top-1/2 -translate-y-1/2 rounded border ${colors.barBg} ${colors.barBorder} overflow-hidden`}
-            style={{ left: barLeft, width: barWidth, height: 32 }}
+            className={`absolute rounded border ${colors.barBg} ${colors.barBorder} overflow-hidden`}
+            style={{ left: barLeft, width: barWidth, height: 28, top: 10 }}
             title={`${sprint.name}: ${fmtShort(start)} – ${fmtShort(end)}`}
           >
             {/* Progress fill */}
@@ -229,6 +246,27 @@ function SprintBarRow({ sprint, tasks, rangeStart, chartWidth, isEven, t }) {
               </span>
             )}
           </div>
+
+          {/* Actual run, under the plan */}
+          {actualStart && (
+            <div
+              className={`absolute h-1.5 rounded-full ${
+                schedule ? SCHEDULE_TONE[schedule.kind].bar : 'bg-foreground/35'
+              }`}
+              style={{ left: actualLeft, width: actualWidth, top: 44 }}
+              title={`${t('planActual.legend.actual')}: ${fmtShort(actualStart)} – ${
+                sprint.completed_at ? fmtShort(actualEnd) : '…'
+              }${scheduleText ? ` · ${scheduleText}` : ''}`}
+            />
+          )}
+          {scheduleText && schedule.kind !== 'done_on_time' && (
+            <span
+              className={`absolute px-1.5 py-0.5 rounded text-[10px] font-medium whitespace-nowrap ${SCHEDULE_TONE[schedule.kind].badge}`}
+              style={{ left: lastX + 6, top: 14 }}
+            >
+              {scheduleText}
+            </span>
+          )}
 
           {/* Task deadline markers */}
           {deadlines.map(({ task, x, dot, due }) => {
@@ -375,7 +413,7 @@ export default function TimelinePage() {
   today.setHours(0, 0, 0, 0);
   const activeSprints = sprints.filter((s) => s.status === 'active').length;
   const overdueTasks = tasks.filter(
-    (t) => t.due_date && t.status !== 'done' && parseDate(t.due_date) < today
+    (t) => t.deadline && t.status !== 'done' && parseDate(t.deadline) < today
   ).length;
 
   // ── Loading ───────────────────────────────────────────────────────────────
@@ -505,6 +543,7 @@ export default function TimelinePage() {
           <span className="w-0.5 h-3 bg-rose-500/70 inline-block" />
           {t('timeline.legend.today')}
         </span>
+        <PlanActualLegend />
       </div>
 
       {/* ── Gantt chart ────────────────────────────────────────────────────── */}

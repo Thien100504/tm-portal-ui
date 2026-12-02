@@ -205,6 +205,7 @@
     "cannot_remove_owner": "Không thể gỡ chủ dự án khỏi dự án.",
     "invalid_role": "Không dùng được vai trò này trong dự án.",
     "user_not_in_workspace": "Người này chưa là thành viên workspace. Hãy mời vào workspace trước.",
+    "members_disabled": "Chỉ dự án trong workspace nhóm (đã bật Thành viên) mới thêm được thành viên.",
     "workspace_forbidden": "Bạn không phải thành viên của workspace này.",
     "error_scrum_needs_sprints": "Scrum cần sprint, mà workspace này không dùng sprint.",
     "tabs": {
@@ -447,6 +448,7 @@
     "current_members": "Danh sách thành viên",
     "added": "Đã thêm",
     "no_users_found": "Không tìm thấy người dùng",
+    "search_min_chars": "Nhập từ 2 ký tự để tìm",
     "search_results": "Kết quả tìm kiếm",
     "list": {
       "overdue": "⚠️ Quá hạn",
@@ -603,7 +605,14 @@
     "step_3_title": "Hành động",
     "step_3_desc": "Tự động cập nhật status, priority, hoặc gán vào sprint",
     "total_rules": "Tổng rules",
-    "edit_rule": "Sửa Rule"
+    "edit_rule": "Sửa Rule",
+    "recipients": {
+      "label": "Gửi cho",
+      "assignee": "Người được giao",
+      "creator": "Người tạo task",
+      "managers": "Quản lý dự án"
+    },
+    "pick_recipients": "Chọn ít nhất một người nhận"
   },
   "ai_insights": {
     "no_data": "Chưa có phân tích AI",
@@ -1600,6 +1609,17 @@
       "move": "di chuyển",
       "open": "mở",
       "close": "đóng"
+    }
+  },
+  "planActual": {
+    "on_time": "Đúng hạn",
+    "late_by": "Trễ {{count}} ngày",
+    "overdue_by": "Quá hạn {{count}} ngày",
+    "legend": {
+      "plan": "Kế hoạch",
+      "actual": "Thực tế",
+      "late": "Xong trễ",
+      "overdue": "Đang quá hạn"
     }
   }
 }
