@@ -610,7 +610,14 @@
     "step_3_title": "Action",
     "step_3_desc": "Auto update status, priority, or assign to sprint",
     "total_rules": "Total rules",
-    "edit_rule": "Edit rule"
+    "edit_rule": "Edit rule",
+    "recipients": {
+      "label": "Send to",
+      "assignee": "Assignee",
+      "creator": "Task creator",
+      "managers": "Project managers"
+    },
+    "pick_recipients": "Choose at least one recipient"
   },
   "ai_insights": {
     "no_data": "No insights available",

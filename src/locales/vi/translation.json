@@ -603,7 +603,14 @@
     "step_3_title": "Hành động",
     "step_3_desc": "Tự động cập nhật status, priority, hoặc gán vào sprint",
     "total_rules": "Tổng rules",
-    "edit_rule": "Sửa Rule"
+    "edit_rule": "Sửa Rule",
+    "recipients": {
+      "label": "Gửi cho",
+      "assignee": "Người được giao",
+      "creator": "Người tạo task",
+      "managers": "Quản lý dự án"
+    },
+    "pick_recipients": "Chọn ít nhất một người nhận"
   },
   "ai_insights": {
     "no_data": "Chưa có phân tích AI",
