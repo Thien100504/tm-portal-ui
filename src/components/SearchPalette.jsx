@@ -9,18 +9,20 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { useActiveWorkspace } from '@/hooks/useActiveWorkspace';
 import searchService from '@/services/searchService';
 import { keyLabels } from '@/lib/platform';
+import { findMatch } from '@/lib/textMatch';
 
-/** The text with the part that matches the query (any case) emphasised. */
+/** The text with the part that matches the query emphasised (same rule as the search). */
 function Highlight({ text, query }) {
-  const at = query ? text.toLocaleLowerCase().indexOf(query.toLocaleLowerCase()) : -1;
-  if (at < 0) return text;
+  const match = findMatch(text, query);
+  if (!match) return text;
+  const [start, end] = match;
   return (
     <>
-      {text.slice(0, at)}
+      {text.slice(0, start)}
       <mark className="bg-transparent text-[color:var(--color-ai)] font-semibold">
-        {text.slice(at, at + query.length)}
+        {text.slice(start, end)}
       </mark>
-      {text.slice(at + query.length)}
+      {text.slice(end)}
     </>
   );
 }
