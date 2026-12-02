@@ -20,8 +20,12 @@ export function DropdownMenu({
   const updateCoords = () => {
     if (triggerRef.current) {
       const rect = triggerRef.current.getBoundingClientRect();
+      // In the top bar, open below the bar itself, not just below the button
+      // (in Liquid Glass the bar is taller than its buttons)
+      const bar = triggerRef.current.closest('header');
+      const bottom = bar ? Math.max(rect.bottom, bar.getBoundingClientRect().bottom) : rect.bottom;
       setCoords({
-        top: rect.bottom + 8, // mt-2 equivalent
+        top: bottom + 8, // mt-2 equivalent
         left: align === 'center' ? rect.left + rect.width / 2 : undefined,
         right: align === 'right' || align === 'end' ? window.innerWidth - rect.right : undefined,
         leftOffset: align === 'left' || align === 'start' ? rect.left : undefined,
