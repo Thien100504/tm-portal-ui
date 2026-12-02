@@ -1593,6 +1593,24 @@
     "error_tasks_not_done": "Giai đoạn còn task chưa xong.",
     "error_not_done": "Chỉ giai đoạn đã xong mới mở lại được."
   },
+  "search": {
+    "title": "Tìm kiếm",
+    "open": "Mở hộp tìm kiếm",
+    "placeholder": "Tìm dự án, task, thành viên…",
+    "hint": "Gõ để tìm dự án, task và thành viên trong workspace này",
+    "no_results": "Không tìm thấy kết quả cho “{{query}}”",
+    "clear": "Xoá nội dung tìm",
+    "groups": {
+      "projects": "Dự án",
+      "tasks": "Task",
+      "members": "Thành viên"
+    },
+    "keys": {
+      "move": "di chuyển",
+      "open": "mở",
+      "close": "đóng"
+    }
+  },
   "planActual": {
     "on_time": "Đúng hạn",
     "late_by": "Trễ {{count}} ngày",
