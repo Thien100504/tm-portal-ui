@@ -62,13 +62,11 @@ export default function SearchPalette({ open, onClose }) {
     ];
   }, [data, debounced]);
 
-  // a fresh box each time it opens
+  // a fresh box each time it opens (the input takes focus as it mounts)
   useEffect(() => {
     if (!open) return;
     setQuery('');
     setActive(0);
-    const id = setTimeout(() => inputRef.current?.focus(), 30);
-    return () => clearTimeout(id);
   }, [open]);
 
   useEffect(() => setActive(0), [debounced]);
@@ -130,6 +128,7 @@ export default function SearchPalette({ open, onClose }) {
               <Search className="w-5 h-5 shrink-0 text-[color:var(--color-ai)]" />
               <input
                 ref={inputRef}
+                autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t('search.placeholder')}
