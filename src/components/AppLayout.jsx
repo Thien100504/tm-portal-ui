@@ -104,7 +104,13 @@ function NotificationBell() {
   // so a notification marked read still looked unread.)
 
   // Show a notification as read at once; the server confirms it after
-  const showRead = (match, unreadLeft) => {
+  const showRead = async (match, unreadLeft) => {
+    // a list or count fetch already on its way would land after this update
+    // and bring back the unread state
+    await Promise.all([
+      queryClient.cancelQueries({ queryKey: ['notifications'] }),
+      queryClient.cancelQueries({ queryKey: ['notifications-count'] }),
+    ]);
     queryClient.setQueriesData({ queryKey: ['notifications'] }, (old) => {
       const mark = (list) => list.map((n) => (match(n) ? { ...n, is_read: true } : n));
       if (Array.isArray(old)) return mark(old);
@@ -118,25 +124,31 @@ function NotificationBell() {
     queryClient.invalidateQueries({ queryKey: ['notifications'] });
   };
 
+  const markFailed = (err) =>
+    toast.error(t('common.error'), {
+      description: t(err?.response?.data?.detail || 'server.notification_unavailable'),
+    });
+
   const handleMarkRead = async (id) => {
-    showRead(
+    await showRead(
       (n) => n.id === id,
       (c = 0) => Math.max(0, c - 1)
     );
     try {
       await notificationService.markRead(id);
-    } catch {
-      /* the refetch below puts the real state back */
+    } catch (err) {
+      markFailed(err);
     }
+    // after the write: the refetch shows the saved state
     syncNotifications();
   };
 
   const handleMarkAllRead = async () => {
-    showRead(() => true, 0);
+    await showRead(() => true, 0);
     try {
       await notificationService.markAllRead();
-    } catch {
-      /* the refetch below puts the real state back */
+    } catch (err) {
+      markFailed(err);
     }
     syncNotifications();
   };
