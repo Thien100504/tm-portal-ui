@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation, Link, useNavigate, useOutlet } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -81,8 +81,6 @@ function getNotifMeta(type) {
 
 function NotificationBell() {
   const { t, i18n } = useTranslation();
-  const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef(null);
   const queryClient = useQueryClient();
 
   const { data: count = 0 } = useQuery({
@@ -91,51 +89,64 @@ function NotificationBell() {
     refetchInterval: 60_000,
   });
 
-  const { data: notifications = [] } = useQuery({
+  // Loaded ahead (with the unread count), so the list is there the moment the
+  // bell opens instead of an empty box filling in a moment later
+  const { data: notifications = [], isPending: listPending } = useQuery({
     queryKey: ['notifications', 'list', 8],
     queryFn: () => notificationService.getAll(8, 0),
-    enabled: isOpen,
+    refetchInterval: 60_000,
     select: (data) => (Array.isArray(data) ? data : (data?.items ?? [])),
   });
 
-  // Close on click outside
-  useEffect(() => {
-    function handleOutside(e) {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setIsOpen(false);
-      }
-    }
-    if (isOpen) document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
-  }, [isOpen]);
+  // DropdownMenu closes on a click outside and reports it through
+  // onOpenChange. (A second outside-click check here counted clicks inside the
+  // list, which is drawn in a portal, as outside: it turned the list query off,
+  // so a notification marked read still looked unread.)
+
+  // Show a notification as read at once; the server confirms it after
+  const showRead = (match, unreadLeft) => {
+    queryClient.setQueriesData({ queryKey: ['notifications'] }, (old) => {
+      const mark = (list) => list.map((n) => (match(n) ? { ...n, is_read: true } : n));
+      if (Array.isArray(old)) return mark(old);
+      if (Array.isArray(old?.items)) return { ...old, items: mark(old.items) };
+      return old;
+    });
+    queryClient.setQueryData(['notifications-count'], unreadLeft);
+  };
+  const syncNotifications = () => {
+    queryClient.invalidateQueries({ queryKey: ['notifications-count'] });
+    queryClient.invalidateQueries({ queryKey: ['notifications'] });
+  };
 
   const handleMarkRead = async (id) => {
+    showRead(
+      (n) => n.id === id,
+      (c = 0) => Math.max(0, c - 1)
+    );
     try {
       await notificationService.markRead(id);
-      queryClient.invalidateQueries({ queryKey: ['notifications-count'] });
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
     } catch {
-      /* noop */
+      /* the refetch below puts the real state back */
     }
+    syncNotifications();
   };
 
   const handleMarkAllRead = async () => {
+    showRead(() => true, 0);
     try {
       await notificationService.markAllRead();
-      queryClient.invalidateQueries({ queryKey: ['notifications-count'] });
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
     } catch {
-      /* noop */
+      /* the refetch below puts the real state back */
     }
+    syncNotifications();
   };
 
   const hasUnread = notifications.some((n) => !n.is_read);
 
   return (
-    <div ref={dropdownRef}>
+    <div>
       <DropdownMenu
         mode="click"
-        onOpenChange={setIsOpen}
         trigger={
           <Button
             variant="outline"
@@ -151,7 +162,7 @@ function NotificationBell() {
             )}
           </Button>
         }
-        content={
+        content={({ close }) => (
           <div className="w-[360px]">
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-border">
@@ -168,7 +179,7 @@ function NotificationBell() {
               </div>
               <Link
                 to="/notifications"
-                onClick={() => setIsOpen(false)}
+                onClick={close}
                 className="text-[11px] text-[color:var(--color-ai)] hover:underline font-medium"
               >
                 See all →
@@ -177,7 +188,22 @@ function NotificationBell() {
 
             {/* Notification list */}
             <div className="max-h-[400px] overflow-y-auto scrollbar-thin">
-              {notifications.length === 0 ? (
+              {listPending ? (
+                <div className="flex flex-col" aria-busy="true">
+                  {[0, 1, 2].map((i) => (
+                    <div
+                      key={i}
+                      className="flex items-start gap-3 px-4 py-3 border-b border-border/40 last:border-0"
+                    >
+                      <div className="w-8 h-8 rounded-full bg-muted animate-pulse shrink-0" />
+                      <div className="flex-1 space-y-1.5 pt-1">
+                        <div className="h-2.5 w-3/4 rounded bg-muted animate-pulse" />
+                        <div className="h-2 w-1/2 rounded bg-muted animate-pulse" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : notifications.length === 0 ? (
                 <div className="flex flex-col items-center justify-center gap-2.5 py-10 text-center">
                   <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
                     <Bell className="w-5 h-5 text-muted-foreground/40" />
@@ -248,12 +274,12 @@ function NotificationBell() {
                 </button>
                 <X
                   className="w-3.5 h-3.5 text-muted-foreground/40 cursor-pointer hover:text-foreground transition-colors"
-                  onClick={() => setIsOpen(false)}
+                  onClick={close}
                 />
               </div>
             )}
           </div>
-        }
+        )}
       />
     </div>
   );
