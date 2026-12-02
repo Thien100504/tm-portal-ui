@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLocation, Link, useNavigate, useOutlet } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -83,6 +83,8 @@ function NotificationBell() {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
 
+  // New notifications arrive over the WebSocket; the poll is a fallback for
+  // when it is down, and only asks for the count
   const { data: count = 0 } = useQuery({
     queryKey: ['notifications-count'],
     queryFn: () => notificationService.getUnreadCount(),
@@ -90,13 +92,22 @@ function NotificationBell() {
   });
 
   // Loaded ahead (with the unread count), so the list is there the moment the
-  // bell opens instead of an empty box filling in a moment later
+  // bell opens instead of an empty box filling in a moment later. It is not
+  // polled: it is fetched again when the unread count changes or the bell opens.
   const { data: notifications = [], isPending: listPending } = useQuery({
     queryKey: ['notifications', 'list', 8],
     queryFn: () => notificationService.getAll(8, 0),
-    refetchInterval: 60_000,
     select: (data) => (Array.isArray(data) ? data : (data?.items ?? [])),
   });
+  const seenCount = useRef(count);
+  useEffect(() => {
+    if (count === seenCount.current) return;
+    seenCount.current = count;
+    queryClient.invalidateQueries({ queryKey: ['notifications', 'list', 8] });
+  }, [count, queryClient]);
+  const refreshOnOpen = (open) => {
+    if (open) queryClient.invalidateQueries({ queryKey: ['notifications', 'list', 8] });
+  };
 
   // DropdownMenu closes on a click outside and reports it through
   // onOpenChange. (A second outside-click check here counted clicks inside the
@@ -117,7 +128,13 @@ function NotificationBell() {
       if (Array.isArray(old?.items)) return { ...old, items: mark(old.items) };
       return old;
     });
-    queryClient.setQueryData(['notifications-count'], unreadLeft);
+    const left =
+      typeof unreadLeft === 'function'
+        ? unreadLeft(queryClient.getQueryData(['notifications-count']))
+        : unreadLeft;
+    // our own change: the list is already right, no refetch for it
+    seenCount.current = left;
+    queryClient.setQueryData(['notifications-count'], left);
   };
   const syncNotifications = () => {
     queryClient.invalidateQueries({ queryKey: ['notifications-count'] });
@@ -159,6 +176,7 @@ function NotificationBell() {
     <div>
       <DropdownMenu
         mode="click"
+        onOpenChange={refreshOnOpen}
         trigger={
           <Button
             variant="outline"
