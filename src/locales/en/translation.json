@@ -1599,5 +1599,18 @@
     "error_not_in_progress": "Only a phase in progress can be completed.",
     "error_tasks_not_done": "This phase still has tasks that are not done.",
     "error_not_done": "Only a completed phase can be reopened."
+  },
+  "planActual": {
+    "on_time": "On time",
+    "late_by_one": "{{count}} day late",
+    "late_by_other": "{{count}} days late",
+    "overdue_by_one": "{{count}} day overdue",
+    "overdue_by_other": "{{count}} days overdue",
+    "legend": {
+      "plan": "Plan",
+      "actual": "Actual",
+      "late": "Finished late",
+      "overdue": "Running late"
+    }
   }
 }

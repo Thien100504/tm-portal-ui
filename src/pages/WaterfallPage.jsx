@@ -33,6 +33,8 @@ import { ConfirmDeleteDialog } from '@/components/ui/ConfirmDeleteDialog';
 import TaskDetailModal from '@/components/TaskDetailModal';
 import CreateTaskModal from '@/components/CreateTaskModal';
 import EditProjectModal from '@/components/EditProjectModal';
+import PlanActualLegend from '@/components/ui/PlanActualLegend';
+import { SCHEDULE_TONE, scheduleLabel, scheduleState } from '@/lib/planActual';
 
 // The standard Waterfall phases (names come from the translations)
 const TEMPLATE = ['requirements', 'design', 'build', 'testing', 'release'];
@@ -238,21 +240,79 @@ function OverrideModal({ ctx, onConfirm, onClose, isPending }) {
   );
 }
 
-/** Bar from start to end, positioned as a share of the visible range. */
-function Bar({ phase, range }) {
+/** A timestamp as its local 'YYYY-MM-DD', so it lines up with the planned dates. */
+function localIso(value) {
+  const d = new Date(value);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/**
+ * The planned bar (start_date to end_date, filled with the task progress) and,
+ * under it, a thin bar for when the phase really ran (started_at to
+ * completed_at, or to today while it runs): green when it finished on time,
+ * red when late, amber while it runs past its planned end.
+ */
+function Bar({ phase, range, t }) {
   const start = dayOf(phase.start_date);
   const end = dayOf(phase.end_date) ?? start;
-  if (start == null) return null;
-  const left = ((start - range.from) / range.days) * 100;
-  const width = Math.max(((end - start + 1) / range.days) * 100, 0.8);
+  const actualStart = phase.started_at ? dayOf(localIso(phase.started_at)) : null;
+  const actualEnd = phase.completed_at
+    ? dayOf(localIso(phase.completed_at))
+    : actualStart != null
+      ? dayOf(localIso(new Date()))
+      : null;
+  if (start == null && actualStart == null) return null;
+
+  const state = scheduleState({
+    endDate: phase.end_date,
+    completedAt: phase.completed_at,
+    finished: phase.status === 'done',
+  });
+  const label = scheduleLabel(state, t);
+  const span = (from, to) => ({
+    left: `${((from - range.from) / range.days) * 100}%`,
+    width: `${Math.max(((to - from + 1) / range.days) * 100, 0.8)}%`,
+  });
+  const lastDay = Math.max(end ?? -Infinity, actualEnd ?? -Infinity);
   const progress = phase.task_count ? (phase.done_count / phase.task_count) * 100 : 0;
+  const title = [
+    `${t('planActual.legend.plan')}: ${phase.start_date || '?'} → ${phase.end_date || '?'}`,
+    phase.started_at &&
+      `${t('planActual.legend.actual')}: ${localIso(phase.started_at)} → ${
+        phase.completed_at ? localIso(phase.completed_at) : '…'
+      }`,
+    label,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   return (
-    <div
-      className={`absolute top-1/2 -translate-y-1/2 h-5 rounded-md overflow-hidden ${BAR_STYLE[phase.status]}`}
-      style={{ left: `${left}%`, width: `${width}%` }}
-      title={`${phase.start_date || '?'} → ${phase.end_date || '?'}`}
-    >
-      <div className={`h-full ${FILL_STYLE[phase.status]}`} style={{ width: `${progress}%` }} />
+    <div title={title}>
+      {start != null && (
+        <div
+          className={`absolute top-2 h-4 rounded-md overflow-hidden ${BAR_STYLE[phase.status]}`}
+          style={span(start, end)}
+        >
+          <div className={`h-full ${FILL_STYLE[phase.status]}`} style={{ width: `${progress}%` }} />
+        </div>
+      )}
+      {actualStart != null && (
+        <div
+          className={`absolute top-[28px] h-1.5 rounded-full ${
+            state ? SCHEDULE_TONE[state.kind].bar : 'bg-foreground/35'
+          }`}
+          style={span(actualStart, actualEnd)}
+        />
+      )}
+      {label && state.kind !== 'done_on_time' && (
+        <span
+          className={`absolute top-1.5 ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-medium whitespace-nowrap ${SCHEDULE_TONE[state.kind].badge}`}
+          style={{ left: `${((lastDay + 1 - range.from) / range.days) * 100}%` }}
+        >
+          {label}
+        </span>
+      )}
     </div>
   );
 }
@@ -517,6 +577,7 @@ export default function WaterfallPage() {
             <div className="sticky top-0 z-10 flex bg-card border-b border-border">
               <div className="w-72 shrink-0 px-3 py-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
                 {t('waterfall.phase')}
+                <PlanActualLegend className="mt-1" />
               </div>
               <div className="relative flex-1 h-8">
                 {months.map((m) => (
@@ -656,7 +717,7 @@ export default function WaterfallPage() {
                         )}
                       </div>
                       <div className="relative flex-1 h-12">
-                        {range && <Bar phase={phase} range={range} />}
+                        {range && <Bar phase={phase} range={range} t={t} />}
                         {!phase.start_date && (
                           <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground italic">
                             {t('waterfall.no_dates')}
