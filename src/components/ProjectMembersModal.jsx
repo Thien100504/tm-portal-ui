@@ -19,7 +19,8 @@ export default function ProjectMembersModal({ project, onClose }) {
   const [selectedRoles, setSelectedRoles] = useState({});
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(search), 500);
+    // trimmed, so "a " is one character like the hint below counts it
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 500);
     return () => clearTimeout(timer);
   }, [search]);
 
