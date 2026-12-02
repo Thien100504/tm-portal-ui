@@ -35,7 +35,6 @@ import rbacService from '@/services/rbacService';
 import notificationService from '@/services/notificationService';
 import { useWorkspaceStore } from '@/store/workspaceStore';
 import { useTheme } from '@/contexts/useTheme';
-import { Tooltip } from '@/components/ui/Tooltip';
 import { Badge } from '@/components/ui/Badge';
 import CreateWorkspaceModal from '@/components/workspaces/CreateWorkspaceModal';
 import { Modal } from '@/components/ui/Modal';
@@ -43,6 +42,61 @@ import { Button } from '@/components/ui/Button';
 import SidebarSearch from './SidebarSearch';
 import AvatarFace from '@/components/ui/AvatarFace';
 import { isModShortcut, keyLabels } from '@/lib/platform';
+
+/**
+ * A label beside a sidebar control, drawn into document.body. Inside the
+ * sidebar it was cut off (the nav scrolls, header rows clip), and even hidden
+ * it made the nav wider than the collapsed sidebar: a horizontal scrollbar.
+ */
+function SideTip({ content, side = 'right', disabled = false, className = '', children }) {
+  const ref = useRef(null);
+  const [at, setAt] = useState(null);
+
+  // always the same wrapper, shown or not: returning the bare children when
+  // disabled changed the tree as the sidebar collapsed, so React rebuilt the
+  // nav items and their icons jumped instead of sliding
+  const off = disabled || !content;
+
+  const show = () => {
+    const r = ref.current?.getBoundingClientRect();
+    if (off || !r) return;
+    setAt(
+      side === 'bottom'
+        ? { left: r.left + r.width / 2, top: r.bottom + 8, x: '-50%', y: 0 }
+        : { left: r.right + 8, top: r.top + r.height / 2, x: 0, y: '-50%' }
+    );
+  };
+  const hide = () => setAt(null);
+
+  return (
+    <div
+      ref={ref}
+      className={`flex items-center ${className}`}
+      onMouseEnter={show}
+      onMouseLeave={hide}
+      onFocus={show}
+      onBlur={hide}
+      onMouseDown={hide}
+    >
+      {children}
+      {at &&
+        !off &&
+        createPortal(
+          <motion.div
+            role="tooltip"
+            initial={{ opacity: 0, x: at.x, y: at.y }}
+            animate={{ opacity: 1, x: at.x, y: at.y }}
+            transition={{ duration: 0.12, ease: 'easeOut' }}
+            style={{ position: 'fixed', left: at.left, top: at.top }}
+            className="z-[10001] pointer-events-none px-2 py-1.5 text-[11px] font-semibold text-foreground whitespace-nowrap rounded-md bg-card border border-border shadow-md"
+          >
+            {content}
+          </motion.div>,
+          document.body
+        )}
+    </div>
+  );
+}
 
 function NavGroup({ label, items, active, search, isCollapsed, projectsPopup }) {
   const { motionLevel = 70, themeStyle = 'standard' } = useTheme();
@@ -55,7 +109,6 @@ function NavGroup({ label, items, active, search, isCollapsed, projectsPopup }) 
       <div
         className="grid transition-all duration-[var(--dur-sidebar)] ease-[var(--ease-sidebar)]"
         style={{
-          gridTemplateRows: isCollapsed ? '0fr' : '1fr',
           opacity: isCollapsed ? 0 : 1,
         }}
       >
@@ -108,12 +161,7 @@ function NavGroup({ label, items, active, search, isCollapsed, projectsPopup }) 
                 transition={{ duration: durPanel, ease: [0.2, 0, 0, 1] }}
               >
                 <div className="pb-1.5 w-full">
-                  <Tooltip
-                    content={it.label}
-                    position="right"
-                    disabled={!isCollapsed}
-                    className="w-full"
-                  >
+                  <SideTip content={it.label} disabled={!isCollapsed} className="w-full">
                     <Link
                       to={it.to}
                       data-active={isActive ? 'true' : undefined}
@@ -124,7 +172,7 @@ function NavGroup({ label, items, active, search, isCollapsed, projectsPopup }) 
                             ? 'text-[color:var(--color-ai)] font-semibold bg-gradient-to-l from-[color:var(--color-ai)]/15 to-transparent border-r-[3px] border-[color:var(--color-ai)] rounded-l-xl'
                             : 'bg-sidebar-accent text-sidebar-accent-foreground shadow-sm rounded-xl'
                           : `text-muted-foreground hover:text-foreground ${isChild && !isCollapsed ? 'hover:text-[color:var(--color-ai)]/80' : 'hover:bg-muted/60 rounded-xl'}`
-                      } ${isCollapsed ? 'mx-1.5 rounded-xl' : 'mx-2'}`}
+                      } mx-1.5 ${isCollapsed ? 'rounded-xl' : ''}`}
                     >
                       {/* Child connector line (elegant tree curve) */}
                       {isChild && (
@@ -143,7 +191,7 @@ function NavGroup({ label, items, active, search, isCollapsed, projectsPopup }) 
 
                       {/* Fixed-width Icon Wrapper to prevent jumping */}
                       <div
-                        className={`flex items-center justify-center shrink-0 transition-all duration-[var(--dur-sidebar)] ease-[var(--ease-sidebar)] ${isCollapsed ? 'w-[40px] h-[40px]' : isChild ? 'w-10 h-9 ml-6' : 'w-10 h-10'}`}
+                        className={`flex items-center justify-center shrink-0 transition-all duration-[var(--dur-sidebar)] ease-[var(--ease-sidebar)] w-10 ${isChild ? 'h-9' : 'h-10'} ${isChild && !isCollapsed ? 'ml-6' : 'ml-0'}`}
                       >
                         <Icon
                           className={`shrink-0 transition-colors duration-[var(--dur-panel)] ${isChild ? 'w-3.5 h-3.5' : 'w-4 h-4'} ${
@@ -187,7 +235,7 @@ function NavGroup({ label, items, active, search, isCollapsed, projectsPopup }) 
                         )}
                       </div>
                     </Link>
-                  </Tooltip>
+                  </SideTip>
                 </div>
               </motion.li>
             );
@@ -667,10 +715,7 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
     ? t('sidebar.expand_sidebar')
     : t('sidebar.collapse_sidebar');
   const collapseToggle = !isMobile && (
-    <Tooltip
-      content={`${toggleLabel} (${mod}+B)`}
-      position={effectiveIsCollapsed ? 'right' : 'bottom'}
-    >
+    <SideTip content={`${toggleLabel} (${mod}+B)`} side="bottom">
       <button
         type="button"
         onClick={toggleCollapse}
@@ -684,7 +729,34 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
           <PanelLeftClose className="w-4 h-4" />
         )}
       </button>
-    </Tooltip>
+    </SideTip>
+  );
+
+  const workspaceButton = (
+    <button
+      type="button"
+      aria-label={
+        effectiveIsCollapsed
+          ? `${t('sidebar.workspaces_title')}: ${activeWorkspace?.name || 'TaskFlow'}`
+          : undefined
+      }
+      className="w-full flex items-center gap-2.5 px-[7px] py-2 overflow-hidden rounded-xl cursor-pointer hover:bg-muted/60 border border-transparent hover:border-border/60 transition-colors duration-200 text-left"
+    >
+      <div className="w-6 h-6 rounded-lg bg-[color:var(--color-ai)]/10 text-[color:var(--color-ai)] flex items-center justify-center font-bold text-[11px] shrink-0">
+        {activeWorkspace?.name?.charAt(0)?.toUpperCase() || 'T'}
+      </div>
+      <div className="sidebar-fade flex flex-col justify-center overflow-hidden flex-1 min-w-0">
+        <p className="text-[12px] font-semibold text-foreground leading-tight truncate">
+          {activeWorkspace ? activeWorkspace.name : 'TaskFlow'}
+        </p>
+        <p className="text-[9px] text-muted-foreground leading-tight mt-0.5 truncate font-mono uppercase tracking-wide">
+          {activeWorkspace ? t('workspace.type.' + activeWorkspace.type) : t('sidebar.ai_platform')}
+        </p>
+      </div>
+      <ChevronRight
+        className={`sidebar-fade w-3.5 h-3.5 text-muted-foreground shrink-0 transition-transform duration-200 ${showWsDropdown ? 'rotate-90' : ''}`}
+      />
+    </button>
   );
 
   // the logo goes straight to the dashboard: through "/" the route redirected,
@@ -698,6 +770,7 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
     <aside
       ref={sidebarRef}
       data-app-sidebar
+      data-sidebar-collapsed={effectiveIsCollapsed || undefined}
       className={`sticky top-0 h-screen shrink-0 flex-col border-r border-border bg-sidebar relative z-20 group/sidebar ${isMobile ? 'flex shadow-2xl w-[260px]' : 'hidden md:flex'}`}
       style={{
         width: `${effectiveWidth}px`,
@@ -727,44 +800,53 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
 
       {/* Workspace Selector / Header */}
       <div className="relative z-50">
-        {/* Row 1: Logo + App name */}
+        {/* Row 1: logo, name and the collapse toggle. The logo stays on the
+            icon column (pl-5: centred 34px from the edge); collapsed, it turns
+            into the expand button on hover. */}
         <div
-          className={`flex items-center h-12 ${
-            effectiveIsCollapsed ? 'justify-center px-2' : isMobile ? 'pl-4 pr-10' : 'pl-4 pr-3'
-          }`}
+          className={`flex items-center h-12 overflow-hidden pl-5 ${isMobile ? 'pr-10' : 'pr-3'}`}
         >
-          <button
-            type="button"
-            onClick={goHome}
-            aria-label={t('sidebar.home')}
-            className="relative shrink-0 rounded-lg p-0.5 group/logo focus:outline-none"
+          <SideTip
+            content={effectiveIsCollapsed ? `${toggleLabel} (${mod}+B)` : ''}
+            className="shrink-0"
           >
-            <span className="absolute inset-0 rounded-lg opacity-0 group-hover/logo:opacity-100 transition-opacity duration-300 bg-gradient-to-tr from-[color:var(--color-primary)]/30 to-[color:var(--color-ai)]/30 blur-sm" />
-            <img
-              src="/logo-icon.svg"
-              alt="TaskFlow AI"
-              className="relative w-6 h-6 object-contain transition-all duration-300 group-hover/logo:scale-110 group-hover/logo:rotate-6 group-hover/logo:drop-shadow-[0_0_10px_rgba(109,40,217,0.6)]"
-            />
-          </button>
-          {!effectiveIsCollapsed && (
-            <div className="ml-2.5 overflow-hidden flex-1 min-w-0 sidebar-fade-in">
-              <p className="text-[14px] font-bold text-foreground tracking-tight leading-none">
-                TaskFlow
-              </p>
-              <p className="font-mono text-[8px] uppercase tracking-widest text-[color:var(--color-ai)] font-semibold mt-0.5">
-                AI Platform
-              </p>
-            </div>
-          )}
+            <button
+              type="button"
+              onClick={effectiveIsCollapsed ? toggleCollapse : goHome}
+              aria-label={effectiveIsCollapsed ? toggleLabel : t('sidebar.home')}
+              aria-expanded={effectiveIsCollapsed ? false : undefined}
+              className="relative shrink-0 rounded-lg p-0.5 group/logo focus:outline-none"
+            >
+              <span className="absolute inset-0 rounded-lg opacity-0 group-hover/logo:opacity-100 transition-opacity duration-300 bg-gradient-to-tr from-[color:var(--color-primary)]/30 to-[color:var(--color-ai)]/30 blur-sm" />
+              <img
+                src="/logo-icon.svg"
+                alt="TaskFlow AI"
+                className={`relative w-6 h-6 object-contain transition-all duration-300 ${
+                  effectiveIsCollapsed
+                    ? 'group-hover/logo:opacity-0 group-focus-visible/logo:opacity-0'
+                    : 'group-hover/logo:scale-110 group-hover/logo:rotate-6 group-hover/logo:drop-shadow-[0_0_10px_rgba(109,40,217,0.6)]'
+                }`}
+              />
+              {effectiveIsCollapsed && (
+                <PanelLeftOpen className="absolute inset-0 m-auto w-4 h-4 text-foreground opacity-0 group-hover/logo:opacity-100 group-focus-visible/logo:opacity-100 transition-opacity duration-150" />
+              )}
+            </button>
+          </SideTip>
+          <div className="sidebar-fade ml-2.5 flex-1 min-w-0">
+            <p className="text-[14px] font-bold text-foreground tracking-tight leading-none">
+              TaskFlow
+            </p>
+            <p className="font-mono text-[8px] uppercase tracking-widest text-[color:var(--color-ai)] font-semibold mt-0.5">
+              AI Platform
+            </p>
+          </div>
           {!effectiveIsCollapsed && collapseToggle}
         </div>
-        {effectiveIsCollapsed && collapseToggle && (
-          <div className="flex justify-center pb-1">{collapseToggle}</div>
-        )}
 
-        {/* Row 2: Workspace switcher (expanded only) */}
-        {effectiveIsCollapsed && (
-          <div className="flex justify-center pb-2">
+        {/* Row 2: workspace switcher, its initial on the icon column in both
+            states; collapsed, the list opens beside it (like Projects) */}
+        <div className="px-[14px] pb-2" ref={wsDropdownRef}>
+          {effectiveIsCollapsed ? (
             <HoverFlyout
               toggleOnClick
               render={(close) => (
@@ -784,43 +866,14 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
                 />
               )}
             >
-              <button
-                type="button"
-                aria-label={`${t('sidebar.workspaces_title')}: ${activeWorkspace?.name || 'TaskFlow'}`}
-                className="w-10 h-10 rounded-xl flex items-center justify-center hover:bg-muted/60 transition-colors"
-              >
-                <span className="w-6 h-6 rounded-lg bg-[color:var(--color-ai)]/10 text-[color:var(--color-ai)] flex items-center justify-center font-bold text-[11px]">
-                  {activeWorkspace?.name?.charAt(0)?.toUpperCase() || 'T'}
-                </span>
-              </button>
+              {workspaceButton}
             </HoverFlyout>
-          </div>
-        )}
-        {!effectiveIsCollapsed && (
-          <div className="px-3 pb-2 sidebar-fade-in" ref={wsDropdownRef}>
-            <button
-              onClick={() => setShowWsDropdown(!showWsDropdown)}
-              className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl cursor-pointer hover:bg-muted/60 border border-transparent hover:border-border/60 transition-all duration-200 text-left"
-            >
-              <div className="w-6 h-6 rounded-lg bg-[color:var(--color-ai)]/10 text-[color:var(--color-ai)] flex items-center justify-center font-bold text-[11px] shrink-0">
-                {activeWorkspace?.name?.charAt(0)?.toUpperCase() || 'T'}
-              </div>
-              <div className="flex flex-col justify-center overflow-hidden flex-1 min-w-0">
-                <p className="text-[12px] font-semibold text-foreground leading-tight truncate">
-                  {activeWorkspace ? activeWorkspace.name : 'TaskFlow'}
-                </p>
-                <p className="text-[9px] text-muted-foreground leading-tight mt-0.5 truncate font-mono uppercase tracking-wide">
-                  {activeWorkspace
-                    ? t('workspace.type.' + activeWorkspace.type)
-                    : t('sidebar.ai_platform')}
-                </p>
-              </div>
-              <ChevronRight
-                className={`w-3.5 h-3.5 text-muted-foreground shrink-0 transition-transform duration-200 ${showWsDropdown ? 'rotate-90' : ''}`}
-              />
-            </button>
-          </div>
-        )}
+          ) : (
+            React.cloneElement(workspaceButton, {
+              onClick: () => setShowWsDropdown(!showWsDropdown),
+            })
+          )}
+        </div>
 
         {/* Dropdown list */}
         <AnimatePresence>
@@ -864,7 +917,7 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
         onNavigate={isMobile ? onMobileClose : undefined}
       />
 
-      <nav className="scrollbar-thin flex-1 overflow-y-auto py-1 px-2">
+      <nav className="scrollbar-thin flex-1 overflow-y-auto overflow-x-hidden py-1 px-2">
         <NavGroup
           label={t('sidebar.group_workspace')}
           items={navMain}
@@ -913,13 +966,9 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
         />
       </nav>
 
-      <div
-        className={`mt-auto shrink-0 border-t border-sidebar-border py-2 flex flex-col gap-2 transition-all duration-[var(--dur-sidebar)] ease-[var(--ease-sidebar)] ${effectiveIsCollapsed ? 'px-2' : 'px-3'}`}
-      >
+      <div className="mt-auto shrink-0 border-t border-sidebar-border py-2 px-3 flex flex-col gap-2">
         {user && (
-          <div
-            className={`flex items-center gap-2 hover:bg-muted p-1 rounded-lg transition-colors ${effectiveIsCollapsed ? 'justify-center' : 'px-1'}`}
-          >
+          <div className="flex items-center gap-2 hover:bg-muted p-1 px-1.5 overflow-hidden rounded-lg transition-colors">
             <button
               onClick={() => navigate('/profile')}
               className="flex items-center gap-2 flex-1 min-w-0 text-left focus:outline-none"
@@ -928,16 +977,14 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
               <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[color:var(--color-primary)] to-[color:var(--color-ai)] text-white font-bold text-[11px] flex items-center justify-center shrink-0 shadow-sm">
                 <AvatarFace name={user.full_name} src={user.avatar_url} />
               </div>
-              {!effectiveIsCollapsed && (
-                <div className="flex-1 min-w-0">
-                  <p className="text-[12px] font-bold text-foreground truncate leading-tight group-hover:text-[color:var(--color-ai)] transition-colors">
-                    {user.full_name}
-                  </p>
-                  <p className="text-[10px] text-muted-foreground truncate leading-tight mt-0.5">
-                    {user.email}
-                  </p>
-                </div>
-              )}
+              <div className="sidebar-fade flex-1 min-w-0">
+                <p className="text-[12px] font-bold text-foreground truncate leading-tight group-hover:text-[color:var(--color-ai)] transition-colors">
+                  {user.full_name}
+                </p>
+                <p className="text-[10px] text-muted-foreground truncate leading-tight mt-0.5">
+                  {user.email}
+                </p>
+              </div>
             </button>
             {!effectiveIsCollapsed && (
               <button
@@ -956,10 +1003,10 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
         <button
           onClick={() => setShowLogoutConfirm(true)}
           title={effectiveIsCollapsed ? t('sidebar.logout') : undefined}
-          className={`flex items-center justify-center rounded-md font-medium text-muted-foreground transition-colors hover:bg-[color:var(--color-destructive)]/10 hover:text-[color:var(--color-destructive)] border border-transparent hover:border-[color:var(--color-destructive)]/20 ${effectiveIsCollapsed ? 'w-full p-2' : 'w-full gap-2 px-2 py-1.5 text-[11px]'}`}
+          className="flex w-full items-center gap-2 pl-[13px] pr-2 py-2 overflow-hidden rounded-md text-[11px] font-medium text-muted-foreground transition-colors hover:bg-[color:var(--color-destructive)]/10 hover:text-[color:var(--color-destructive)] border border-transparent hover:border-[color:var(--color-destructive)]/20"
         >
           <LogOut className="w-4 h-4 shrink-0" />
-          {!effectiveIsCollapsed && <span>{t('sidebar.logout')}</span>}
+          <span className="sidebar-fade whitespace-nowrap">{t('sidebar.logout')}</span>
         </button>
       </div>
 

@@ -750,18 +750,15 @@
    a dialog placed at top/left 50%, and moved those up and left by half their
    size. */
 
-/* Text that appears when the sidebar expands: after the width has started to
-   grow, so it never spills past the still-narrow sidebar. */
-@keyframes sidebar-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+/* Sidebar text that hides when it collapses. Icons keep their place (one
+   column, 34px from the edge, in both states); the text fades out before the
+   width closes and back in once it has opened. */
+.sidebar-fade {
+  transition: opacity 150ms linear 90ms;
 }
-.sidebar-fade-in {
-  animation: sidebar-fade-in 150ms linear 90ms both;
+[data-sidebar-collapsed] .sidebar-fade {
+  opacity: 0;
+  transition: opacity 90ms linear;
 }
 
 @keyframes glass-modal-in {

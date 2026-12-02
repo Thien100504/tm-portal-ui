@@ -38,30 +38,25 @@ export default function SidebarSearch({ isCollapsed, onNavigate }) {
   }, []);
 
   return (
-    // lined up with the nav items below: same edges, icon and label columns
-    // (nav px-2 + item margin), and the same 40px square when collapsed
-    <div className={`py-2 ${isCollapsed ? 'px-2' : 'px-4'}`}>
+    // lined up with the nav items below (nav px-2 + item mx-1.5): same edges,
+    // icon and label columns. Nothing moves when the sidebar collapses: the
+    // box narrows with it to a 40px square and the label fades.
+    <div className="py-2 px-[14px]">
       <button
         type="button"
         onClick={show}
         aria-haspopup="dialog"
         aria-label={t('search.open')}
         title={isCollapsed ? `${t('sidebar.search')} (${mod}+K)` : undefined}
-        className={`flex items-center rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors ${
-          isCollapsed ? 'mx-auto justify-center w-10 h-10' : 'w-full h-9 gap-3 pl-[11px] pr-2'
-        }`}
+        className="flex w-full h-10 items-center gap-3 pl-[11px] pr-2 overflow-hidden rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
       >
         <Search className="w-4 h-4 shrink-0" />
-        {!isCollapsed && (
-          <>
-            <span className="flex-1 text-left text-[12px] font-medium truncate">
-              {t('sidebar.search')}
-            </span>
-            <kbd className="shrink-0 px-1.5 rounded border border-border text-[10px] font-mono leading-4">
-              {mod} K
-            </kbd>
-          </>
-        )}
+        <span className="sidebar-fade flex-1 text-left text-[12px] font-medium truncate">
+          {t('sidebar.search')}
+        </span>
+        <kbd className="sidebar-fade shrink-0 px-1.5 rounded border border-border text-[10px] font-mono leading-4">
+          {mod} K
+        </kbd>
       </button>
       <SearchPalette open={open} onClose={hide} onNavigate={onNavigate} />
     </div>
