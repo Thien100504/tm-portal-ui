@@ -1,28 +1,68 @@
+import { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
+const GAP = 8;
+
+// where the bubble goes, from the trigger's box on screen
+export function place(rect, position) {
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  switch (position) {
+    case 'bottom':
+      return { left: cx, top: rect.bottom + GAP, x: '-50%', y: 0 };
+    case 'left':
+      return { left: rect.left - GAP, top: cy, x: '-100%', y: '-50%' };
+    case 'right':
+      return { left: rect.right + GAP, top: cy, x: 0, y: '-50%' };
+    default:
+      return { left: cx, top: rect.top - GAP, x: '-50%', y: '-100%' };
+  }
+}
+
+/**
+ * A label shown on hover or keyboard focus. The bubble is rendered into
+ * document.body, so a parent's stacking context (the header is z-30) or
+ * overflow can never put it under something else, such as the task panel.
+ */
 export function Tooltip({ children, content, position = 'top', className, disabled = false }) {
+  const ref = useRef(null);
+  const [at, setAt] = useState(null);
+
   if (disabled || !content) return <>{children}</>;
 
-  const positions = {
-    top: 'bottom-full left-1/2 -translate-x-1/2 mb-2',
-    bottom: 'top-full left-1/2 -translate-x-1/2 mt-2',
-    left: 'right-full top-1/2 -translate-y-1/2 mr-2',
-    right: 'left-full top-1/2 -translate-y-1/2 ml-2',
+  const show = () => {
+    if (ref.current) setAt(place(ref.current.getBoundingClientRect(), position));
   };
+  const hide = () => setAt(null);
 
   return (
-    <div className={cn('group/tooltip relative flex items-center', className)}>
+    <div
+      ref={ref}
+      className={cn('relative flex items-center', className)}
+      onMouseEnter={show}
+      onMouseLeave={hide}
+      onFocus={show}
+      onBlur={hide}
+      onMouseDown={hide}
+    >
       {children}
-      <div
-        data-app-tooltip
-        className={cn(
-          'absolute z-50 px-2 py-1.5 text-[11px] font-semibold text-foreground whitespace-nowrap rounded-md bg-card border border-border shadow-md opacity-0 invisible group-hover/tooltip:opacity-100 group-hover/tooltip:visible transition-all duration-200 pointer-events-none transform scale-95 group-hover/tooltip:scale-100',
-          positions[position],
-          className
+      {at &&
+        createPortal(
+          <motion.div
+            data-app-tooltip
+            role="tooltip"
+            initial={{ opacity: 0, scale: 0.95, x: at.x, y: at.y }}
+            animate={{ opacity: 1, scale: 1, x: at.x, y: at.y }}
+            transition={{ duration: 0.15, ease: 'easeOut' }}
+            style={{ position: 'fixed', left: at.left, top: at.top }}
+            className="z-[10001] px-2 py-1.5 text-[11px] font-semibold text-foreground whitespace-nowrap rounded-md bg-card border border-border shadow-md pointer-events-none"
+          >
+            {content}
+          </motion.div>,
+          document.body
         )}
-      >
-        {content}
-      </div>
     </div>
   );
 }
