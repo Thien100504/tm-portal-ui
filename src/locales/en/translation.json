@@ -206,6 +206,7 @@
     "cannot_remove_owner": "The project owner cannot be removed from the project.",
     "invalid_role": "This role cannot be used in this project.",
     "user_not_in_workspace": "This person is not a member of the workspace yet. Invite them to the workspace first.",
+    "members_disabled": "Only projects in a team workspace with members switched on can have members.",
     "workspace_forbidden": "You are not a member of this workspace.",
     "error_scrum_needs_sprints": "Scrum needs sprints, which this workspace does not use.",
     "tabs": {
@@ -449,6 +450,7 @@
     "current_members": "Team members",
     "added": "Added",
     "no_users_found": "No users found",
+    "search_min_chars": "Type at least 2 characters to search",
     "search_results": "Search results",
     "list": {
       "overdue": "⚠️ Overdue",
@@ -522,7 +524,27 @@
     "ai_processing": "AI processing...",
     "ai_breakdown_btn": "AI Breakdown",
     "remove_dep": "Remove dependency",
-    "no_deps": "No dependencies."
+    "no_deps": "No dependencies.",
+    "due_in_one": "{{count}} day left",
+    "due_in_other": "{{count}} days left",
+    "due_today": "Due today",
+    "overdue_by_one": "{{count}} day late",
+    "overdue_by_other": "{{count}} days late",
+    "overdue": "Overdue",
+    "options": "Options",
+    "editing_hint": "Editing",
+    "created_meta": "Created by {{name}} on {{date}}",
+    "updated_meta": "updated {{time}}",
+    "someone": "unknown",
+    "story_points": "Story points",
+    "points_value_one": "{{count}} point",
+    "points_value_other": "{{count}} points",
+    "hours_value_one": "{{count}} hour",
+    "hours_value_other": "{{count}} hours",
+    "story_points_placeholder": "Fibonacci: 1, 2, 3, 5, 8...",
+    "hours_placeholder": "e.g. 2.5",
+    "ai_estimate_short": "AI estimate",
+    "completed_meta": "finished {{date}}"
   },
   "automationPage": {
     "create_failed": "Could not create the rule",
@@ -590,7 +612,14 @@
     "step_3_title": "Action",
     "step_3_desc": "Auto update status, priority, or assign to sprint",
     "total_rules": "Total rules",
-    "edit_rule": "Edit rule"
+    "edit_rule": "Edit rule",
+    "recipients": {
+      "label": "Send to",
+      "assignee": "Assignee",
+      "creator": "Task creator",
+      "managers": "Project managers"
+    },
+    "pick_recipients": "Choose at least one recipient"
   },
   "ai_insights": {
     "no_data": "No insights available",
@@ -1295,7 +1324,26 @@
     "needs_attention": "needs attention",
     "all_on_track": "all on track",
     "export_success": "PDF exported successfully! Check your downloads.",
-    "export_failed": "PDF export failed. Please try again."
+    "export_failed": "PDF export failed. Please try again.",
+    "on_time": {
+      "title_team": "On time by member",
+      "title_me": "My on-time record",
+      "summary": "{{done}} done · {{onTime}} on time · {{late}} late",
+      "period": "Period",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "days_value_one": "{{count}} day",
+      "days_value_other": "{{count}} days",
+      "member": "Member",
+      "done": "Done",
+      "on_time": "On time",
+      "late": "Late",
+      "avg_late": "Avg late",
+      "overdue_now": "Overdue now",
+      "rate": "On-time %",
+      "empty": "No task was finished in this period.",
+      "note": "On time: finished on or before the deadline's day (Vietnam time). Tasks without a deadline only count as done."
+    }
   },
   "chatbot": {
     "connection_error": "_(Connection error, please try again.)_",
@@ -1553,5 +1601,36 @@
     "error_not_in_progress": "Only a phase in progress can be completed.",
     "error_tasks_not_done": "This phase still has tasks that are not done.",
     "error_not_done": "Only a completed phase can be reopened."
+  },
+  "search": {
+    "title": "Search",
+    "open": "Open search",
+    "placeholder": "Search projects, tasks, members…",
+    "hint": "Type to search the projects, tasks and members of this workspace",
+    "no_results": "No results for “{{query}}”",
+    "clear": "Clear search",
+    "groups": {
+      "projects": "Projects",
+      "tasks": "Tasks",
+      "members": "Members"
+    },
+    "keys": {
+      "move": "move",
+      "open": "open",
+      "close": "close"
+    }
+  },
+  "planActual": {
+    "on_time": "On time",
+    "late_by_one": "{{count}} day late",
+    "late_by_other": "{{count}} days late",
+    "overdue_by_one": "{{count}} day overdue",
+    "overdue_by_other": "{{count}} days overdue",
+    "legend": {
+      "plan": "Plan",
+      "actual": "Actual",
+      "late": "Finished late",
+      "overdue": "Running late"
+    }
   }
 }

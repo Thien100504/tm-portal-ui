@@ -103,8 +103,38 @@ describe('TaskDetailModal', () => {
     const panel = screen.getByRole('dialog');
     expect(within(panel).getByText('Write the API')).toBeTruthy();
     expect(within(panel).getByText('Endpoints and tests')).toBeTruthy();
-    expect(within(panel).getAllByText(i18n.t('taskDetail.status_in_progress')).length).toBe(2);
+    // once, in the header: the status is no longer repeated in the body
+    expect(within(panel).getAllByText(i18n.t('taskDetail.status_in_progress')).length).toBe(1);
     expect(tab(`${i18n.t('taskDetail.subtasks')} \\(2\\)`)).toBeTruthy();
+  });
+
+  it('changes the status from the header at once, without the edit mode', async () => {
+    renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('taskDetail.status_in_progress') }));
+    fireEvent.mouseDown(
+      await screen.findByRole('button', { name: i18n.t('taskDetail.status_review') })
+    );
+    await waitFor(() => expect(taskService.updateStatus).toHaveBeenCalledWith('t1', 'review'));
+    expect(screen.queryByRole('button', { name: i18n.t('taskDetail.save') })).toBeNull();
+  });
+
+  it('shows the save bar only while editing', async () => {
+    renderPanel();
+    expect(screen.queryByRole('button', { name: i18n.t('taskDetail.save') })).toBeNull();
+    startEditing();
+    expect(screen.getByRole('button', { name: i18n.t('taskDetail.save') })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('taskDetail.cancel') }));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: i18n.t('taskDetail.save') })).toBeNull()
+    );
+    expect(taskService.updateTask).not.toHaveBeenCalled();
+  });
+
+  it('tells how late an unfinished task is', () => {
+    const late = { ...TASK, deadline: new Date(Date.now() - 3 * 86400000).toISOString() };
+    taskService.getTask.mockImplementation(async () => late);
+    renderPanel(late);
+    expect(screen.getByText(i18n.t('taskDetail.overdue_by', { count: 3 }))).toBeTruthy();
   });
 
   it('saves only the fields that were edited', async () => {
@@ -114,7 +144,8 @@ describe('TaskDetailModal', () => {
     fireEvent.change(screen.getByDisplayValue('Write the API'), {
       target: { value: 'Write the REST API' },
     });
-    fireEvent.change(screen.getByDisplayValue('Endpoints and tests'), {
+    // the description's field fades in after its read-only text
+    fireEvent.change(await screen.findByDisplayValue('Endpoints and tests'), {
       target: { value: 'Endpoints, tests and docs' },
     });
     save();

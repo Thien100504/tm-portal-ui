@@ -19,14 +19,15 @@ export default function ProjectMembersModal({ project, onClose }) {
   const [selectedRoles, setSelectedRoles] = useState({});
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(search), 500);
+    // trimmed, so "a " is one character like the hint below counts it
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 500);
     return () => clearTimeout(timer);
   }, [search]);
 
   const { data: searchResults = [], isLoading: isSearching } = useQuery({
-    queryKey: ['users', 'search', debouncedSearch],
-    queryFn: () => userService.searchUsers(debouncedSearch),
-    enabled: debouncedSearch.length > 0,
+    queryKey: ['users', 'search', project.workspace_id, debouncedSearch],
+    queryFn: () => userService.searchUsers(debouncedSearch, project.workspace_id),
+    enabled: debouncedSearch.length > 1, // the API needs 2+ characters
   });
 
   const { data: members = [], isLoading: isMembersLoading } = useQuery({
@@ -112,9 +113,13 @@ export default function ProjectMembersModal({ project, onClose }) {
           />
         </div>
 
+        {search.trim().length === 1 && (
+          <p className="text-xs text-muted-foreground -mt-2 mb-4">{t('kanban.search_min_chars')}</p>
+        )}
+
         {/* Search Results */}
         <AnimatePresence>
-          {debouncedSearch.length > 0 && (
+          {debouncedSearch.length > 1 && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}

@@ -138,8 +138,8 @@ function ProjectMembersTab({ projectId, project, currentUser, isPM }) {
   });
 
   const { data: searchResults = [] } = useQuery({
-    queryKey: ['users', 'search', debouncedSearch],
-    queryFn: () => userService.searchUsers(debouncedSearch),
+    queryKey: ['users', 'search', project?.workspace_id, debouncedSearch],
+    queryFn: () => userService.searchUsers(debouncedSearch, project?.workspace_id),
     enabled: debouncedSearch.length > 1,
   });
 
@@ -185,7 +185,10 @@ function ProjectMembersTab({ projectId, project, currentUser, isPM }) {
   const handleSearchChange = (e) => {
     setSearch(e.target.value);
     clearTimeout(window._projMemberSearchTimer);
-    window._projMemberSearchTimer = setTimeout(() => setDebouncedSearch(e.target.value), 400);
+    window._projMemberSearchTimer = setTimeout(
+      () => setDebouncedSearch(e.target.value.trim()),
+      400
+    );
   };
 
   return (

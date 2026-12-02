@@ -205,6 +205,7 @@
     "cannot_remove_owner": "Không thể gỡ chủ dự án khỏi dự án.",
     "invalid_role": "Không dùng được vai trò này trong dự án.",
     "user_not_in_workspace": "Người này chưa là thành viên workspace. Hãy mời vào workspace trước.",
+    "members_disabled": "Chỉ dự án trong workspace nhóm (đã bật Thành viên) mới thêm được thành viên.",
     "workspace_forbidden": "Bạn không phải thành viên của workspace này.",
     "error_scrum_needs_sprints": "Scrum cần sprint, mà workspace này không dùng sprint.",
     "tabs": {
@@ -447,6 +448,7 @@
     "current_members": "Danh sách thành viên",
     "added": "Đã thêm",
     "no_users_found": "Không tìm thấy người dùng",
+    "search_min_chars": "Nhập từ 2 ký tự để tìm",
     "search_results": "Kết quả tìm kiếm",
     "list": {
       "overdue": "⚠️ Quá hạn",
@@ -519,7 +521,23 @@
     "ai_processing": "AI đang xử lý...",
     "ai_breakdown_btn": "Phân rã bằng AI",
     "remove_dep": "Xóa phụ thuộc",
-    "no_deps": "Không có phụ thuộc nào."
+    "no_deps": "Không có phụ thuộc nào.",
+    "due_in": "Còn {{count}} ngày",
+    "due_today": "Hạn hôm nay",
+    "overdue_by": "Trễ {{count}} ngày",
+    "overdue": "Đã quá hạn",
+    "options": "Tuỳ chọn",
+    "editing_hint": "Đang chỉnh sửa",
+    "created_meta": "Tạo bởi {{name}} ngày {{date}}",
+    "updated_meta": "cập nhật {{time}}",
+    "someone": "không rõ",
+    "story_points": "Story points",
+    "points_value": "{{count}} điểm",
+    "hours_value": "{{count}} giờ",
+    "story_points_placeholder": "Fibonacci: 1, 2, 3, 5, 8...",
+    "hours_placeholder": "VD: 2.5",
+    "ai_estimate_short": "AI ước lượng",
+    "completed_meta": "hoàn thành {{date}}"
   },
   "automationPage": {
     "create_failed": "Tạo rule thất bại",
@@ -587,7 +605,14 @@
     "step_3_title": "Hành động",
     "step_3_desc": "Tự động cập nhật status, priority, hoặc gán vào sprint",
     "total_rules": "Tổng rules",
-    "edit_rule": "Sửa Rule"
+    "edit_rule": "Sửa Rule",
+    "recipients": {
+      "label": "Gửi cho",
+      "assignee": "Người được giao",
+      "creator": "Người tạo task",
+      "managers": "Quản lý dự án"
+    },
+    "pick_recipients": "Chọn ít nhất một người nhận"
   },
   "ai_insights": {
     "no_data": "Chưa có phân tích AI",
@@ -1292,7 +1317,24 @@
     "needs_attention": "cần xử lý",
     "all_on_track": "đúng tiến độ",
     "export_success": "Xuất PDF thành công! Kiểm tra thư mục tải về.",
-    "export_failed": "Xuất PDF thất bại. Vui lòng thử lại."
+    "export_failed": "Xuất PDF thất bại. Vui lòng thử lại.",
+    "on_time": {
+      "title_team": "Đúng hạn theo thành viên",
+      "title_me": "Đúng hạn của tôi",
+      "summary": "{{done}} task xong · {{onTime}} đúng hạn · {{late}} trễ",
+      "period": "Khoảng thời gian",
+      "days": "{{count}} ngày",
+      "days_value": "{{count}} ngày",
+      "member": "Thành viên",
+      "done": "Đã xong",
+      "on_time": "Đúng hạn",
+      "late": "Trễ",
+      "avg_late": "TB trễ",
+      "overdue_now": "Đang quá hạn",
+      "rate": "% đúng hạn",
+      "empty": "Chưa có task nào hoàn thành trong khoảng này.",
+      "note": "Đúng hạn: xong trong hoặc trước ngày deadline (giờ Việt Nam). Task không có deadline chỉ tính vào Đã xong."
+    }
   },
   "chatbot": {
     "connection_error": "_(Lỗi kết nối, vui lòng thử lại.)_",
@@ -1550,5 +1592,34 @@
     "error_not_in_progress": "Chỉ giai đoạn đang làm mới hoàn thành được.",
     "error_tasks_not_done": "Giai đoạn còn task chưa xong.",
     "error_not_done": "Chỉ giai đoạn đã xong mới mở lại được."
+  },
+  "search": {
+    "title": "Tìm kiếm",
+    "open": "Mở hộp tìm kiếm",
+    "placeholder": "Tìm dự án, task, thành viên…",
+    "hint": "Gõ để tìm dự án, task và thành viên trong workspace này",
+    "no_results": "Không tìm thấy kết quả cho “{{query}}”",
+    "clear": "Xoá nội dung tìm",
+    "groups": {
+      "projects": "Dự án",
+      "tasks": "Task",
+      "members": "Thành viên"
+    },
+    "keys": {
+      "move": "di chuyển",
+      "open": "mở",
+      "close": "đóng"
+    }
+  },
+  "planActual": {
+    "on_time": "Đúng hạn",
+    "late_by": "Trễ {{count}} ngày",
+    "overdue_by": "Quá hạn {{count}} ngày",
+    "legend": {
+      "plan": "Kế hoạch",
+      "actual": "Thực tế",
+      "late": "Xong trễ",
+      "overdue": "Đang quá hạn"
+    }
   }
 }

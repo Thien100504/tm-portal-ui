@@ -10,6 +10,8 @@ import { BarChart3, Loader2, GitBranch, Download } from 'lucide-react';
 import { toast } from 'sonner';
 import { exportReportPDF } from '@/lib/reportPdfTemplate';
 import dashboardService from '@/services/dashboardService';
+import OnTimeCard from '@/components/reports/OnTimeCard';
+import { periodRange } from '@/lib/onTime';
 import { useWorkspaceStore } from '@/store/workspaceStore';
 
 const STATUS_COLORS = {
@@ -82,6 +84,17 @@ export default function ReportsPage() {
     queryFn: () => dashboardService.getPersonalStats(activeWorkspaceId),
   });
 
+  const [onTimeDays, setOnTimeDays] = useState(30);
+  const { data: onTime, isLoading: onTimeLoading } = useQuery({
+    queryKey: ['dashboard-on-time', activeWorkspaceId, onTimeDays],
+    queryFn: () =>
+      dashboardService.getOnTime({
+        workspaceId: activeWorkspaceId,
+        ...periodRange(onTimeDays),
+      }),
+    placeholderData: (previous) => previous,
+  });
+
   const taskTotal = stats
     ? stats.my_tasks.todo +
       stats.my_tasks.in_progress +
@@ -115,7 +128,7 @@ export default function ReportsPage() {
   const handleExportPDF = async () => {
     setIsExporting(true);
     try {
-      await exportReportPDF({ stats, t, lang: i18n.language });
+      await exportReportPDF({ stats, onTime, t, lang: i18n.language });
       toast.success(
         t('reports.export_success', {
           defaultValue: 'PDF exported successfully! Check your downloads.',
@@ -303,6 +316,14 @@ export default function ReportsPage() {
                 )}
               </Card>
             </div>
+
+            {/* ── On time per member ──────────────────────────── */}
+            <OnTimeCard
+              report={onTime}
+              isLoading={onTimeLoading && !onTime}
+              days={onTimeDays}
+              onDaysChange={setOnTimeDays}
+            />
 
             {/* ── Upcoming deadlines ──────────────────────────── */}
             {stats.upcoming_tasks.length > 0 && (

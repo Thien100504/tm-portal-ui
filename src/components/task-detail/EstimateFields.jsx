@@ -1,10 +1,14 @@
-import { Clock, Loader2, Sparkles } from 'lucide-react';
+import { Clock, Gauge, Loader2, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
+import { Empty, PropertyRow } from './PropertyRow';
+
+const numberInput =
+  'w-full h-[38px] px-3 bg-background border border-border rounded-lg text-[13px] font-mono text-foreground shadow-sm placeholder:text-muted-foreground focus:outline-none focus:border-[color:var(--color-ai)] focus:ring-1 focus:ring-[color:var(--color-ai)]';
 
 /**
- * Story points (with the AI estimate) and estimated hours, each shown only when
- * the workspace uses it.
+ * Story points (with the AI estimate) and estimated hours, each a row shown
+ * only when the workspace uses it.
  */
 export default function EstimateFields({
   isOn,
@@ -12,106 +16,86 @@ export default function EstimateFields({
   isEditing,
   draftTask,
   setDraftTask,
+  canUpdate,
   ai,
 }) {
   const { t } = useTranslation();
   const { aiEstimateMutation, isAiEstimating } = ai;
-
-  if (!isOn('enable_story_points') && !isOn('enable_time_tracking')) return null;
+  const numberField = (key, step, placeholder) => (
+    <input
+      type="number"
+      min="0"
+      step={step}
+      className={numberInput}
+      placeholder={placeholder}
+      value={draftTask[key] ?? ''}
+      onChange={(e) =>
+        setDraftTask({ ...draftTask, [key]: e.target.value === '' ? null : e.target.value })
+      }
+    />
+  );
 
   return (
-    <div className="bg-muted/30 border border-border/60 rounded-lg p-3 relative group flex flex-col gap-3">
+    <>
       {isOn('enable_story_points') && (
-        <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-              <Sparkles className="w-3.5 h-3.5" /> Story Points
-            </div>
-            {!isEditing && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => aiEstimateMutation.mutate()}
-                disabled={aiEstimateMutation.isPending}
-                className="opacity-0 group-hover:opacity-100 transition-opacity h-6 text-[10px] bg-[color:var(--color-ai)]/10 text-[color:var(--color-ai)] px-1.5 py-0 border-[color:var(--color-ai)]/20 hover:bg-[color:var(--color-ai)]/20 hover:text-[color:var(--color-ai)] gap-1"
-                title={t('taskDetail.ai_estimate_title', 'AI auto-estimate (Fibonacci)')}
-              >
-                {aiEstimateMutation.isPending ? (
-                  <Loader2 className="w-3 h-3 animate-spin" />
-                ) : (
-                  <Sparkles className="w-3 h-3" />
-                )}{' '}
-                AI
-              </Button>
-            )}
-          </div>
-          {isEditing ? (
-            <input
-              type="number"
-              min="0"
-              step="1"
-              className="bg-transparent outline-none text-[13px] font-mono font-medium text-foreground w-full placeholder:text-muted-foreground"
-              placeholder="Fibonacci (1, 2, 3, 5, 8...)"
-              value={draftTask.story_points ?? ''}
-              onChange={(e) => {
-                const val = e.target.value;
-                setDraftTask({
-                  ...draftTask,
-                  story_points: val === '' ? null : val,
-                });
-              }}
-            />
-          ) : (
-            <p className="text-[13px] font-medium text-foreground font-mono">
+        <PropertyRow
+          icon={Gauge}
+          label={t('taskDetail.story_points')}
+          editing={isEditing}
+          view={
+            <>
               {isAiEstimating ? (
                 <span className="animate-pulse text-[color:var(--color-ai)] flex items-center gap-1.5">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />{' '}
-                  {t('taskDetail.ai_calculating', 'AI is calculating...')}
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  {t('taskDetail.ai_calculating')}
                 </span>
               ) : taskDetail?.story_points ? (
-                `${taskDetail.story_points} points`
+                <span className="font-mono font-medium">
+                  {t('taskDetail.points_value', { count: taskDetail.story_points })}
+                </span>
               ) : (
-                t('taskDetail.not_set')
+                <Empty>{t('taskDetail.not_set')}</Empty>
               )}
-            </p>
-          )}
-        </div>
-      )}
-
-      {isOn('enable_story_points') && isOn('enable_time_tracking') && (
-        <div className="h-px bg-border/50 -mx-3" />
+              {canUpdate && !isAiEstimating && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => aiEstimateMutation.mutate()}
+                  disabled={aiEstimateMutation.isPending}
+                  className="ml-auto h-6 px-2 text-[11px] gap-1 text-[color:var(--color-ai)] hover:bg-[color:var(--color-ai)]/10 hover:text-[color:var(--color-ai)]"
+                  title={t('taskDetail.ai_estimate_title')}
+                >
+                  {aiEstimateMutation.isPending ? (
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                  ) : (
+                    <Sparkles className="w-3 h-3" />
+                  )}
+                  {t('taskDetail.ai_estimate_short')}
+                </Button>
+              )}
+            </>
+          }
+          edit={numberField('story_points', '1', t('taskDetail.story_points_placeholder'))}
+        />
       )}
 
       {isOn('enable_time_tracking') && (
-        <div>
-          <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
-            <Clock className="w-3.5 h-3.5" /> {t('taskDetail.estimated_hours')}
-          </div>
-          {isEditing ? (
-            <input
-              type="number"
-              min="0"
-              step="0.5"
-              className="bg-transparent outline-none text-[13px] font-mono font-medium text-foreground w-full placeholder:text-muted-foreground"
-              placeholder="e.g. 2.5"
-              value={draftTask.estimated_hours ?? ''}
-              onChange={(e) => {
-                const val = e.target.value;
-                setDraftTask({
-                  ...draftTask,
-                  estimated_hours: val === '' ? null : val,
-                });
-              }}
-            />
-          ) : (
-            <p className="text-[13px] font-medium text-foreground font-mono">
-              {taskDetail?.estimated_hours
-                ? `${taskDetail.estimated_hours}h`
-                : t('taskDetail.not_set')}
-            </p>
-          )}
-        </div>
+        <PropertyRow
+          icon={Clock}
+          label={t('taskDetail.estimated_hours')}
+          editing={isEditing}
+          view={
+            taskDetail?.estimated_hours ? (
+              <span className="font-mono font-medium">
+                {t('taskDetail.hours_value', { count: taskDetail.estimated_hours })}
+              </span>
+            ) : (
+              <Empty>{t('taskDetail.not_set')}</Empty>
+            )
+          }
+          edit={numberField('estimated_hours', '0.5', t('taskDetail.hours_placeholder'))}
+        />
       )}
-    </div>
+    </>
   );
 }
