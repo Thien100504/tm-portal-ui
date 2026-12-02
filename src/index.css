@@ -103,6 +103,9 @@
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --dur-hover: calc(120ms + (var(--motion-level) / 100) * 80ms);
   --dur-panel: calc(220ms + (var(--motion-level) / 100) * 130ms);
+  /* the sidebar collapsing/expanding: a plain ease-out, no overshoot */
+  --dur-sidebar: calc(160ms + (var(--motion-level) / 100) * 80ms);
+  --ease-sidebar: cubic-bezier(0.2, 0, 0, 1);
   --dur-modal: calc(280ms + (var(--motion-level) / 100) * 170ms);
   --dur-theme: calc(420ms + (var(--motion-level) / 100) * 280ms);
 }
@@ -733,7 +736,7 @@
 }
 
 /* Centered modals only — side panels use data-side-panel and must NOT get this transform */
-.theme-glass [role='dialog']:not([data-side-panel]),
+.theme-glass [role='dialog']:not([data-side-panel]):not([data-own-motion]),
 .theme-glass [role='alertdialog'] {
   animation: glass-modal-in var(--dur-modal) var(--ease-spring) both;
 }
@@ -741,7 +744,22 @@
 /* Side panels (data-side-panel) get no CSS animation: framer-motion slides them
    in and out. A CSS animation with fill-mode "both" keeps its last frame
    (opacity 1, translateX(0)) above the inline styles framer-motion animates,
-   so the panel stayed in place while closing and then vanished at once. */
+   so the panel stayed in place while closing and then vanished at once.
+   Dialogs laid out by their container (data-own-motion, e.g. the search box,
+   centred by a flex backdrop) skip it too: its translate(-50%, -50%) assumes
+   a dialog placed at top/left 50%, and moved those up and left by half their
+   size. */
+
+/* Sidebar text that hides when it collapses. Icons keep their place (one
+   column, 34px from the edge, in both states); the text fades out before the
+   width closes and back in once it has opened. */
+.sidebar-fade {
+  transition: opacity 150ms linear 90ms;
+}
+[data-sidebar-collapsed] .sidebar-fade {
+  opacity: 0;
+  transition: opacity 90ms linear;
+}
 
 @keyframes glass-modal-in {
   0% {
@@ -1043,4 +1061,15 @@ select.select-styled {
 /* hidden outright: the replying / dark rules set the glow opacity too */
 .theme-sketch .ai-rainbow::after {
   display: none;
+}
+
+/* Waterfall: the name column stays in place while the timeline scrolls
+   sideways, so it needs a background the bars cannot show through */
+.wf-name {
+  background-color: var(--card);
+}
+.theme-glass .wf-name {
+  background-color: color-mix(in oklch, var(--background) 85%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }

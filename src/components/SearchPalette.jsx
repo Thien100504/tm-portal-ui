@@ -9,18 +9,20 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { useActiveWorkspace } from '@/hooks/useActiveWorkspace';
 import searchService from '@/services/searchService';
 import { keyLabels } from '@/lib/platform';
+import { findMatch } from '@/lib/textMatch';
 
-/** The text with the part that matches the query (any case) emphasised. */
+/** The text with the part that matches the query emphasised (same rule as the search). */
 function Highlight({ text, query }) {
-  const at = query ? text.toLocaleLowerCase().indexOf(query.toLocaleLowerCase()) : -1;
-  if (at < 0) return text;
+  const match = findMatch(text, query);
+  if (!match) return text;
+  const [start, end] = match;
   return (
     <>
-      {text.slice(0, at)}
+      {text.slice(0, start)}
       <mark className="bg-transparent text-[color:var(--color-ai)] font-semibold">
-        {text.slice(at, at + query.length)}
+        {text.slice(start, end)}
       </mark>
-      {text.slice(at + query.length)}
+      {text.slice(end)}
     </>
   );
 }
@@ -148,6 +150,9 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
           <motion.div
             ref={dialogRef}
             role="dialog"
+            // framer-motion animates it; Liquid Glass' CSS dialog animation
+            // would shift it by half its size (see index.css)
+            data-own-motion
             aria-modal="true"
             aria-label={t('search.title')}
             className="w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[70vh]"
