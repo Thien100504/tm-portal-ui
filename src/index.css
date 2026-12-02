@@ -1062,3 +1062,14 @@ select.select-styled {
 .theme-sketch .ai-rainbow::after {
   display: none;
 }
+
+/* Waterfall: the name column stays in place while the timeline scrolls
+   sideways, so it needs a background the bars cannot show through */
+.wf-name {
+  background-color: var(--card);
+}
+.theme-glass .wf-name {
+  background-color: color-mix(in oklch, var(--background) 85%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
