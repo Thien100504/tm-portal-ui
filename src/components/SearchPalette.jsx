@@ -8,6 +8,7 @@ import { CheckSquare, CornerDownLeft, Folder, Loader2, Search, User, X } from 'l
 import { useDebounce } from '@/hooks/useDebounce';
 import { useActiveWorkspace } from '@/hooks/useActiveWorkspace';
 import searchService from '@/services/searchService';
+import { keyLabels } from '@/lib/platform';
 
 /**
  * The search box in the middle of the page (Ctrl/⌘+K or the sidebar's search
@@ -24,6 +25,7 @@ export default function SearchPalette({ open, onClose }) {
   const listRef = useRef(null);
   const debounced = useDebounce(query.trim(), 250);
   const wsId = activeWorkspace?.id;
+  const keys = keyLabels();
 
   const { data, isFetching } = useQuery({
     queryKey: ['global-search', debounced, wsId],
@@ -235,7 +237,7 @@ export default function SearchPalette({ open, onClose }) {
                 {t('search.keys.move')}
               </span>
               <span className="flex items-center gap-1.5">
-                <kbd className="px-1 rounded border border-border font-mono">Enter</kbd>
+                <kbd className="px-1 rounded border border-border font-mono">{keys.enter}</kbd>
                 {t('search.keys.open')}
               </span>
               <span className="flex items-center gap-1.5">

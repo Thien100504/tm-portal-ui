@@ -1,19 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { isModShortcut, keyLabels } from '@/lib/platform';
 import SearchPalette from './SearchPalette';
-
-const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
 /** The sidebar's search button: opens the search box in the middle of the page. */
 export default function SidebarSearch({ isCollapsed }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
-  // Ctrl/⌘+K opens it from anywhere (and closes it again)
+  const { mod } = keyLabels();
+
+  // ⌘+K on a Mac, Ctrl+K elsewhere, opens it from anywhere (and closes it)
   useEffect(() => {
     const onKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      if (isModShortcut(e, 'k')) {
         e.preventDefault();
         setOpen((o) => !o);
       }
@@ -29,7 +30,7 @@ export default function SidebarSearch({ isCollapsed }) {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label={t('search.open')}
-        title={isCollapsed ? `${t('sidebar.search')} (${isMac ? '⌘' : 'Ctrl'}+K)` : undefined}
+        title={isCollapsed ? `${t('sidebar.search')} (${mod}+K)` : undefined}
         className={`flex w-full items-center rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors ${
           isCollapsed ? 'justify-center h-[36px]' : 'h-8 gap-2 pl-3 pr-2'
         }`}
@@ -41,7 +42,7 @@ export default function SidebarSearch({ isCollapsed }) {
               {t('sidebar.search')}
             </span>
             <kbd className="shrink-0 px-1.5 rounded border border-border text-[10px] font-mono leading-4">
-              {isMac ? '⌘' : 'Ctrl'} K
+              {mod} K
             </kbd>
           </>
         )}
