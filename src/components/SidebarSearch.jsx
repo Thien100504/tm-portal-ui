@@ -38,15 +38,17 @@ export default function SidebarSearch({ isCollapsed, onNavigate }) {
   }, []);
 
   return (
-    <div className="py-2 px-2">
+    // lined up with the nav items below: same edges, icon and label columns
+    // (nav px-2 + item margin), and the same 40px square when collapsed
+    <div className={`py-2 ${isCollapsed ? 'px-2' : 'px-4'}`}>
       <button
         type="button"
         onClick={show}
         aria-haspopup="dialog"
         aria-label={t('search.open')}
         title={isCollapsed ? `${t('sidebar.search')} (${mod}+K)` : undefined}
-        className={`flex w-full items-center rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors ${
-          isCollapsed ? 'justify-center h-[36px]' : 'h-8 gap-2 pl-3 pr-2'
+        className={`flex items-center rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors ${
+          isCollapsed ? 'mx-auto justify-center w-10 h-10' : 'w-full h-9 gap-3 pl-[11px] pr-2'
         }`}
       >
         <Search className="w-4 h-4 shrink-0" />
