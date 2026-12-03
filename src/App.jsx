@@ -139,7 +139,7 @@ export default function App() {
           </Route>
         </Route>
 
-        {/* Root: the landing page; signed-in users go on to the dashboard */}
+        {/* Root: the landing page, for everyone (signed in: a button into the app) */}
         <Route path="/" element={<LandingPage />} />
 
         {/* Catch-all redirect */}

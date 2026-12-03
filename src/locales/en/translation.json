@@ -1683,7 +1683,8 @@
       "features": "Features",
       "guide": "Guide",
       "login": "Sign in",
-      "register": "Sign up"
+      "register": "Sign up",
+      "open_app": "Open the app"
     },
     "badge": "With an AI assistant along",
     "title_1": "Project management,",
@@ -1746,6 +1747,7 @@
       }
     },
     "end_title": "Start in a minute",
-    "end_text": "Sign up with email or Google; your personal workspace is ready to use."
+    "end_text": "Sign up with email or Google; your personal workspace is ready to use.",
+    "cta_open_app": "Open the app"
   }
 }

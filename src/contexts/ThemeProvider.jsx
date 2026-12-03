@@ -3,6 +3,14 @@ import { flushSync } from 'react-dom';
 import { ThemeContext } from './ThemeContext';
 
 const LS = 'tm-theme-v1';
+// The user guide (/docs/, VitePress) keeps light / dark under this key on the
+// same site: both read and write it, so the app and the guide never disagree
+const SHARED_KEY = 'vitepress-theme-appearance';
+const toShared = (mode) => (mode === 'system' ? 'auto' : mode);
+const fromShared = (value) =>
+  value === 'dark' || value === 'light' ? value : value === 'auto' ? 'system' : null;
+
+const systemDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
 
 const DEFAULTS = {
   mode: 'system', // follow the device until the user picks light or dark
@@ -21,7 +29,10 @@ export function ThemeProvider({ children }) {
   const [state, setState] = useState(() => {
     try {
       const raw = localStorage.getItem(LS);
-      if (raw) return { ...DEFAULTS, ...JSON.parse(raw) };
+      const saved = raw ? { ...DEFAULTS, ...JSON.parse(raw) } : DEFAULTS;
+      // a choice made in the guide counts too (it is the latest of the two)
+      const shared = fromShared(localStorage.getItem(SHARED_KEY));
+      return shared ? { ...saved, mode: shared } : saved;
     } catch {
       /* Silently ignore */
     }
@@ -67,6 +78,7 @@ export function ThemeProvider({ children }) {
 
     try {
       localStorage.setItem(LS, JSON.stringify(state));
+      localStorage.setItem(SHARED_KEY, toShared(state.mode));
     } catch {
       /* Silently ignore */
     }
@@ -98,6 +110,27 @@ export function ThemeProvider({ children }) {
 
   const _set = (k, v) => setState((s) => ({ ...s, [k]: v }));
 
+  // the guide open in another tab changed it: follow
+  useLayoutEffect(() => {
+    const onStorage = (e) => {
+      if (e.key !== SHARED_KEY) return;
+      const mode = fromShared(e.newValue);
+      if (mode) setState((s) => (s.mode === mode ? s : { ...s, mode }));
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  // what is on screen: 'system' resolved to the device's light or dark
+  const [deviceDark, setDeviceDark] = useState(systemDark);
+  useLayoutEffect(() => {
+    const query = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => setDeviceDark(query.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+  const resolvedTheme = theme === 'system' ? (deviceDark ? 'dark' : 'light') : theme;
+
   return (
     <ThemeContext.Provider
       value={{
@@ -112,10 +145,11 @@ export function ThemeProvider({ children }) {
         setBgGrid: (b) => setWithTransition('bgGrid', b),
         setAccent: (a) => setWithTransition('accent', a),
         setRadius: (n) => setWithTransition('radius', n),
-        toggleTheme: () => setWithTransition('mode', state.mode === 'dark' ? 'light' : 'dark'),
+        toggleTheme: () => setWithTransition('mode', resolvedTheme === 'dark' ? 'light' : 'dark'),
         toggleGlassMode: () =>
           setWithTransition('style', state.style === 'glass' ? 'standard' : 'glass'),
         theme,
+        resolvedTheme,
         glassMode,
       }}
     >
