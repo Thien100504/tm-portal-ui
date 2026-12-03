@@ -1054,6 +1054,73 @@ select.select-styled {
   display: none;
 }
 
+/* The topbar AI button.
+   Closed (.ai-halo): a faint rainbow ring on the button's edge, turning
+   slowly, so the AI feature stands out without pulling the eye.
+   Opened (.ai-blob): the ring grows out of the edge into an organic morphing
+   rainbow border that keeps changing shape like a drop of water; closing
+   settles it back onto the edge. */
+.ai-halo {
+  --ai-speed: 6s;
+}
+.ai-halo::before {
+  opacity: 0.45;
+  transition: opacity var(--dur-hover) ease;
+}
+/* only right after closing: not on every page load */
+.ai-halo[data-closing]::before {
+  animation:
+    ai-spin var(--ai-speed) linear infinite,
+    ai-settle 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ai-halo:hover::before,
+.ai-halo:focus-visible::before {
+  opacity: 0.95;
+}
+.ai-blob::before {
+  inset: -3px;
+  animation:
+    ai-spin var(--ai-speed) linear infinite,
+    ai-morph 7s ease-in-out infinite,
+    ai-grow 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes ai-morph {
+  0%,
+  100% {
+    border-radius: 42% 58% 55% 45% / 48% 42% 58% 52%;
+  }
+  33% {
+    border-radius: 58% 42% 40% 60% / 55% 60% 40% 45%;
+  }
+  66% {
+    border-radius: 45% 55% 62% 38% / 40% 52% 48% 60%;
+  }
+}
+/* from the button's edge out to the blob (no "to": it ends on the morph) */
+@keyframes ai-grow {
+  from {
+    inset: 0;
+    border-radius: var(--radius-lg);
+  }
+}
+/* from the blob back onto the button's edge */
+@keyframes ai-settle {
+  from {
+    inset: -3px;
+    border-radius: 42% 58% 55% 45% / 48% 42% 58% 52%;
+    opacity: 1;
+  }
+}
+/* the motion switch ends every animation on its last frame (a still blob);
+   the system setting stops them */
+@media (prefers-reduced-motion: reduce) {
+  .ai-halo::before,
+  .ai-blob::before {
+    animation: none;
+  }
+}
+
 /* Sketch: flat, hand-drawn look — a bolder ring and no soft glow */
 .theme-sketch .ai-rainbow {
   --ai-ring: 2.5px;

@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/Button';
 import { toast } from 'sonner';
 import { getApiError } from '@/lib/apiError';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
+import { docsUrl } from '@/lib/docs';
 import { switchLanguage } from '@/lib/switchLanguage';
 
 export default function LoginPage() {
@@ -242,6 +243,15 @@ export default function LoginPage() {
             {t('auth.register_now')}
             <ArrowRight className="w-3.5 h-3.5 ml-1 transform group-hover:translate-x-1 transition-transform" />
           </Link>
+        </div>
+        {/* the user guide is a separate site (tm-docs) on the same origin */}
+        <div className="mt-3 text-center">
+          <a
+            href={docsUrl('', i18n.language)}
+            className="text-[11px] text-muted-foreground hover:text-foreground hover:underline"
+          >
+            {t('auth.learn_more')}
+          </a>
         </div>
       </motion.div>
     </MouseGlowBackground>
