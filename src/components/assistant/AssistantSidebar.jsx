@@ -2,10 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { differenceInCalendarDays } from 'date-fns';
 import { randomId } from '@/lib/clientId';
+import { useSmoothText } from '@/hooks/useSmoothText';
 import {
+  ArrowDown,
   ArrowLeft,
   Bot,
   BotOff,
@@ -294,6 +296,39 @@ function SessionList({ sessions, isLoading, onOpen, onNew, configured }) {
 
 // ─── Chat view ───────────────────────────────────────────────────────────────
 
+// near the bottom: new words keep the view scrolled down
+const STICK_PX = 48;
+const INPUT_MAX_PX = 128;
+
+/** The reply being written: revealed smoothly, with a caret while it grows. */
+function LiveReply({ msg, streaming, animate, sessionId }) {
+  const { t } = useTranslation();
+  const { shown, revealing } = useSmoothText(msg.content || '', {
+    live: streaming,
+    enabled: animate,
+  });
+  if (!shown) {
+    return streaming && !msg.actions ? <TypingDots label={t('assistant.thinking')} /> : null;
+  }
+  return (
+    <>
+      <motion.div
+        data-streaming={streaming || revealing ? '' : undefined}
+        initial={animate ? { opacity: 0 } : false}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.2 }}
+      >
+        <ChatMarkdown text={shown} />
+      </motion.div>
+      {/* the confirmation card comes once the words before it are shown */}
+      {!revealing &&
+        msg.actions?.map((action) => (
+          <ConfirmCard key={action.token} action={action} sessionId={sessionId} />
+        ))}
+    </>
+  );
+}
+
 function ChatView({
   session,
   workspaceId,
@@ -309,10 +344,19 @@ function ChatView({
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [streaming, setStreaming] = useState(false);
+  // the reply being written (revealed smoothly until the next message is sent)
+  const [liveId, setLiveId] = useState(null);
+  const [showJump, setShowJump] = useState(false);
   const abortRef = useRef(null);
-  const bottomRef = useRef(null);
+  const scrollerRef = useRef(null);
+  const contentRef = useRef(null);
+  const pinnedRef = useRef(true);
+  const lastTopRef = useRef(0);
   const inputRef = useRef(null);
   const lang = i18n.language?.startsWith('vi') ? 'vi' : 'en';
+  const { motion: motionOn } = useTheme();
+  const reduceMotion = useReducedMotion();
+  const animate = motionOn && !reduceMotion;
 
   // History is loaded only for chats opened from the list; a new chat starts empty
   const [openedSession] = useState(session);
@@ -333,9 +377,47 @@ function ChatView({
     }
   }, [history]);
 
+  // Follow the reply as it grows, frame by frame, but only while the user is at
+  // the bottom: scrolling up to read stops it (and shows a jump-down button).
+  // One smooth scroll per burst used to stack up and jerk the view.
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+    const scroller = scrollerRef.current;
+    const content = contentRef.current;
+    if (!scroller || !content || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(() => {
+      if (pinnedRef.current) scroller.scrollTop = scroller.scrollHeight;
+    });
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
+
+  const onScroll = () => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < STICK_PX;
+    // only the user scrolls up; following the reply only ever scrolls down
+    if (atBottom) pinnedRef.current = true;
+    else if (el.scrollTop < lastTopRef.current - 2) pinnedRef.current = false;
+    lastTopRef.current = el.scrollTop;
+    const jump = !pinnedRef.current;
+    setShowJump((prev) => (prev === jump ? prev : jump));
+  };
+
+  const jumpDown = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    pinnedRef.current = true;
+    setShowJump(false);
+    el.scrollTo({ top: el.scrollHeight, behavior: animate ? 'smooth' : 'auto' });
+  }, [animate]);
+
+  // the box grows with what is typed, up to a few lines
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, INPUT_MAX_PX)}px`;
+  }, [input]);
 
   // the sidebar's rainbow edge speeds up while the assistant replies
   useEffect(() => {
@@ -355,11 +437,14 @@ function ChatView({
       setInput('');
       setStreaming(true);
       const assistantId = randomId();
+      setLiveId(assistantId);
+      // fresh: shown with an entrance (messages from the history are not)
       setMessages((prev) => [
         ...prev,
-        { id: randomId(), role: 'user', content },
-        { id: assistantId, role: 'assistant', content: '' },
+        { id: randomId(), role: 'user', content, fresh: true },
+        { id: assistantId, role: 'assistant', content: '', fresh: true },
       ]);
+      jumpDown();
       const show = (value, actions) =>
         setMessages((prev) =>
           prev.map((m) =>
@@ -414,7 +499,7 @@ function ChatView({
         abortRef.current = null;
       }
     },
-    [input, streaming, sessionId, workspaceId, projectId, lang, t, qc, onCreated]
+    [input, streaming, sessionId, workspaceId, projectId, lang, t, qc, onCreated, jumpDown]
   );
 
   const suggestions = projectId
@@ -439,64 +524,103 @@ function ChatView({
       </div>
       {!configured && <NotConfiguredNotice />}
 
-      <div className="flex-1 overflow-y-auto scrollbar-thin px-3 py-3 space-y-3">
-        {isLoading ? (
-          <div className="flex justify-center py-8">
-            <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-          </div>
-        ) : messages.length === 0 ? (
-          <div className="flex flex-col items-center text-center gap-3 py-6">
-            <div className="w-10 h-10 rounded-full bg-[color:var(--color-ai)]/15 flex items-center justify-center">
-              <Bot className="w-5 h-5 text-[color:var(--color-ai)]" />
-            </div>
-            <p className="text-[12px] text-muted-foreground max-w-[260px]">
-              {projectId ? t('chatbot.greeting') : t('assistant.greeting_workspace')}
-            </p>
-            <div className="flex flex-col gap-1.5 w-full">
-              {(configured ? suggestions : []).map((key) => (
-                <button
-                  key={key}
-                  onClick={() => send(t(`assistant.${key}`))}
-                  className="text-left text-[12px] px-3 py-2 rounded-lg border border-border hover:border-[color:var(--color-ai)]/50 hover:bg-muted/40 transition-colors"
-                >
-                  {t(`assistant.${key}`)}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : (
-          messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-            >
-              {msg.role === 'assistant' && (
-                <div className="w-6 h-6 rounded-full bg-[color:var(--color-ai)]/15 flex items-center justify-center shrink-0 mr-2 mt-0.5">
-                  <Bot className="w-3.5 h-3.5 text-[color:var(--color-ai)]" />
-                </div>
-              )}
-              <div
-                className={`max-w-[85%] rounded-xl px-3 py-2 text-[12px] leading-relaxed break-words ${
-                  msg.role === 'user'
-                    ? 'bg-[color:var(--color-ai)] text-white rounded-tr-none whitespace-pre-wrap'
-                    : 'bg-muted/60 text-foreground rounded-tl-none'
-                }`}
-              >
-                {msg.role === 'user' ? (
-                  msg.content
-                ) : msg.content ? (
-                  <ChatMarkdown text={msg.content} />
-                ) : streaming && !msg.actions ? (
-                  <TypingDots label={t('assistant.thinking')} />
-                ) : null}
-                {msg.actions?.map((action) => (
-                  <ConfirmCard key={action.token} action={action} sessionId={sessionId} />
-                ))}
+      <div className="relative flex-1 min-h-0 flex flex-col">
+        <div
+          ref={scrollerRef}
+          onScroll={onScroll}
+          className="flex-1 overflow-y-auto scrollbar-thin px-3 py-3"
+        >
+          <div ref={contentRef} className="space-y-3">
+            {isLoading ? (
+              <div className="flex justify-center py-8">
+                <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
               </div>
-            </div>
-          ))
-        )}
-        <div ref={bottomRef} />
+            ) : messages.length === 0 ? (
+              <div className="flex flex-col items-center text-center gap-3 py-6">
+                <div className="w-10 h-10 rounded-full bg-[color:var(--color-ai)]/15 flex items-center justify-center">
+                  <Bot className="w-5 h-5 text-[color:var(--color-ai)]" />
+                </div>
+                <p className="text-[12px] text-muted-foreground max-w-[260px]">
+                  {projectId ? t('chatbot.greeting') : t('assistant.greeting_workspace')}
+                </p>
+                <div className="flex flex-col gap-1.5 w-full">
+                  {(configured ? suggestions : []).map((key, i) => (
+                    <motion.button
+                      key={key}
+                      initial={animate ? { opacity: 0, y: 6 } : false}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.25, delay: 0.05 + i * 0.05, ease: EASE }}
+                      onClick={() => send(t(`assistant.${key}`))}
+                      className="text-left text-[12px] px-3 py-2 rounded-lg border border-border hover:border-[color:var(--color-ai)]/50 hover:bg-muted/40 transition-colors"
+                    >
+                      {t(`assistant.${key}`)}
+                    </motion.button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              messages.map((msg) => (
+                <motion.div
+                  key={msg.id}
+                  initial={msg.fresh && animate ? { opacity: 0, y: 10, scale: 0.98 } : false}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.28, ease: EASE }}
+                  style={{ transformOrigin: msg.role === 'user' ? '100% 100%' : '0% 100%' }}
+                  className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                >
+                  {msg.role === 'assistant' && (
+                    <div className="w-6 h-6 rounded-full bg-[color:var(--color-ai)]/15 flex items-center justify-center shrink-0 mr-2 mt-0.5">
+                      <Bot className="w-3.5 h-3.5 text-[color:var(--color-ai)]" />
+                    </div>
+                  )}
+                  <div
+                    className={`max-w-[85%] rounded-xl px-3 py-2 text-[12px] leading-relaxed break-words ${
+                      msg.role === 'user'
+                        ? 'bg-[color:var(--color-ai)] text-white rounded-tr-none whitespace-pre-wrap'
+                        : 'bg-muted/60 text-foreground rounded-tl-none'
+                    }`}
+                  >
+                    {msg.role === 'user' ? (
+                      msg.content
+                    ) : msg.id === liveId ? (
+                      <LiveReply
+                        msg={msg}
+                        streaming={streaming}
+                        animate={animate}
+                        sessionId={sessionId}
+                      />
+                    ) : (
+                      <>
+                        {msg.content && <ChatMarkdown text={msg.content} />}
+                        {msg.actions?.map((action) => (
+                          <ConfirmCard key={action.token} action={action} sessionId={sessionId} />
+                        ))}
+                      </>
+                    )}
+                  </div>
+                </motion.div>
+              ))
+            )}
+          </div>
+        </div>
+        <AnimatePresence>
+          {showJump && (
+            <motion.button
+              key="jump"
+              type="button"
+              onClick={() => jumpDown()}
+              initial={animate ? { opacity: 0, y: 8 } : false}
+              animate={{ opacity: 1, y: 0 }}
+              exit={animate ? { opacity: 0, y: 8 } : { opacity: 0 }}
+              transition={{ duration: 0.18, ease: EASE }}
+              aria-label={t('assistant.jump_latest')}
+              title={t('assistant.jump_latest')}
+              className="absolute bottom-3 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full border border-border bg-card shadow-md flex items-center justify-center text-muted-foreground hover:text-[color:var(--color-ai)]"
+            >
+              <ArrowDown className="w-4 h-4" />
+            </motion.button>
+          )}
+        </AnimatePresence>
       </div>
 
       <div className="border-t border-border p-3">
@@ -521,7 +645,7 @@ function ChatView({
             aria-label={t('assistant.message')}
             rows={1}
             disabled={streaming || !configured}
-            className="flex-1 resize-none bg-muted/40 border border-border rounded-xl px-3 py-2 text-[12px] outline-none focus:border-[color:var(--color-ai)] transition-colors disabled:opacity-50 max-h-32 overflow-y-auto"
+            className="flex-1 resize-none bg-muted/40 border border-border rounded-xl px-3 py-2 text-[12px] outline-none focus:border-[color:var(--color-ai)] focus:ring-2 focus:ring-[color:var(--color-ai)]/15 transition-[border-color,box-shadow] duration-200 disabled:opacity-50 max-h-32 overflow-y-auto"
             style={{ minHeight: 36 }}
           />
           <Button
@@ -529,7 +653,7 @@ function ChatView({
             onClick={() => send()}
             disabled={!input.trim() || streaming || !configured}
             aria-label={t('assistant.send')}
-            className="w-9 h-9 rounded-xl bg-[color:var(--color-ai)] hover:bg-[color:var(--color-ai)]/90 shrink-0"
+            className="w-9 h-9 rounded-xl bg-[color:var(--color-ai)] hover:bg-[color:var(--color-ai)]/90 shrink-0 transition-transform duration-150 active:scale-90 motion-reduce:active:scale-100"
           >
             {streaming ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -755,26 +879,37 @@ export default function AssistantSidebar() {
               </Button>
             </div>
 
-            {chat ? (
-              <ChatView
-                key={chatKey}
-                session={chat.session}
-                workspaceId={activeWorkspaceId}
-                projectId={projectId}
-                onCreated={onCreated}
-                onBack={() => setChat(null)}
-                onReplyingChange={setReplying}
-                configured={configured}
-              />
-            ) : (
-              <SessionList
-                sessions={sessions}
-                isLoading={isLoading}
-                onOpen={openChat}
-                onNew={() => openChat(null)}
-                configured={configured}
-              />
-            )}
+            {/* the list and a chat slide past each other: a chat comes in from the right */}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={chat ? `chat-${chatKey}` : 'list'}
+                className="flex flex-col flex-1 min-h-0"
+                initial={motionOn ? { opacity: 0, x: chat ? 16 : -16 } : false}
+                animate={{ opacity: 1, x: 0 }}
+                exit={motionOn ? { opacity: 0, x: chat ? 16 : -16 } : { opacity: 0 }}
+                transition={motionOn ? { duration: 0.18, ease: EASE } : { duration: 0 }}
+              >
+                {chat ? (
+                  <ChatView
+                    session={chat.session}
+                    workspaceId={activeWorkspaceId}
+                    projectId={projectId}
+                    onCreated={onCreated}
+                    onBack={() => setChat(null)}
+                    onReplyingChange={setReplying}
+                    configured={configured}
+                  />
+                ) : (
+                  <SessionList
+                    sessions={sessions}
+                    isLoading={isLoading}
+                    onOpen={openChat}
+                    onNew={() => openChat(null)}
+                    configured={configured}
+                  />
+                )}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </motion.aside>
       )}

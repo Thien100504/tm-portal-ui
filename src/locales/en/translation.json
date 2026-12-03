@@ -1460,7 +1460,8 @@
       "cancelled": "Cancelled",
       "expired": "This request has expired. Ask the assistant again."
     },
-    "thinking": "Thinking…"
+    "thinking": "Thinking…",
+    "jump_latest": "Jump to the latest message"
   },
   "hierarchy": {
     "add_story": "Story",
