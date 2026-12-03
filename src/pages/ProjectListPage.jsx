@@ -32,9 +32,11 @@ import { isFeatureOn } from '@/hooks/useProjectWorkspace';
 import ProjectCardMenu from '@/components/projects/ProjectCardMenu';
 import ProjectTrash from '@/components/projects/ProjectTrash';
 import AvatarFace from '@/components/ui/AvatarFace';
+import TelegramConnect from '@/components/TelegramConnect';
+import { docsUrl } from '@/lib/docs';
 
 function CreateProjectModal({ onClose }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   // new projects go to the active workspace; Scrum needs it to use sprints
   const { activeWorkspace } = useActiveWorkspace();
@@ -43,6 +45,7 @@ function CreateProjectModal({ onClose }) {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm();
 
@@ -136,18 +139,29 @@ function CreateProjectModal({ onClose }) {
         </div>
 
         <div>
-          <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1.5">
-            {t('projectList.create.telegram_label') || 'Telegram Group Chat ID (Optional)'}
-          </label>
+          <div className="flex items-baseline justify-between gap-3 mb-1.5">
+            <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+              {t('projectList.create.telegram_label') || 'Telegram Group Chat ID (Optional)'}
+            </label>
+            <a
+              href={docsUrl('guide/telegram', i18n.language)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[10px] text-muted-foreground hover:text-foreground hover:underline shrink-0"
+            >
+              {t('telegram.guide_link')}
+            </a>
+          </div>
           <input
             {...register('telegram_chat_id')}
             placeholder="e.g. -5171357396"
             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-[13px] focus:outline-none focus:border-[color:var(--color-ai)] focus:ring-1 focus:ring-[color:var(--color-ai)] transition-all"
           />
-          <p className="text-[10px] text-muted-foreground mt-1.5">
-            {t('projectList.create.telegram_hint') ||
-              'Invite Bot @TM_1005_BOT to the group and use /start to receive notifications.'}
-          </p>
+          <TelegramConnect
+            kind="group"
+            onLinked={(r) => setValue('telegram_chat_id', r.chat_id, { shouldDirty: true })}
+            className="mt-1.5"
+          />
         </div>
       </form>
     </Modal>

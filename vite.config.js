@@ -45,6 +45,11 @@ export default defineConfig({
   server: {
     port: 3000,
     proxy: {
+      // the user guide (tm-docs: npm run dev, port 5175), served at /docs/ in production too
+      '/docs': {
+        target: 'http://localhost:5175',
+        ws: true,
+      },
       '/api': {
         target: 'http://127.0.0.1:8000',
         changeOrigin: true,
