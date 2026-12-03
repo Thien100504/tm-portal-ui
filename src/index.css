@@ -1054,6 +1054,104 @@ select.select-styled {
   display: none;
 }
 
+/* The topbar AI button.
+   Closed (.ai-halo): an organic morphing rainbow border. A faint ring sits
+   just outside the button and slowly changes shape like a drop of water,
+   with a soft spectrum ping every few seconds, so the AI feature stands out
+   without pulling the eye all the time.
+   Opened (.ai-settle): the blob shrinks back onto the button's edge and
+   becomes the full ring. */
+.ai-halo {
+  --ai-speed: 6s;
+}
+.ai-halo::before {
+  inset: -3px;
+  opacity: 0.45;
+  transition: opacity var(--dur-hover) ease;
+  animation:
+    ai-spin var(--ai-speed) linear infinite,
+    ai-morph 7s ease-in-out infinite,
+    ai-grow 0.45s ease-out;
+}
+.ai-halo:hover::before,
+.ai-halo:focus-visible::before {
+  opacity: 0.95;
+}
+/* the ping replaces the (hidden) glow: the same blob, growing and fading */
+.ai-halo::after,
+.theme-sketch .ai-rainbow.ai-halo::after {
+  display: block;
+  inset: -3px;
+  z-index: 0;
+  padding: 0;
+  border: 1.5px solid transparent;
+  background: var(--ai-spectrum) border-box;
+  -webkit-mask:
+    linear-gradient(#000 0 0) padding-box,
+    linear-gradient(#000 0 0) border-box;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  filter: none;
+  opacity: 0;
+  animation:
+    ai-ping 4.5s cubic-bezier(0, 0, 0.2, 1) 1.5s infinite,
+    ai-morph 7s ease-in-out infinite;
+}
+.ai-settle::before {
+  animation:
+    ai-spin var(--ai-speed) linear infinite,
+    ai-settle 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes ai-morph {
+  0%,
+  100% {
+    border-radius: 42% 58% 55% 45% / 48% 42% 58% 52%;
+  }
+  33% {
+    border-radius: 58% 42% 40% 60% / 55% 60% 40% 45%;
+  }
+  66% {
+    border-radius: 45% 55% 62% 38% / 40% 52% 48% 60%;
+  }
+}
+/* from the button's edge out to the blob (no "to": it ends on the morph) */
+@keyframes ai-grow {
+  from {
+    inset: 0;
+    border-radius: var(--radius-lg);
+    opacity: 1;
+  }
+}
+/* from the blob back onto the button's edge */
+@keyframes ai-settle {
+  from {
+    inset: -3px;
+    border-radius: 42% 58% 55% 45% / 48% 42% 58% 52%;
+    opacity: 0.45;
+  }
+}
+@keyframes ai-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  45%,
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+/* the motion switch ends every animation on its last frame; the system
+   setting stops them: a still ring, no ping */
+@media (prefers-reduced-motion: reduce) {
+  .ai-halo::before,
+  .ai-halo::after,
+  .ai-settle::before {
+    animation: none;
+  }
+}
+
 /* Sketch: flat, hand-drawn look — a bolder ring and no soft glow */
 .theme-sketch .ai-rainbow {
   --ai-ring: 2.5px;

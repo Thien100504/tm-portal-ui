@@ -8,6 +8,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import DatePicker from '@/components/ui/DatePicker';
 import MethodologyPicker from '@/components/MethodologyPicker';
+import TelegramConnect from '@/components/TelegramConnect';
 import { useProjectWorkspace } from '@/hooks/useProjectWorkspace';
 
 export default function EditProjectModal({ project, onClose }) {
@@ -127,6 +128,22 @@ export default function EditProjectModal({ project, onClose }) {
             placeholder="-5171357396"
             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-[13px] focus:outline-none focus:border-[color:var(--color-ai)] focus:ring-1 focus:ring-[color:var(--color-ai)] transition-all"
           />
+          <div className="mt-1.5 flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+            <TelegramConnect
+              kind="group"
+              projectId={project?.id}
+              onLinked={(r) => setValue('telegram_chat_id', r.chat_id, { shouldDirty: true })}
+              className="flex-1 min-w-0"
+            />
+            <a
+              href="/help/telegram"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[10px] text-muted-foreground hover:text-foreground hover:underline shrink-0"
+            >
+              {t('telegram.guide_link')}
+            </a>
+          </div>
         </div>
 
         <MethodologyPicker

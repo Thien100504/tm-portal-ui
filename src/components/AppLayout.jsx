@@ -420,8 +420,10 @@ function AssistantToggle() {
           !configured
             ? `text-muted-foreground/60 hover:text-muted-foreground ${open ? 'bg-muted' : 'hover:bg-background'}`
             : open
-              ? 'ai-rainbow ai-rainbow-sm relative text-[color:var(--color-ai)] bg-[color:var(--color-ai)]/10'
-              : 'text-muted-foreground hover:text-foreground hover:bg-background'
+              ? // opened: the morphing ring settles onto the edge
+                'ai-rainbow ai-rainbow-sm ai-settle relative text-[color:var(--color-ai)] bg-[color:var(--color-ai)]/10'
+              : // closed: a morphing rainbow ring and a ping mark the AI feature
+                'ai-rainbow ai-rainbow-sm ai-halo relative text-muted-foreground hover:text-[color:var(--color-ai)] hover:bg-background'
         }`}
       >
         {/* no AI key on the server: a crossed-out bot and no rainbow */}

@@ -39,7 +39,8 @@
     "error_occurred": "An error occurred",
     "clear": "Clear",
     "version_tooltip": "UI {{ui}} · API {{api}}",
-    "version_label": "Version {{version}}"
+    "version_label": "Version {{version}}",
+    "guide": "User guide"
   },
   "sidebar": {
     "collapse_sidebar": "Collapse sidebar",
@@ -201,7 +202,7 @@
     "telegram_id": "Telegram Group Chat ID (Optional)",
     "telegram_id_placeholder": "e.g., -5171357396",
     "telegram_hint_1": "Invite Bot",
-    "telegram_hint_2": "to the group and send /start to receive automated notifications.",
+    "telegram_hint_2": "to the group, then click “Connect automatically”.",
     "remove_member_confirm": "{{name}} will be removed from the project and cannot access tasks anymore.",
     "member_add_failed": "Could not add the member",
     "member_updated": "Role updated",
@@ -1027,7 +1028,7 @@
       "start_date": "Start Date",
       "end_date": "End Date",
       "telegram_label": "Telegram Group Chat ID (Optional)",
-      "telegram_hint": "Invite Bot @TM_1005_BOT to the group and use /start to receive notifications.",
+      "telegram_hint": "Add the bot to the group, then click “Connect automatically”.",
       "cancel": "Cancel",
       "submit": "Create Project"
     },
@@ -1655,6 +1656,80 @@
       "actual": "Actual",
       "late": "Finished late",
       "overdue": "Running late"
+    }
+  },
+  "telegram": {
+    "not_configured": "The server has no Telegram bot yet. Ask an administrator to do step 1 of the guide.",
+    "bad_token": "The server's Telegram bot token is not valid.",
+    "webhook_set": "The bot uses a webhook, so its messages cannot be read. Remove the bot's webhook.",
+    "unreachable": "Could not reach Telegram. Try again in a few minutes.",
+    "link_expired": "The code has expired. Create a new one.",
+    "project_required": "A project is required.",
+    "connect_group": "Connect automatically",
+    "connect_topic": "Get automatically",
+    "code_expired_retry": "The code expired — create a new one",
+    "send_in_group": "Send this command in the Telegram group (the bot must be in it):",
+    "send_in_topic": "Send this command inside your topic:",
+    "copy": "Copy command",
+    "waiting": "Waiting for the message… code valid for {{time}}",
+    "linked_group": "Connected to “{{name}}”. Remember to Save.",
+    "linked_topic": "Connected to topic “{{name}}”.",
+    "guide_link": "Read the guide",
+    "hint": "Add the bot to the group, then click “Connect automatically”."
+  },
+  "telegramGuide": {
+    "title": "Get notifications in Telegram",
+    "intro": "TaskFlow can post a project's notifications to a Telegram group: assignments, completed and overdue tasks, sprints starting and ending. If the group has Topics turned on, each member can get their notifications in their own topic.",
+    "status_ready": "The server has a bot: {{bot}}. You can start at step 2.",
+    "status_missing": "The server has no bot yet. An administrator needs to do step 1 first.",
+    "step": "Step {{n}}",
+    "admin_title": "Create the bot (administrator, once)",
+    "admin_steps": [
+      "In Telegram, open a chat with `@BotFather` — Telegram's official account for creating bots (it has a blue check mark).",
+      "Send `/newbot`. BotFather asks for a display name (e.g. `TaskFlow Notify`), then a username.",
+      "The username must end in `bot` (e.g. `taskflow_notify_bot`) and be 5–32 Latin letters, digits or underscores. It cannot be changed later.",
+      "BotFather replies with the bot's token. Treat it like a password: anyone with it can control the bot. If it leaks, use `/token` in BotFather to generate a new one.",
+      "On the server, put the token in `TELEGRAM_BOT_TOKEN` in the `.env` file (the API and the notify worker share it), then run `docker compose up -d`."
+    ],
+    "admin_notes": [
+      "Keep the bot's default privacy mode (on). In groups the bot then only receives commands addressed to it, such as `/link@bot_name`, and no other messages — all TaskFlow needs.",
+      "Do not set a webhook for the bot: Telegram refuses getUpdates while a webhook is set."
+    ],
+    "pm_title": "Connect the group to the project (Project Manager)",
+    "pm_steps": [
+      "Create a Telegram group for the project, or use an existing one.",
+      "For a topic per person: open the group settings and turn on Topics (group admins only). Do this before connecting.",
+      "Add the bot to the group: Add members → search for `@{{bot}}`.",
+      "In TaskFlow, open the create or edit project form and click **Connect automatically** in the Telegram section.",
+      "Copy the command, like `/link@{{bot}} ABCD2345`, and send it in the group within 10 minutes. The bot answers “✅ Connected” and the Chat ID is filled in. Click **Save**."
+    ],
+    "pm_warn": "Turning on Topics upgrades a basic group to a supergroup, and Telegram gives it a new Chat ID. If you turn Topics on after connecting, connect again.",
+    "member_title": "A topic for each person (members, optional)",
+    "member_steps": [
+      "In a group with Topics, create a topic for yourself (or ask an admin to).",
+      "In TaskFlow, open the project's Kanban board → Members. On your row, next to Topic ID, click **Get automatically**.",
+      "Send the command shown inside that topic. Your notifications now go to it."
+    ],
+    "manual_title": "Find the Chat ID by hand (administrator)",
+    "manual_steps": [
+      "Send the bot a command in the group, e.g. `/start@{{bot}}`.",
+      "Open `https://api.telegram.org/bot<TOKEN>/getUpdates` (with the bot's token for `<TOKEN>`) and look for `\"chat\":{\"id\":…}` — that number is the group's Chat ID. A message in a topic also has `message_thread_id`: the Topic ID.",
+      "Note: TaskFlow reads getUpdates too, so messages it has already read no longer show up there."
+    ],
+    "trouble_title": "No notifications?",
+    "trouble": [
+      "Check that the bot is still in the group and members may send messages.",
+      "Just turned Topics on? The Chat ID changed — connect the group again.",
+      "Codes expire after 10 minutes; click again for a new one.",
+      "Sent the command in the wrong place (a private chat with the bot, or outside your topic)? The bot says so; send the same code again in the right place.",
+      "Telegram allows a bot about 20 messages a minute in one group, so during a burst of changes messages may arrive late."
+    ],
+    "sources_title": "Official Telegram documentation",
+    "sources": {
+      "features": "Bot features: BotFather, privacy mode",
+      "tutorial": "From BotFather to “Hello World”",
+      "api": "Bot API: getUpdates, sendMessage",
+      "topics": "Topics in groups"
     }
   }
 }

@@ -53,6 +53,7 @@ const AdminPage = lazyPage(() => import('@/pages/AdminPage'));
 const RoadmapPage = lazyPage(() => import('@/pages/RoadmapPage'));
 const ProjectSettingsPage = lazyPage(() => import('@/pages/ProjectSettingsPage'));
 const ProfilePage = lazyPage(() => import('@/pages/ProfilePage'));
+const TelegramGuidePage = lazyPage(() => import('@/pages/help/TelegramGuidePage'));
 
 export default function App() {
   const { i18n } = useTranslation();
@@ -135,6 +136,7 @@ export default function App() {
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/admin" element={<AdminPage />} />
+            <Route path="/help/telegram" element={<TelegramGuidePage />} />
           </Route>
         </Route>
 
