@@ -22,6 +22,7 @@ import {
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import CustomSelect from '@/components/ui/CustomSelect';
+import ResizeHandle from '@/components/ui/ResizeHandle';
 import { DropdownMenu } from '@/components/ui/DropdownMenu';
 import { useActiveWorkspace } from '@/hooks/useActiveWorkspace';
 import { useAiStatus } from '@/hooks/useAiStatus';
@@ -35,7 +36,22 @@ import { useAssistantStore } from '@/store/assistantStore';
 import { useTheme } from '@/contexts/useTheme';
 
 const WORKSPACE = 'workspace';
-const PANEL_WIDTH = 380; // lg and up
+const PANEL_WIDTH = 380; // lg and up, until the user drags the edge
+const PANEL_MIN = 320;
+const PANEL_MAX = 760;
+const WIDTH_KEY = 'assistant-width';
+// never more than 60% of the window, so the page stays usable
+const clampPanel = (w) =>
+  Math.round(
+    Math.min(
+      Math.max(w, PANEL_MIN),
+      Math.max(PANEL_MIN, Math.min(PANEL_MAX, window.innerWidth * 0.6))
+    )
+  );
+const savedPanelWidth = () => {
+  const saved = parseInt(localStorage.getItem(WIDTH_KEY), 10);
+  return Number.isFinite(saved) ? clampPanel(saved) : PANEL_WIDTH;
+};
 const GLASS_GAP = 14; // the Glass theme floats the panel 14px off the edge
 const EASE = [0.32, 0.72, 0, 1];
 const TITLE_LENGTH = 60;
@@ -565,6 +581,28 @@ export default function AssistantSidebar() {
   const [chat, setChat] = useState(null);
   const [chatKey, setChatKey] = useState(0);
   const [replying, setReplying] = useState(false);
+  const [panelWidth, setPanelWidth] = useState(savedPanelWidth);
+  const [resizing, setResizing] = useState(false);
+  const panelRef = useRef(null);
+  const panelWidthRef = useRef(panelWidth);
+  useEffect(() => {
+    panelWidthRef.current = panelWidth;
+  }, [panelWidth]);
+
+  const resizePanel = (clientX) => {
+    if (!panelRef.current) return;
+    const next = clampPanel(panelRef.current.getBoundingClientRect().right - clientX);
+    // set now: the drag can end before this width is rendered
+    panelWidthRef.current = next;
+    setPanelWidth(next);
+  };
+  const savePanelWidth = (w) => localStorage.setItem(WIDTH_KEY, String(w));
+  // a smaller window may no longer fit the saved width
+  useEffect(() => {
+    const fit = () => setPanelWidth((w) => clampPanel(w));
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
 
   // Entering another project's pages switches the assistant to that project
   const lastRouteProject = useRef(routeProject);
@@ -614,9 +652,11 @@ export default function AssistantSidebar() {
 
   const show = open && settings.enable_ai !== false;
   const transition = motionOn ? { duration: 0.32, ease: EASE } : { duration: 0 };
+  // the page follows the edge while it is dragged
+  const spaceTransition = resizing ? { duration: 0 } : transition;
   // On large screens the page narrows smoothly: this spacer grows to the panel's
   // width while the panel (absolutely placed over it) slides in
-  const reserve = PANEL_WIDTH + (themeStyle === 'glass' ? GLASS_GAP : 0);
+  const reserve = panelWidth + (themeStyle === 'glass' ? GLASS_GAP : 0);
 
   return (
     <AnimatePresence initial={false}>
@@ -628,7 +668,7 @@ export default function AssistantSidebar() {
           initial={{ width: 0 }}
           animate={{ width: reserve }}
           exit={{ width: 0 }}
-          transition={transition}
+          transition={spaceTransition}
         />
       )}
       {show && (
@@ -646,6 +686,8 @@ export default function AssistantSidebar() {
       {show && (
         <motion.aside
           key="assistant-panel"
+          ref={panelRef}
+          style={{ '--assistant-w': `${panelWidth}px` }}
           initial={{ x: 48, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: 48, opacity: 0 }}
@@ -654,8 +696,28 @@ export default function AssistantSidebar() {
           data-ai-active={replying}
           data-app-assistant
           data-chatbot
-          className={`${configured ? 'ai-rainbow' : 'border-l border-border'} fixed inset-y-0 right-0 z-50 w-full sm:w-[400px] lg:absolute lg:z-10 lg:w-[380px] flex flex-col`}
+          className={`${configured ? 'ai-rainbow' : 'border-l border-border'} fixed inset-y-0 right-0 z-50 w-full sm:w-[400px] lg:absolute lg:z-10 lg:w-[var(--assistant-w)] flex flex-col`}
         >
+          <ResizeHandle
+            side="left"
+            className="hidden lg:block"
+            onResizeStart={() => setResizing(true)}
+            onResize={resizePanel}
+            onResizeEnd={() => {
+              setResizing(false);
+              savePanelWidth(panelWidthRef.current);
+            }}
+            onReset={() => {
+              setPanelWidth(PANEL_WIDTH);
+              savePanelWidth(PANEL_WIDTH);
+            }}
+            onNudge={(delta) => {
+              const next = clampPanel(panelWidth + delta);
+              setPanelWidth(next);
+              savePanelWidth(next);
+            }}
+            label={t('sidebar.resize_hint')}
+          />
           <div
             data-app-assistant-panel
             className="relative flex flex-col flex-1 min-h-0 bg-card/95 backdrop-blur-md"

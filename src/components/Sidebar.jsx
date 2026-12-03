@@ -42,6 +42,7 @@ import { Button } from '@/components/ui/Button';
 import SidebarSearch from './SidebarSearch';
 import AvatarFace from '@/components/ui/AvatarFace';
 import { isModShortcut, keyLabels } from '@/lib/platform';
+import ResizeHandle from '@/components/ui/ResizeHandle';
 
 /**
  * A label beside a sidebar control, drawn into document.body. Inside the
@@ -619,7 +620,6 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
     return Number.isFinite(saved) && saved <= 68;
   });
   const [isDragging, setIsDragging] = useState(false);
-  const isResizing = useRef(false);
   const sidebarRef = useRef(null);
   const widthRef = useRef(width);
   const isCollapsedRef = useRef(isCollapsed);
@@ -630,51 +630,30 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
     isCollapsedRef.current = isCollapsed;
   }, [width, isCollapsed]);
 
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      if (!isResizing.current || !sidebarRef.current) return;
+  const resizeTo = (clientX) => {
+    if (!sidebarRef.current) return;
+    const newWidth = clientX - sidebarRef.current.getBoundingClientRect().left;
+    const collapse = newWidth < 120;
+    const next = collapse ? 68 : Math.min(Math.max(newWidth, 180), 400);
+    // set now: the drag can end before this width is rendered
+    isCollapsedRef.current = collapse;
+    widthRef.current = next;
+    setIsCollapsed(collapse);
+    setWidth(next);
+  };
 
-      const sidebarLeft = sidebarRef.current.getBoundingClientRect().left;
-      const newWidth = e.clientX - sidebarLeft;
+  const endResize = () => {
+    setIsDragging(false);
+    localStorage.setItem('sidebar-width', String(isCollapsedRef.current ? 68 : widthRef.current));
+  };
 
-      if (newWidth < 120) {
-        setIsCollapsed(true);
-        setWidth(68); // collapsed width
-      } else {
-        const clamped = Math.min(Math.max(newWidth, 180), 400);
-        setIsCollapsed(false);
-        setWidth(clamped);
-      }
-    };
-
-    const handleMouseUp = () => {
-      if (isResizing.current) {
-        isResizing.current = false;
-        setIsDragging(false);
-        document.body.style.cursor = 'default';
-        document.body.style.userSelect = 'auto'; // Re-enable text selection
-
-        localStorage.setItem(
-          'sidebar-width',
-          String(isCollapsedRef.current ? 68 : widthRef.current)
-        );
-      }
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-    };
-  }, []);
-
-  const handleMouseDown = (e) => {
-    e.preventDefault();
-    isResizing.current = true;
-    setIsDragging(true);
-    document.body.style.cursor = 'col-resize';
-    document.body.style.userSelect = 'none'; // Prevent text selection while dragging
+  // arrow keys on the focused handle
+  const nudgeWidth = (delta) => {
+    const next = Math.min(Math.max((isCollapsed ? 68 : width) + delta, 180), 400);
+    lastExpandedWidth.current = next;
+    setIsCollapsed(false);
+    setWidth(next);
+    localStorage.setItem('sidebar-width', String(next));
   };
 
   // a double click on the resize handle puts the default width back
@@ -792,11 +771,14 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
     >
       {/* Resizer Handle (Hidden on mobile) */}
       {!isMobile && (
-        <div
-          className="absolute right-[-8px] top-0 bottom-0 w-[16px] cursor-col-resize z-50 hover:bg-[color:var(--color-ai)]/50 transition-colors opacity-0 hover:opacity-100"
-          onMouseDown={handleMouseDown}
-          onDoubleClick={resetWidth}
-          title={t('sidebar.resize_hint')}
+        <ResizeHandle
+          side="right"
+          onResizeStart={() => setIsDragging(true)}
+          onResize={resizeTo}
+          onResizeEnd={endResize}
+          onReset={resetWidth}
+          onNudge={nudgeWidth}
+          label={t('sidebar.resize_hint')}
         />
       )}
 
