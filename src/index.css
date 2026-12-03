@@ -1171,3 +1171,20 @@ select.select-styled {
     animation: none;
   }
 }
+
+/* Going between the app and the user guide (/docs/, the same site but its own
+   pages) fades across instead of flashing white */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.25s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}

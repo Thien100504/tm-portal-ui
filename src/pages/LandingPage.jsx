@@ -1,8 +1,9 @@
-import { Link, Navigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowRight,
+  LayoutDashboard,
   Bell,
   Bot,
   BookOpen,
@@ -81,13 +82,15 @@ function AssistantPreview() {
 
 export default function LandingPage() {
   const { t, i18n } = useTranslation();
-  const { theme, toggleTheme, motion: motionEnabled } = useTheme();
+  const { resolvedTheme: theme, toggleTheme, motion: motionEnabled } = useTheme();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
-  // signed in: straight to work
-  if (isAuthenticated) return <Navigate to="/dashboard" replace />;
-
+  // The landing page is the front door for everyone; signed-in people get a
+  // way straight into the app instead of the sign-in / sign-up buttons
   const guide = docsUrl('', i18n.language);
+  const primary = isAuthenticated
+    ? { to: '/dashboard', label: t('landing.cta_open_app') }
+    : { to: '/register', label: t('landing.cta_start') };
 
   return (
     <MouseGlowBackground>
@@ -129,11 +132,19 @@ export default function LandingPage() {
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
-            <Link to="/login">
-              <Button variant="outline" size="sm" className="h-8 text-[13px]">
-                {t('landing.nav.login')}
-              </Button>
-            </Link>
+            {isAuthenticated ? (
+              <Link to="/dashboard">
+                <Button size="sm" className="h-8 gap-1.5 text-[13px]">
+                  <LayoutDashboard className="h-3.5 w-3.5" /> {t('landing.nav.open_app')}
+                </Button>
+              </Link>
+            ) : (
+              <Link to="/login">
+                <Button variant="outline" size="sm" className="h-8 text-[13px]">
+                  {t('landing.nav.login')}
+                </Button>
+              </Link>
+            )}
           </nav>
         </header>
 
@@ -153,9 +164,9 @@ export default function LandingPage() {
               {t('landing.subtitle')}
             </p>
             <div className="flex flex-wrap items-center gap-3">
-              <Link to="/register">
+              <Link to={primary.to}>
                 <Button size="lg" className="gap-2">
-                  {t('landing.cta_start')} <ArrowRight className="h-4 w-4" />
+                  {primary.label} <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
               <a href={guide}>
@@ -164,12 +175,14 @@ export default function LandingPage() {
                 </Button>
               </a>
             </div>
-            <p className="mt-4 text-[12px] text-muted-foreground">
-              {t('landing.have_account')}{' '}
-              <Link to="/login" className="font-semibold text-foreground hover:underline">
-                {t('landing.nav.login')}
-              </Link>
-            </p>
+            {!isAuthenticated && (
+              <p className="mt-4 text-[12px] text-muted-foreground">
+                {t('landing.have_account')}{' '}
+                <Link to="/login" className="font-semibold text-foreground hover:underline">
+                  {t('landing.nav.login')}
+                </Link>
+              </p>
+            )}
           </motion.div>
           <motion.div {...fadeUp} transition={{ duration: 0.45, delay: 0.1 }}>
             <AssistantPreview />
@@ -236,9 +249,9 @@ export default function LandingPage() {
           >
             <h2 className="mb-2 text-2xl font-bold tracking-tight">{t('landing.end_title')}</h2>
             <p className="mb-6 text-[14px] text-muted-foreground">{t('landing.end_text')}</p>
-            <Link to="/register">
+            <Link to={primary.to}>
               <Button size="lg" className="gap-2">
-                {t('landing.cta_start')} <ArrowRight className="h-4 w-4" />
+                {primary.label} <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
           </motion.div>
@@ -251,12 +264,20 @@ export default function LandingPage() {
               <a href={guide} className="hover:text-foreground">
                 {t('landing.nav.guide')}
               </a>
-              <Link to="/login" className="hover:text-foreground">
-                {t('landing.nav.login')}
-              </Link>
-              <Link to="/register" className="hover:text-foreground">
-                {t('landing.nav.register')}
-              </Link>
+              {isAuthenticated ? (
+                <Link to="/dashboard" className="hover:text-foreground">
+                  {t('landing.nav.open_app')}
+                </Link>
+              ) : (
+                <>
+                  <Link to="/login" className="hover:text-foreground">
+                    {t('landing.nav.login')}
+                  </Link>
+                  <Link to="/register" className="hover:text-foreground">
+                    {t('landing.nav.register')}
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </footer>

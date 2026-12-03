@@ -8,7 +8,7 @@ import { switchLanguage } from '@/lib/switchLanguage';
 /** Language and theme buttons in the top-right corner of the signed-out pages. */
 export default function AuthPageToggles() {
   const { i18n } = useTranslation();
-  const { theme, toggleTheme, themeStyle, motion: motionEnabled } = useTheme();
+  const { resolvedTheme: theme, toggleTheme, themeStyle, motion: motionEnabled } = useTheme();
   const surface = themeStyle === 'glass' ? 'bg-card/50 backdrop-blur-md' : 'bg-card';
   return (
     <motion.div

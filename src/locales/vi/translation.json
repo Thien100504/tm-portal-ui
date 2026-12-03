@@ -1671,7 +1671,8 @@
       "features": "Tính năng",
       "guide": "Hướng dẫn",
       "login": "Đăng nhập",
-      "register": "Đăng ký"
+      "register": "Đăng ký",
+      "open_app": "Vào ứng dụng"
     },
     "badge": "Có trợ lý AI đi cùng",
     "title_1": "Quản lý dự án,",
@@ -1734,6 +1735,7 @@
       }
     },
     "end_title": "Bắt đầu trong một phút",
-    "end_text": "Tạo tài khoản bằng email hoặc Google, workspace cá nhân có sẵn để dùng ngay."
+    "end_text": "Tạo tài khoản bằng email hoặc Google, workspace cá nhân có sẵn để dùng ngay.",
+    "cta_open_app": "Vào ứng dụng"
   }
 }
