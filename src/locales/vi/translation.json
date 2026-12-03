@@ -1664,5 +1664,75 @@
     "linked_topic": "Đã kết nối topic “{{name}}”.",
     "guide_link": "Xem hướng dẫn",
     "hint": "Thêm bot vào nhóm rồi bấm “Kết nối tự động”."
+  },
+  "landing": {
+    "nav": {
+      "features": "Tính năng",
+      "guide": "Hướng dẫn",
+      "login": "Đăng nhập",
+      "register": "Đăng ký"
+    },
+    "badge": "Có trợ lý AI đi cùng",
+    "title_1": "Quản lý dự án,",
+    "title_2": "có AI làm cùng bạn",
+    "subtitle": "Kanban, Scrum hay Waterfall trong một nơi. Trợ lý AI đọc dự án của bạn, tạo và chia nhỏ việc, nhắc hạn và tóm tắt tình hình — luôn trong đúng quyền của bạn.",
+    "cta_start": "Dùng thử miễn phí",
+    "cta_guide": "Xem hướng dẫn",
+    "have_account": "Đã có tài khoản?",
+    "preview": {
+      "title": "Trợ lý AI",
+      "question": "Hôm nay tôi cần làm gì?",
+      "answer": "Bạn có 3 việc cho hôm nay:",
+      "tasks": [
+        "Sửa lỗi đăng nhập — quá hạn 1 ngày",
+        "Review thiết kế trang Báo cáo",
+        "Chuẩn bị demo Sprint 4"
+      ]
+    },
+    "features_title": "Mọi thứ nhóm bạn cần",
+    "features_subtitle": "Từ việc đầu tiên đến báo cáo cuối sprint, trong một ứng dụng.",
+    "features": {
+      "ways": {
+        "title": "Ba cách làm việc",
+        "text": "Kanban, Scrum với sprint và burndown, hoặc Waterfall với biểu đồ Gantt. Đổi cách làm việc bất kỳ lúc nào."
+      },
+      "ai": {
+        "title": "Trợ lý AI",
+        "text": "Hỏi về cả workspace hoặc một dự án, tạo và cập nhật task, chia task thành việc con, ước lượng story point. Mở bằng Ctrl + J."
+      },
+      "automation": {
+        "title": "Tự động hoá",
+        "text": "Quy tắc NẾU … THÌ …: task quá hạn thì tăng ưu tiên, được giao thì báo tin, task mới thì để AI tạo việc con."
+      },
+      "notifications": {
+        "title": "Thông báo khắp nơi",
+        "text": "Trong ứng dụng theo thời gian thực, qua email và nhóm Telegram của dự án — mỗi người một topic riêng."
+      },
+      "roadmap": {
+        "title": "Roadmap và báo cáo",
+        "text": "Epic → Story → Task với tiến độ từng tầng, Timeline, sức khoẻ dự án, khối lượng việc của nhóm, xuất PDF."
+      },
+      "roles": {
+        "title": "Workspace và phân quyền",
+        "text": "Workspace cá nhân hoặc nhóm, vai trò tuỳ chỉnh theo từng quyền. AI cũng chỉ làm được những gì bạn được phép."
+      }
+    },
+    "ways_title": "Chọn cách làm việc hợp với dự án",
+    "ways": {
+      "kanban": {
+        "title": "Kanban",
+        "text": "Việc đến liên tục: kéo thẻ qua các cột To Do → In Progress → In Review → Done."
+      },
+      "scrum": {
+        "title": "Scrum",
+        "text": "Làm theo sprint: lên kế hoạch từ backlog, theo dõi burndown, báo cáo khi kết thúc sprint."
+      },
+      "waterfall": {
+        "title": "Waterfall",
+        "text": "Các giai đoạn nối tiếp trên biểu đồ Gantt, giai đoạn sau chỉ bắt đầu khi giai đoạn trước xong."
+      }
+    },
+    "end_title": "Bắt đầu trong một phút",
+    "end_text": "Tạo tài khoản bằng email hoặc Google, workspace cá nhân có sẵn để dùng ngay."
   }
 }

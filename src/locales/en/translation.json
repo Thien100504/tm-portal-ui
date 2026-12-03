@@ -1676,5 +1676,75 @@
     "linked_topic": "Connected to topic “{{name}}”.",
     "guide_link": "Read the guide",
     "hint": "Add the bot to the group, then click “Connect automatically”."
+  },
+  "landing": {
+    "nav": {
+      "features": "Features",
+      "guide": "Guide",
+      "login": "Sign in",
+      "register": "Sign up"
+    },
+    "badge": "With an AI assistant along",
+    "title_1": "Project management,",
+    "title_2": "with AI working beside you",
+    "subtitle": "Kanban, Scrum or Waterfall in one place. The AI assistant reads your projects, creates and splits tasks, keeps deadlines in view and sums up where things stand — always within your own permissions.",
+    "cta_start": "Try it free",
+    "cta_guide": "Read the guide",
+    "have_account": "Already have an account?",
+    "preview": {
+      "title": "AI assistant",
+      "question": "What should I do today?",
+      "answer": "You have 3 things for today:",
+      "tasks": [
+        "Fix the login bug — 1 day overdue",
+        "Review the Reports page design",
+        "Prepare the Sprint 4 demo"
+      ]
+    },
+    "features_title": "Everything your team needs",
+    "features_subtitle": "From the first task to the end-of-sprint report, in one app.",
+    "features": {
+      "ways": {
+        "title": "Three ways of working",
+        "text": "Kanban, Scrum with sprints and burndown, or Waterfall with a Gantt chart. Switch any time."
+      },
+      "ai": {
+        "title": "AI assistant",
+        "text": "Ask about the whole workspace or one project, create and update tasks, split a task into sub-tasks, estimate story points. Open it with Ctrl + J."
+      },
+      "automation": {
+        "title": "Automation",
+        "text": "IF … THEN … rules: raise the priority of overdue tasks, notify on assignment, let AI create sub-tasks for new ones."
+      },
+      "notifications": {
+        "title": "Notifications everywhere",
+        "text": "Live in the app, by email and in the project's Telegram group — a topic for each person."
+      },
+      "roadmap": {
+        "title": "Roadmap and reports",
+        "text": "Epics → Stories → Tasks with progress at each level, Timeline, project health, team workload, PDF export."
+      },
+      "roles": {
+        "title": "Workspaces and roles",
+        "text": "Personal or team workspaces, custom roles built from permissions. The AI can only do what you are allowed to do."
+      }
+    },
+    "ways_title": "Pick the way of working that fits",
+    "ways": {
+      "kanban": {
+        "title": "Kanban",
+        "text": "Continuous flow: drag cards through To Do → In Progress → In Review → Done."
+      },
+      "scrum": {
+        "title": "Scrum",
+        "text": "Work in sprints: plan from the backlog, follow the burndown, report when the sprint ends."
+      },
+      "waterfall": {
+        "title": "Waterfall",
+        "text": "Phases one after another on a Gantt chart; a phase starts once the ones before it are done."
+      }
+    },
+    "end_title": "Start in a minute",
+    "end_text": "Sign up with email or Google; your personal workspace is ready to use."
   }
 }
