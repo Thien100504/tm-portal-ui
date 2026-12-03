@@ -911,7 +911,13 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
         onNavigate={isMobile ? onMobileClose : undefined}
       />
 
-      <nav className="scrollbar-thin flex-1 overflow-y-auto overflow-x-hidden py-1 px-2">
+      {/* Collapsed, a project's tabs can make the list taller than the window: its
+          scrollbar then took ~10px of the 68px rail, the items shrank around their
+          fixed 40px icons and the selected one's highlight sat off-centre. The
+          rail still scrolls (wheel, touch, keyboard), without a visible bar. */}
+      <nav
+        className={`${effectiveIsCollapsed ? 'scrollbar-none' : 'scrollbar-thin'} flex-1 overflow-y-auto overflow-x-hidden py-1 px-2`}
+      >
         <NavGroup
           label={t('sidebar.group_workspace')}
           items={navMain}
