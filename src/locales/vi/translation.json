@@ -160,7 +160,8 @@
     "reset_token_invalid": "Link đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.",
     "reset_requested": "Nếu email có tài khoản, link đặt lại mật khẩu đã được gửi.",
     "password_reset_done": "Đã đổi mật khẩu.",
-    "current_password_invalid": "Mật khẩu hiện tại không đúng."
+    "current_password_invalid": "Mật khẩu hiện tại không đúng.",
+    "learn_more": "Tìm hiểu TaskFlow"
   },
   "password": {
     "requires_uppercase": "Mật khẩu phải chứa ít nhất một chữ hoa.",
@@ -200,7 +201,7 @@
     "telegram_id": "Telegram Group Chat ID (Tùy chọn)",
     "telegram_id_placeholder": "VD: -5171357396",
     "telegram_hint_1": "Mời Bot",
-    "telegram_hint_2": "vào nhóm và dùng lệnh /start để nhận thông báo tự động.",
+    "telegram_hint_2": "vào nhóm rồi bấm “Kết nối tự động”.",
     "remove_member_confirm": "{{name}} sẽ bị xóa khỏi project và không thể truy cập task nữa.",
     "member_add_failed": "Không thể thêm thành viên",
     "member_updated": "Đã cập nhật vai trò",
@@ -1020,7 +1021,7 @@
       "start_date": "Ngày bắt đầu",
       "end_date": "Ngày kết thúc",
       "telegram_label": "Telegram Group Chat ID (Tùy chọn)",
-      "telegram_hint": "Mời Bot @TM_1005_BOT vào nhóm và dùng lệnh /start để nhận thông báo tự động.",
+      "telegram_hint": "Thêm bot vào nhóm rồi bấm “Kết nối tự động”.",
       "cancel": "Hủy",
       "submit": "Tạo dự án"
     },
@@ -1644,5 +1645,94 @@
       "late": "Xong trễ",
       "overdue": "Đang quá hạn"
     }
+  },
+  "telegram": {
+    "not_configured": "Máy chủ chưa có bot Telegram. Nhờ quản trị viên làm bước 1 trong hướng dẫn.",
+    "bad_token": "Token bot Telegram trên máy chủ không hợp lệ.",
+    "webhook_set": "Bot đang dùng webhook nên không đọc được tin nhắn. Hãy xoá webhook của bot.",
+    "unreachable": "Không kết nối được tới Telegram. Thử lại sau ít phút.",
+    "link_expired": "Mã đã hết hạn. Hãy tạo mã mới.",
+    "project_required": "Cần chọn project.",
+    "connect_group": "Kết nối tự động",
+    "connect_topic": "Lấy tự động",
+    "code_expired_retry": "Mã đã hết hạn — tạo mã mới",
+    "send_in_group": "Gửi lệnh này vào nhóm Telegram (bot phải có trong nhóm):",
+    "send_in_topic": "Gửi lệnh này bên trong topic của bạn:",
+    "copy": "Sao chép lệnh",
+    "waiting": "Đang chờ tin nhắn… mã còn {{time}}",
+    "linked_group": "Đã kết nối nhóm “{{name}}”. Nhớ bấm Lưu.",
+    "linked_topic": "Đã kết nối topic “{{name}}”.",
+    "guide_link": "Xem hướng dẫn",
+    "hint": "Thêm bot vào nhóm rồi bấm “Kết nối tự động”."
+  },
+  "landing": {
+    "nav": {
+      "features": "Tính năng",
+      "guide": "Hướng dẫn",
+      "login": "Đăng nhập",
+      "register": "Đăng ký"
+    },
+    "badge": "Có trợ lý AI đi cùng",
+    "title_1": "Quản lý dự án,",
+    "title_2": "có AI làm cùng bạn",
+    "subtitle": "Kanban, Scrum hay Waterfall trong một nơi. Trợ lý AI đọc dự án của bạn, tạo và chia nhỏ việc, nhắc hạn và tóm tắt tình hình — luôn trong đúng quyền của bạn.",
+    "cta_start": "Dùng thử miễn phí",
+    "cta_guide": "Xem hướng dẫn",
+    "have_account": "Đã có tài khoản?",
+    "preview": {
+      "title": "Trợ lý AI",
+      "question": "Hôm nay tôi cần làm gì?",
+      "answer": "Bạn có 3 việc cho hôm nay:",
+      "tasks": [
+        "Sửa lỗi đăng nhập — quá hạn 1 ngày",
+        "Review thiết kế trang Báo cáo",
+        "Chuẩn bị demo Sprint 4"
+      ]
+    },
+    "features_title": "Mọi thứ nhóm bạn cần",
+    "features_subtitle": "Từ việc đầu tiên đến báo cáo cuối sprint, trong một ứng dụng.",
+    "features": {
+      "ways": {
+        "title": "Ba cách làm việc",
+        "text": "Kanban, Scrum với sprint và burndown, hoặc Waterfall với biểu đồ Gantt. Đổi cách làm việc bất kỳ lúc nào."
+      },
+      "ai": {
+        "title": "Trợ lý AI",
+        "text": "Hỏi về cả workspace hoặc một dự án, tạo và cập nhật task, chia task thành việc con, ước lượng story point. Mở bằng Ctrl + J."
+      },
+      "automation": {
+        "title": "Tự động hoá",
+        "text": "Quy tắc NẾU … THÌ …: task quá hạn thì tăng ưu tiên, được giao thì báo tin, task mới thì để AI tạo việc con."
+      },
+      "notifications": {
+        "title": "Thông báo khắp nơi",
+        "text": "Trong ứng dụng theo thời gian thực, qua email và nhóm Telegram của dự án — mỗi người một topic riêng."
+      },
+      "roadmap": {
+        "title": "Roadmap và báo cáo",
+        "text": "Epic → Story → Task với tiến độ từng tầng, Timeline, sức khoẻ dự án, khối lượng việc của nhóm, xuất PDF."
+      },
+      "roles": {
+        "title": "Workspace và phân quyền",
+        "text": "Workspace cá nhân hoặc nhóm, vai trò tuỳ chỉnh theo từng quyền. AI cũng chỉ làm được những gì bạn được phép."
+      }
+    },
+    "ways_title": "Chọn cách làm việc hợp với dự án",
+    "ways": {
+      "kanban": {
+        "title": "Kanban",
+        "text": "Việc đến liên tục: kéo thẻ qua các cột To Do → In Progress → In Review → Done."
+      },
+      "scrum": {
+        "title": "Scrum",
+        "text": "Làm theo sprint: lên kế hoạch từ backlog, theo dõi burndown, báo cáo khi kết thúc sprint."
+      },
+      "waterfall": {
+        "title": "Waterfall",
+        "text": "Các giai đoạn nối tiếp trên biểu đồ Gantt, giai đoạn sau chỉ bắt đầu khi giai đoạn trước xong."
+      }
+    },
+    "end_title": "Bắt đầu trong một phút",
+    "end_text": "Tạo tài khoản bằng email hoặc Google, workspace cá nhân có sẵn để dùng ngay."
   }
 }

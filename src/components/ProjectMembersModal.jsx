@@ -10,6 +10,8 @@ import rbacService from '@/services/rbacService';
 import { Modal } from '@/components/ui/Modal';
 import CustomSelect from '@/components/ui/CustomSelect';
 import AvatarFace from '@/components/ui/AvatarFace';
+import TelegramConnect from '@/components/TelegramConnect';
+import { useAuthStore } from '@/store/authStore';
 
 export default function ProjectMembersModal({ project, onClose }) {
   const { t } = useTranslation();
@@ -17,6 +19,7 @@ export default function ProjectMembersModal({ project, onClose }) {
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedRoles, setSelectedRoles] = useState({});
+  const meId = useAuthStore((s) => s.user?.id);
 
   useEffect(() => {
     // trimmed, so "a " is one character like the hint below counts it
@@ -223,25 +226,42 @@ export default function ProjectMembersModal({ project, onClose }) {
                 </div>
 
                 {/* Topic ID Input */}
-                <div className="flex items-center gap-2 mt-1 pt-2 border-t border-border">
-                  <span className="text-[10px] text-muted-foreground whitespace-nowrap font-medium">
-                    {t('project.topic_id')}:
-                  </span>
-                  <input
-                    type="text"
-                    placeholder="e.g. 15"
-                    defaultValue={m.telegram_thread_id || ''}
-                    onBlur={(e) => {
-                      const val = e.target.value.trim();
-                      if (val !== (m.telegram_thread_id || '')) {
+                <div className="mt-1 pt-2 border-t border-border space-y-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] text-muted-foreground whitespace-nowrap font-medium">
+                      {t('project.topic_id')}:
+                    </span>
+                    <input
+                      // remounted with the new value once "Get automatically" saved it
+                      key={m.telegram_thread_id || ''}
+                      type="text"
+                      placeholder="e.g. 15"
+                      defaultValue={m.telegram_thread_id || ''}
+                      onBlur={(e) => {
+                        const val = e.target.value.trim();
+                        if (val !== (m.telegram_thread_id || '')) {
+                          updateMemberMutation.mutate({
+                            userId: m.user_id,
+                            data: { telegram_thread_id: val || null },
+                          });
+                        }
+                      }}
+                      className="flex-1 bg-background/50 border border-border rounded px-2 py-1 text-[11px] focus:outline-none focus:ring-1 focus:ring-[color:var(--color-ai)] transition-shadow"
+                    />
+                  </div>
+                  {/* only the member can send in their own topic; needs the project's group */}
+                  {m.user_id === meId && project.telegram_chat_id && (
+                    <TelegramConnect
+                      kind="topic"
+                      projectId={project.id}
+                      onLinked={(r) =>
                         updateMemberMutation.mutate({
                           userId: m.user_id,
-                          data: { telegram_thread_id: val || null },
-                        });
+                          data: { telegram_thread_id: r.topic.id },
+                        })
                       }
-                    }}
-                    className="flex-1 bg-background/50 border border-border rounded px-2 py-1 text-[11px] focus:outline-none focus:ring-1 focus:ring-[color:var(--color-ai)] transition-shadow"
-                  />
+                    />
+                  )}
                 </div>
               </div>
             ))

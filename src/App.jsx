@@ -53,6 +53,7 @@ const AdminPage = lazyPage(() => import('@/pages/AdminPage'));
 const RoadmapPage = lazyPage(() => import('@/pages/RoadmapPage'));
 const ProjectSettingsPage = lazyPage(() => import('@/pages/ProjectSettingsPage'));
 const ProfilePage = lazyPage(() => import('@/pages/ProfilePage'));
+const LandingPage = lazyPage(() => import('@/pages/LandingPage'));
 
 export default function App() {
   const { i18n } = useTranslation();
@@ -138,8 +139,8 @@ export default function App() {
           </Route>
         </Route>
 
-        {/* Root redirect */}
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        {/* Root: the landing page; signed-in users go on to the dashboard */}
+        <Route path="/" element={<LandingPage />} />
 
         {/* Catch-all redirect */}
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
