@@ -26,7 +26,7 @@ import { switchLanguage } from '@/lib/switchLanguage';
 export default function RegisterPage() {
   const navigate = useNavigate();
   const { registerAsync } = useAuth();
-  const { theme, toggleTheme, themeStyle, motion: motionEnabled } = useTheme();
+  const { resolvedTheme: theme, toggleTheme, themeStyle, motion: motionEnabled } = useTheme();
   const { t, i18n } = useTranslation();
   const [globalError, setGlobalError] = useState('');
   const isGlass = themeStyle === 'glass';

@@ -7,6 +7,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="color-scheme" content="light dark" />
+    <style>
+      @media (prefers-color-scheme: dark) {
+        html:not(.light) {
+          background: oklch(0.16 0.012 260);
+        }
+      }
+    </style>
     <title>Task Manager AI</title>
   </head>
   <body>

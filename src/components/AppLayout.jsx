@@ -525,7 +525,7 @@ function TopBar({ onMenuClick }) {
         </Button>
 
         <div className="hidden sm:flex items-center text-muted-foreground font-medium shrink-0">
-          <Link to="/" className="hover:text-foreground transition-colors">
+          <Link to="/dashboard" className="hover:text-foreground transition-colors">
             TaskFlow
           </Link>
         </div>

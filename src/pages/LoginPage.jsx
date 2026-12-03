@@ -18,7 +18,7 @@ import { switchLanguage } from '@/lib/switchLanguage';
 
 export default function LoginPage() {
   const { loginAsync } = useAuth();
-  const { theme, toggleTheme, themeStyle, motion: motionEnabled } = useTheme();
+  const { resolvedTheme: theme, toggleTheme, themeStyle, motion: motionEnabled } = useTheme();
   const { t, i18n } = useTranslation();
   const [globalError, setGlobalError] = useState('');
   // too many wrong passwords: locked until this time (ms), from Retry-After
