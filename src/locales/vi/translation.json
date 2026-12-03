@@ -1450,7 +1450,8 @@
       "cancelled": "Đã huỷ",
       "expired": "Yêu cầu này đã hết hạn. Hãy nhờ trợ lý lại."
     },
-    "thinking": "Đang trả lời…"
+    "thinking": "Đang trả lời…",
+    "jump_latest": "Tới tin nhắn mới nhất"
   },
   "hierarchy": {
     "add_story": "Story",

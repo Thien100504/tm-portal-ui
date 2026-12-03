@@ -1073,3 +1073,34 @@ select.select-styled {
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
 }
+
+/* AI chat: a soft caret after the last words while the reply is being written */
+[data-streaming] > div > :is(p, blockquote):last-child::after,
+[data-streaming] > div > :is(ul, ol):last-child > li:last-child::after {
+  content: '';
+  display: inline-block;
+  width: 0.45em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  border-radius: 2px;
+  background: var(--color-ai);
+  animation: ai-caret 1s ease-in-out infinite;
+}
+
+@keyframes ai-caret {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-streaming] > div > :is(p, blockquote):last-child::after,
+  [data-streaming] > div > :is(ul, ol):last-child > li:last-child::after {
+    animation: none;
+  }
+}
