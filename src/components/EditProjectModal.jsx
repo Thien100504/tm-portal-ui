@@ -9,11 +9,12 @@ import { Button } from '@/components/ui/Button';
 import DatePicker from '@/components/ui/DatePicker';
 import MethodologyPicker from '@/components/MethodologyPicker';
 import TelegramConnect from '@/components/TelegramConnect';
+import { docsUrl } from '@/lib/docs';
 import { useProjectWorkspace } from '@/hooks/useProjectWorkspace';
 
 export default function EditProjectModal({ project, onClose }) {
   const qc = useQueryClient();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isOn } = useProjectWorkspace(project?.id);
 
   const {
@@ -120,23 +121,12 @@ export default function EditProjectModal({ project, onClose }) {
         </div>
 
         <div>
-          <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1.5">
-            {t('project.telegram_id')}
-          </label>
-          <input
-            {...register('telegram_chat_id')}
-            placeholder="-5171357396"
-            className="w-full bg-background border border-border rounded-lg px-3 py-2 text-[13px] focus:outline-none focus:border-[color:var(--color-ai)] focus:ring-1 focus:ring-[color:var(--color-ai)] transition-all"
-          />
-          <div className="mt-1.5 flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-            <TelegramConnect
-              kind="group"
-              projectId={project?.id}
-              onLinked={(r) => setValue('telegram_chat_id', r.chat_id, { shouldDirty: true })}
-              className="flex-1 min-w-0"
-            />
+          <div className="flex items-baseline justify-between gap-3 mb-1.5">
+            <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+              {t('project.telegram_id')}
+            </label>
             <a
-              href="/help/telegram"
+              href={docsUrl('guide/telegram', i18n.language)}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[10px] text-muted-foreground hover:text-foreground hover:underline shrink-0"
@@ -144,6 +134,17 @@ export default function EditProjectModal({ project, onClose }) {
               {t('telegram.guide_link')}
             </a>
           </div>
+          <input
+            {...register('telegram_chat_id')}
+            placeholder="-5171357396"
+            className="w-full bg-background border border-border rounded-lg px-3 py-2 text-[13px] focus:outline-none focus:border-[color:var(--color-ai)] focus:ring-1 focus:ring-[color:var(--color-ai)] transition-all"
+          />
+          <TelegramConnect
+            kind="group"
+            projectId={project?.id}
+            onLinked={(r) => setValue('telegram_chat_id', r.chat_id, { shouldDirty: true })}
+            className="mt-1.5"
+          />
         </div>
 
         <MethodologyPicker

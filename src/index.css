@@ -1055,52 +1055,34 @@ select.select-styled {
 }
 
 /* The topbar AI button.
-   Closed (.ai-halo): an organic morphing rainbow border. A faint ring sits
-   just outside the button and slowly changes shape like a drop of water,
-   with a soft spectrum ping every few seconds, so the AI feature stands out
-   without pulling the eye all the time.
-   Opened (.ai-settle): the blob shrinks back onto the button's edge and
-   becomes the full ring. */
+   Closed (.ai-halo): a faint rainbow ring on the button's edge, turning
+   slowly, so the AI feature stands out without pulling the eye.
+   Opened (.ai-blob): the ring grows out of the edge into an organic morphing
+   rainbow border that keeps changing shape like a drop of water; closing
+   settles it back onto the edge. */
 .ai-halo {
   --ai-speed: 6s;
 }
 .ai-halo::before {
-  inset: -3px;
   opacity: 0.45;
   transition: opacity var(--dur-hover) ease;
+}
+/* only right after closing: not on every page load */
+.ai-halo[data-closing]::before {
   animation:
     ai-spin var(--ai-speed) linear infinite,
-    ai-morph 7s ease-in-out infinite,
-    ai-grow 0.45s ease-out;
+    ai-settle 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .ai-halo:hover::before,
 .ai-halo:focus-visible::before {
   opacity: 0.95;
 }
-/* the ping replaces the (hidden) glow: the same blob, growing and fading */
-.ai-halo::after,
-.theme-sketch .ai-rainbow.ai-halo::after {
-  display: block;
+.ai-blob::before {
   inset: -3px;
-  z-index: 0;
-  padding: 0;
-  border: 1.5px solid transparent;
-  background: var(--ai-spectrum) border-box;
-  -webkit-mask:
-    linear-gradient(#000 0 0) padding-box,
-    linear-gradient(#000 0 0) border-box;
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  filter: none;
-  opacity: 0;
-  animation:
-    ai-ping 4.5s cubic-bezier(0, 0, 0.2, 1) 1.5s infinite,
-    ai-morph 7s ease-in-out infinite;
-}
-.ai-settle::before {
   animation:
     ai-spin var(--ai-speed) linear infinite,
-    ai-settle 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    ai-morph 7s ease-in-out infinite,
+    ai-grow 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @keyframes ai-morph {
@@ -1120,7 +1102,6 @@ select.select-styled {
   from {
     inset: 0;
     border-radius: var(--radius-lg);
-    opacity: 1;
   }
 }
 /* from the blob back onto the button's edge */
@@ -1128,26 +1109,14 @@ select.select-styled {
   from {
     inset: -3px;
     border-radius: 42% 58% 55% 45% / 48% 42% 58% 52%;
-    opacity: 0.45;
+    opacity: 1;
   }
 }
-@keyframes ai-ping {
-  0% {
-    transform: scale(1);
-    opacity: 0.5;
-  }
-  45%,
-  100% {
-    transform: scale(1.45);
-    opacity: 0;
-  }
-}
-/* the motion switch ends every animation on its last frame; the system
-   setting stops them: a still ring, no ping */
+/* the motion switch ends every animation on its last frame (a still blob);
+   the system setting stops them */
 @media (prefers-reduced-motion: reduce) {
   .ai-halo::before,
-  .ai-halo::after,
-  .ai-settle::before {
+  .ai-blob::before {
     animation: none;
   }
 }

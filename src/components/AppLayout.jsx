@@ -391,6 +391,9 @@ function AssistantToggle() {
   const open = useAssistantStore((s) => s.open);
   const toggle = useAssistantStore((s) => s.toggle);
   const { configured } = useAiStatus(settings.enable_ai !== false);
+  // the blob settles back onto the edge only after a close, not on page load
+  const wasOpen = useRef(open);
+  if (open) wasOpen.current = true;
 
   // Ctrl/⌘ + J opens and closes the assistant from anywhere
   useEffect(() => {
@@ -416,13 +419,14 @@ function AssistantToggle() {
         onClick={toggle}
         aria-label={t('assistant.toggle')}
         aria-pressed={open}
+        data-closing={!open && wasOpen.current ? '' : undefined}
         className={`w-8 h-8 rounded-lg shadow-sm transition-colors ${
           !configured
             ? `text-muted-foreground/60 hover:text-muted-foreground ${open ? 'bg-muted' : 'hover:bg-background'}`
             : open
-              ? // opened: the morphing ring settles onto the edge
-                'ai-rainbow ai-rainbow-sm ai-settle relative text-[color:var(--color-ai)] bg-[color:var(--color-ai)]/10'
-              : // closed: a morphing rainbow ring and a ping mark the AI feature
+              ? // opened: the ring grows into a morphing rainbow blob
+                'ai-rainbow ai-rainbow-sm ai-blob relative text-[color:var(--color-ai)] bg-[color:var(--color-ai)]/10'
+              : // closed: a faint ring on the edge marks the AI feature
                 'ai-rainbow ai-rainbow-sm ai-halo relative text-muted-foreground hover:text-[color:var(--color-ai)] hover:bg-background'
         }`}
       >
@@ -616,9 +620,6 @@ function TopBar({ onMenuClick }) {
           {/* Pomodoro Quick Toggle */}
           <PomodoroQuickToggle />
 
-          {/* AI assistant sidebar */}
-          <AssistantToggle />
-
           {/* Language toggle */}
           <Tooltip content="Change Language" position="bottom">
             <Button
@@ -696,6 +697,9 @@ function TopBar({ onMenuClick }) {
 
           {/* Notification Bell */}
           <NotificationBell />
+
+          {/* AI assistant: last, right above the sidebar it opens */}
+          <AssistantToggle />
         </div>
       </div>
     </header>

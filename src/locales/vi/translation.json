@@ -39,8 +39,7 @@
     "error_occurred": "Đã xảy ra lỗi",
     "clear": "Xóa",
     "version_tooltip": "UI {{ui}} · API {{api}}",
-    "version_label": "Phiên bản {{version}}",
-    "guide": "Hướng dẫn sử dụng"
+    "version_label": "Phiên bản {{version}}"
   },
   "sidebar": {
     "collapse_sidebar": "Thu gọn thanh bên",
@@ -161,7 +160,8 @@
     "reset_token_invalid": "Link đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.",
     "reset_requested": "Nếu email có tài khoản, link đặt lại mật khẩu đã được gửi.",
     "password_reset_done": "Đã đổi mật khẩu.",
-    "current_password_invalid": "Mật khẩu hiện tại không đúng."
+    "current_password_invalid": "Mật khẩu hiện tại không đúng.",
+    "learn_more": "Tìm hiểu TaskFlow"
   },
   "password": {
     "requires_uppercase": "Mật khẩu phải chứa ít nhất một chữ hoa.",
@@ -1664,60 +1664,5 @@
     "linked_topic": "Đã kết nối topic “{{name}}”.",
     "guide_link": "Xem hướng dẫn",
     "hint": "Thêm bot vào nhóm rồi bấm “Kết nối tự động”."
-  },
-  "telegramGuide": {
-    "title": "Nhận thông báo qua Telegram",
-    "intro": "TaskFlow có thể gửi thông báo của project vào một nhóm Telegram: được giao việc, task hoàn thành, task quá hạn, sprint bắt đầu và kết thúc. Nếu nhóm bật Topics, mỗi thành viên có thể nhận thông báo của mình trong topic riêng.",
-    "status_ready": "Máy chủ đã có bot {{bot}}. Bạn có thể bắt đầu từ bước 2.",
-    "status_missing": "Máy chủ chưa có bot. Quản trị viên cần làm bước 1 trước.",
-    "step": "Bước {{n}}",
-    "admin_title": "Tạo bot (quản trị viên, làm một lần)",
-    "admin_steps": [
-      "Trong Telegram, mở chat với `@BotFather` — tài khoản chính thức của Telegram để tạo bot (có dấu tick xanh).",
-      "Gửi lệnh `/newbot`. BotFather hỏi tên hiển thị (ví dụ `TaskFlow Notify`), rồi hỏi username.",
-      "Username phải kết thúc bằng `bot` (ví dụ `taskflow_notify_bot`), dài 5–32 ký tự gồm chữ Latin, số và dấu gạch dưới. Username không đổi được về sau.",
-      "BotFather trả về token của bot. Giữ token như mật khẩu: ai có token đều điều khiển được bot. Nếu lộ, dùng lệnh `/token` trong BotFather để tạo token mới.",
-      "Trên máy chủ, đặt token vào `TELEGRAM_BOT_TOKEN` trong file `.env` (API và notify worker dùng chung), rồi chạy lại `docker compose up -d`."
-    ],
-    "admin_notes": [
-      "Giữ chế độ privacy mặc định của bot (đang bật). Khi đó trong nhóm bot chỉ nhận các lệnh gửi đích danh cho nó, như `/link@tên_bot`, và không đọc tin nhắn khác — đủ cho TaskFlow.",
-      "Không đặt webhook cho bot: Telegram không cho đọc tin nhắn bằng getUpdates khi bot có webhook."
-    ],
-    "pm_title": "Kết nối nhóm với project (Project Manager)",
-    "pm_steps": [
-      "Tạo một nhóm Telegram cho project, hoặc dùng nhóm có sẵn.",
-      "Nếu muốn mỗi người có topic riêng: vào cài đặt nhóm và bật Topics (cần quyền admin nhóm). Làm việc này trước khi kết nối.",
-      "Thêm bot vào nhóm: Thêm thành viên → tìm `@{{bot}}`.",
-      "Trong TaskFlow, mở form tạo hoặc sửa project, ở mục Telegram bấm **Kết nối tự động**.",
-      "Sao chép lệnh dạng `/link@{{bot}} ABCD2345` và gửi vào nhóm trong vòng 10 phút. Bot trả lời “✅ đã kết nối”, ô Chat ID tự điền. Bấm **Lưu**."
-    ],
-    "pm_warn": "Bật Topics sẽ nâng nhóm thường lên supergroup và Telegram cấp cho nhóm một Chat ID mới. Nếu bạn bật Topics sau khi đã kết nối, hãy kết nối lại.",
-    "member_title": "Topic riêng cho từng người (thành viên, tuỳ chọn)",
-    "member_steps": [
-      "Trong nhóm đã bật Topics, tạo một topic cho mình (hoặc nhờ admin tạo).",
-      "Trong TaskFlow, mở bảng Kanban của project → Thành viên. Ở dòng của bạn, cạnh ô Topic ID, bấm **Lấy tự động**.",
-      "Gửi lệnh vừa hiện ra bên trong topic đó. Từ giờ thông báo của bạn vào đúng topic này."
-    ],
-    "manual_title": "Lấy Chat ID thủ công (quản trị viên)",
-    "manual_steps": [
-      "Gửi một lệnh cho bot trong nhóm, ví dụ `/start@{{bot}}`.",
-      "Mở `https://api.telegram.org/bot<TOKEN>/getUpdates` (thay `<TOKEN>` bằng token của bot) và tìm `\"chat\":{\"id\":…}` — số đó là Chat ID của nhóm. Tin nhắn trong topic có thêm `message_thread_id`, đó là Topic ID.",
-      "Lưu ý: TaskFlow cũng đọc từ getUpdates, nên tin nhắn đã được TaskFlow đọc sẽ không hiện ở đây nữa."
-    ],
-    "trouble_title": "Không nhận được thông báo?",
-    "trouble": [
-      "Kiểm tra bot còn trong nhóm và nhóm cho phép thành viên gửi tin.",
-      "Vừa bật Topics? Chat ID đã đổi — kết nối lại nhóm.",
-      "Mã hết hạn sau 10 phút; bấm lại để tạo mã mới.",
-      "Gửi lệnh sai chỗ (chat riêng với bot, hoặc ngoài topic): bot sẽ nhắc, gửi lại đúng chỗ bằng chính mã đó.",
-      "Telegram giới hạn bot khoảng 20 tin mỗi phút trong một nhóm, nên khi có rất nhiều thay đổi cùng lúc, tin có thể đến chậm."
-    ],
-    "sources_title": "Tài liệu chính thức của Telegram",
-    "sources": {
-      "features": "Bot features: BotFather, privacy mode",
-      "tutorial": "From BotFather to “Hello World”",
-      "api": "Bot API: getUpdates, sendMessage",
-      "topics": "Topics in groups"
-    }
   }
 }
