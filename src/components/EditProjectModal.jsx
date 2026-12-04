@@ -10,12 +10,12 @@ import DatePicker from '@/components/ui/DatePicker';
 import MethodologyPicker from '@/components/MethodologyPicker';
 import TelegramConnect from '@/components/TelegramConnect';
 import { docsUrl } from '@/lib/docs';
-import { useProjectWorkspace } from '@/hooks/useProjectWorkspace';
+import { isFeatureOn, useProjectWorkspace } from '@/hooks/useProjectWorkspace';
 
 export default function EditProjectModal({ project, onClose }) {
   const qc = useQueryClient();
   const { t, i18n } = useTranslation();
-  const { isOn } = useProjectWorkspace(project?.id);
+  const { workspace } = useProjectWorkspace(project?.id);
 
   const {
     register,
@@ -150,7 +150,10 @@ export default function EditProjectModal({ project, onClose }) {
         <MethodologyPicker
           value={watch('methodology')}
           onChange={(val) => setValue('methodology', val)}
-          sprintOn={isOn('enable_sprint') || project?.methodology === 'scrum'}
+          // the workspace's sprint setting, not isOn('enable_sprint'): that one is
+          // also off for a project that is not Scrum yet, so a project moved to
+          // Kanban could never go back to Scrum
+          sprintOn={isFeatureOn(workspace, 'enable_sprint') || project?.methodology === 'scrum'}
         />
       </form>
     </Modal>
