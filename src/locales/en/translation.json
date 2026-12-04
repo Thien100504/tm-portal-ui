@@ -1380,6 +1380,7 @@
       "action_failed": "Not done: {{reason}}",
       "epic_created": "Created epic: {{name}}",
       "epic_updated": "Updated epic: {{name}}",
+      "project_updated": "Updated project: {{name}}",
       "phase_created": "Created phase: {{name}}",
       "phase_started": "Started phase: {{name}}",
       "phase_completed": "Completed phase: {{name}}"
