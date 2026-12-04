@@ -1371,6 +1371,7 @@
       "action_failed": "Chưa thực hiện được: {{reason}}",
       "epic_created": "Đã tạo epic: {{name}}",
       "epic_updated": "Đã cập nhật epic: {{name}}",
+      "project_updated": "Đã cập nhật dự án: {{name}}",
       "phase_created": "Đã tạo giai đoạn: {{name}}",
       "phase_started": "Đã bắt đầu giai đoạn: {{name}}",
       "phase_completed": "Đã hoàn thành giai đoạn: {{name}}"
