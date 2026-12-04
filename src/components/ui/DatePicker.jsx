@@ -63,6 +63,15 @@ const DatePicker = forwardRef(function DatePicker(
     if (value !== undefined) setLocalValue(value || '');
   }, [value]);
 
+  // Registered with react-hook-form ({...register(name)}), there is no value
+  // prop: the form writes its default into the hidden input through the ref,
+  // so show what it holds (before this, a saved date showed as empty)
+  useEffect(() => {
+    if (value === undefined && hiddenInputRef.current?.value) {
+      setLocalValue(hiddenInputRef.current.value);
+    }
+  }, [value]);
+
   useEffect(() => {
     const d = parseDate(localValue);
     if (d) setViewDate(d);
@@ -111,7 +120,9 @@ const DatePicker = forwardRef(function DatePicker(
         el.dispatchEvent(new Event('input', { bubbles: true }));
         el.dispatchEvent(new Event('change', { bubbles: true }));
       }
-      onChange?.({ target: { value: dateStr } });
+      // react-hook-form's onChange finds the field by target.name: hand it the
+      // hidden input (name + value), not a bare { value } it would ignore
+      onChange?.({ target: el ?? { value: dateStr }, type: 'change' });
     },
     [onChange]
   );
