@@ -25,7 +25,6 @@ import notificationService from '@/services/notificationService';
 import { formatDistanceToNow, format } from 'date-fns';
 import { vi as viLocale, enUS as enLocale } from 'date-fns/locale';
 import { Pagination } from '@/components/ui/Pagination';
-import { usePager } from '@/hooks/usePager';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 
 function formatRelativeTime(dateStr, lang) {
@@ -112,24 +111,35 @@ export default function NotificationsPage() {
   const queryClient = useQueryClient();
   const { themeStyle } = useTheme();
   const isGlass = themeStyle === 'glass';
-  const [filter, setFilter] = useState('all');
+  const [filter, setFilterState] = useState('all');
+  // paged by cursor: cursors[i] opens page i (null for the first), so going
+  // back reuses the cursor of the page before
+  const [pageSize, setPageSizeState] = useState(20);
+  const [cursors, setCursors] = useState([null]);
+  const page = cursors.length - 1;
+  const setFilter = (f) => {
+    setFilterState(f);
+    setCursors([null]);
+  };
+  const setPageSize = (size) => {
+    setPageSizeState(size);
+    setCursors([null]);
+  };
 
   const { data: count = 0 } = useQuery({
     queryKey: ['notifications-count'],
     queryFn: () => notificationService.getUnreadCount(),
   });
 
-  // a page at a time, filtered by the notification service
-  const pager = usePager(filter, 20);
   const {
     data: pageData,
     isLoading,
+    isPlaceholderData,
     isError,
     refetch,
   } = useQuery({
-    queryKey: ['notifications', 'list', 'page', filter, pager.page, pager.pageSize],
-    queryFn: () =>
-      notificationService.getPage({ filter, limit: pager.pageSize, offset: pager.offset }),
+    queryKey: ['notifications', 'list', 'page', filter, pageSize, cursors[page]],
+    queryFn: () => notificationService.list({ filter, limit: pageSize, cursor: cursors[page] }),
     placeholderData: keepPreviousData,
   });
   const notifications = pageData?.items ?? [];
@@ -378,11 +388,16 @@ export default function NotificationsPage() {
 
       {!isLoading && (
         <Pagination
-          page={pager.page}
-          pageSize={pager.pageSize}
-          total={pageData?.total ?? 0}
-          onPageChange={pager.setPage}
-          onPageSizeChange={pager.setPageSize}
+          sequential
+          page={page}
+          pageSize={pageSize}
+          total={pageData?.total}
+          count={notifications.length}
+          hasNext={!!pageData?.next_cursor && !isPlaceholderData}
+          onPageChange={(p) =>
+            setCursors((c) => (p > page ? [...c, pageData.next_cursor] : c.slice(0, p + 1)))
+          }
+          onPageSizeChange={setPageSize}
           className="mt-4"
         />
       )}

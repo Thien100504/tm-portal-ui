@@ -198,7 +198,7 @@ export default function ProjectListPage() {
   const { data, isLoading } = useQuery({
     queryKey: ['projects', activeWorkspaceId, 'page', listTab, search, pager.page, pager.pageSize],
     queryFn: () =>
-      projectService.getProjectsPage({
+      projectService.getProjects({
         workspaceId: activeWorkspaceId,
         status: listTab,
         q: search,

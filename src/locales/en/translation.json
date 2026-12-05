@@ -1118,7 +1118,9 @@
       "submit": "Create Project"
     },
     "member_count": "{{count}} members",
-    "tabs_label": "Project group"
+    "tabs_label": "Project group",
+    "search": "Search projects by name...",
+    "no_match": "No project matches"
   },
   "workspace": {
     "role_desc_placeholder": "What can this role do?",
@@ -1323,7 +1325,8 @@
     "filter_task": "Tasks",
     "filter_sprint": "Sprints",
     "filter_project": "Projects",
-    "filter_label": "Filter notifications"
+    "filter_label": "Filter notifications",
+    "see_all": "See all"
   },
   "roadmap": {
     "color_label": "Epic label color",

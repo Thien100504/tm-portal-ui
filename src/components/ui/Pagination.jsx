@@ -10,9 +10,10 @@ import { pageWindow } from '@/lib/pagination';
  *
  * @param {number} page - current page, 0-based
  * @param {number} pageSize - rows per page
- * @param {number} [total] - rows in all pages. Leave it out when the source
- *   cannot count them (e.g. notifications): give `count` (rows on this page)
- *   and `hasNext` instead, and only previous / next are shown.
+ * @param {number} [total] - rows in all pages (left out when unknown)
+ * @param {boolean} [sequential] - the list is paged by cursor (e.g.
+ *   notifications): no jumping to a page, only previous / next. Give `count`
+ *   (rows on this page) and `hasNext`.
  * @param {(page: number) => void} onPageChange
  * @param {(size: number) => void} [onPageSizeChange] - shows the size picker
  */
@@ -22,6 +23,7 @@ export function Pagination({
   total,
   count,
   hasNext,
+  sequential = false,
   onPageChange,
   onPageSizeChange,
   pageSizes = [10, 20, 50],
@@ -29,11 +31,13 @@ export function Pagination({
 }) {
   const { t } = useTranslation();
   const known = total != null;
-  if (known ? !total : !count && page === 0) return null;
-  // without a total, the pages seen so far (+1 when there is a next one)
-  const pageCount = known ? Math.max(1, Math.ceil(total / pageSize)) : page + (hasNext ? 2 : 1);
+  if (sequential ? !count && page === 0 : !total) return null;
+  // paged by cursor: the pages seen so far (+1 when there is a next one)
+  const pageCount = sequential
+    ? page + (hasNext ? 2 : 1)
+    : Math.max(1, Math.ceil(total / pageSize));
   const from = page * pageSize + 1;
-  const to = known ? Math.min(total, (page + 1) * pageSize) : page * pageSize + (count || 0);
+  const to = sequential ? page * pageSize + (count || 0) : Math.min(total, (page + 1) * pageSize);
   const btn =
     'h-7 min-w-7 px-2 inline-flex items-center justify-center rounded-md text-[11px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed';
 
@@ -74,7 +78,7 @@ export function Pagination({
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
-            {(known ? pageWindow(page, pageCount) : [page]).map((p, i) =>
+            {(sequential ? [page] : pageWindow(page, pageCount)).map((p, i) =>
               p === null ? (
                 <span key={`gap-${i}`} className="px-1" aria-hidden="true">
                   …

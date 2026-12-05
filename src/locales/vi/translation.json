@@ -1109,7 +1109,9 @@
       "submit": "Tạo dự án"
     },
     "member_count": "{{count}} thành viên",
-    "tabs_label": "Nhóm dự án"
+    "tabs_label": "Nhóm dự án",
+    "search": "Tìm dự án theo tên...",
+    "no_match": "Không có dự án nào khớp"
   },
   "workspace": {
     "role_desc_placeholder": "Vai trò này có thể làm gì?",
@@ -1314,7 +1316,8 @@
     "filter_task": "Task",
     "filter_sprint": "Sprint",
     "filter_project": "Dự án",
-    "filter_label": "Lọc thông báo"
+    "filter_label": "Lọc thông báo",
+    "see_all": "Xem tất cả"
   },
   "roadmap": {
     "color_label": "Màu sắc nhãn Epic",

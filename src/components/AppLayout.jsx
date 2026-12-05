@@ -96,8 +96,8 @@ function NotificationBell() {
   // polled: it is fetched again when the unread count changes or the bell opens.
   const { data: notifications = [], isPending: listPending } = useQuery({
     queryKey: ['notifications', 'list', 8],
-    queryFn: () => notificationService.getAll(8, 0),
-    select: (data) => (Array.isArray(data) ? data : (data?.items ?? [])),
+    queryFn: () => notificationService.list({ limit: 8 }),
+    select: (data) => data?.items ?? [],
   });
   const seenCount = useRef(count);
   useEffect(() => {
@@ -212,7 +212,7 @@ function NotificationBell() {
                 onClick={close}
                 className="text-[11px] text-[color:var(--color-ai)] hover:underline font-medium"
               >
-                See all →
+                {t('notifications.see_all')} →
               </Link>
             </div>
 
@@ -467,7 +467,7 @@ function TopBar({ onMenuClick }) {
 
   const { data: members = [] } = useQuery({
     queryKey: ['members', projectId],
-    queryFn: () => projectService.getMembers(projectId),
+    queryFn: () => projectService.listAllMembers(projectId),
     enabled: !!projectId,
   });
 

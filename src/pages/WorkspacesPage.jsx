@@ -411,7 +411,7 @@ function RenameModal({ ws, isPending, onClose, onSave }) {
 function TransferForWorkspace({ ws, ownerId, isPending, onClose, onConfirm }) {
   const { data: rows = [], isLoading } = useQuery({
     queryKey: ['workspace-members', ws.id],
-    queryFn: () => workspaceService.getMembers(ws.id),
+    queryFn: () => workspaceService.listAllMembers(ws.id),
   });
   const members = rows
     .map((r) => r.user)

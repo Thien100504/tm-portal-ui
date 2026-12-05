@@ -14,3 +14,22 @@ export function pageWindow(page, pageCount, around = 1) {
   }
   return pages;
 }
+
+/** Largest page the API serves (limit is 1-100). */
+export const MAX_PAGE_SIZE = 100;
+
+/**
+ * Every row of a paged list, for the few places that need all of them (a
+ * picker, the sidebar): pages of MAX_PAGE_SIZE are fetched one after another
+ * until `total` is reached. Each request stays bounded on the server.
+ *
+ * @param {(page: {limit: number, offset: number}) => Promise<{items: any[], total: number}>} fetchPage
+ */
+export async function fetchAll(fetchPage) {
+  const all = [];
+  for (;;) {
+    const { items, total } = await fetchPage({ limit: MAX_PAGE_SIZE, offset: all.length });
+    all.push(...items);
+    if (!items.length || all.length >= total) return all;
+  }
+}

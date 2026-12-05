@@ -130,7 +130,7 @@ function ProjectMembersTab({ projectId, project, currentUser, isPM }) {
 
   const { data: members = [], isLoading } = useQuery({
     queryKey: ['members', projectId],
-    queryFn: () => projectService.getMembers(projectId),
+    queryFn: () => projectService.listAllMembers(projectId),
     enabled: !!projectId,
   });
 
@@ -147,7 +147,7 @@ function ProjectMembersTab({ projectId, project, currentUser, isPM }) {
 
   const { data: wsMembers = [] } = useQuery({
     queryKey: ['workspace-members', project?.workspace_id],
-    queryFn: () => workspaceService.getMembers(project.workspace_id),
+    queryFn: () => workspaceService.listAllMembers(project.workspace_id),
     enabled: !!project?.workspace_id,
   });
 
@@ -159,7 +159,7 @@ function ProjectMembersTab({ projectId, project, currentUser, isPM }) {
   const { data: memberData, isLoading: pageLoading } = useQuery({
     queryKey: ['members', projectId, 'page', pager.page, pager.pageSize],
     queryFn: () =>
-      projectService.getMembersPage(projectId, {
+      projectService.getMembers(projectId, {
         limit: pager.pageSize,
         offset: pager.offset,
       }),

@@ -10,7 +10,7 @@ vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'me' } }) }));
 vi.mock('@/services/workspaceService', () => ({
   default: {
     getMyWorkspaces: vi.fn(),
-    getMembers: vi.fn(),
+    listAllMembers: vi.fn(),
     archiveWorkspace: vi.fn(),
     unarchiveWorkspace: vi.fn(),
     leaveWorkspace: vi.fn(),
@@ -127,7 +127,7 @@ describe('WorkspacesPage', () => {
   });
 
   it('hands a team workspace to a member, not to the owner', async () => {
-    workspaceService.getMembers.mockResolvedValue([
+    workspaceService.listAllMembers.mockResolvedValue([
       { user_id: 'me', user: { id: 'me', full_name: 'Me', email: 'me@example.com' } },
       { user_id: 'u2', user: { id: 'u2', full_name: 'Lan', email: 'lan@example.com' } },
     ]);

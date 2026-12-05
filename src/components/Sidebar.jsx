@@ -492,7 +492,7 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
   // Recent projects for hover popup
   const { data: projects = [] } = useQuery({
     queryKey: ['projects', activeWsId],
-    queryFn: () => projectService.getProjects(activeWsId),
+    queryFn: () => projectService.listAllProjects(activeWsId),
     enabled: !!activeWsId,
     staleTime: 30_000,
   });

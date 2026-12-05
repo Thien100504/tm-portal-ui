@@ -42,7 +42,7 @@ export default function WorkspaceMembers() {
   const { data: memberData, isLoading } = useQuery({
     queryKey: ['workspace-members', activeWorkspaceId, 'page', search, pager.page, pager.pageSize],
     queryFn: () =>
-      workspaceService.getMembersPage(activeWorkspaceId, {
+      workspaceService.getMembers(activeWorkspaceId, {
         q: search,
         limit: pager.pageSize,
         offset: pager.offset,

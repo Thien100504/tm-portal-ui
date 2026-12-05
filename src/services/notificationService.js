@@ -1,20 +1,17 @@
 import api from '@/lib/axios';
 
 const notificationService = {
-  async getAll(limit = 50, offset = 0) {
-    const res = await api.get(`/notifications?limit=${limit}&offset=${offset}`);
-    return res.data;
-  },
-
   /**
-   * A page of notifications, newest first: { items, total, counts }.
+   * A page of notifications, newest first: { items, next_cursor, total, counts }.
+   * Paged by cursor: pass the next_cursor of a page to get the one after it.
    * filter: 'all' | 'unread' | an entity type ('task', 'sprint', 'project').
    */
-  async getPage({ filter = 'all', limit = 20, offset = 0 } = {}) {
-    const params = { limit, offset };
+  async list({ filter = 'all', limit = 20, cursor } = {}) {
+    const params = { limit };
+    if (cursor) params.cursor = cursor;
     if (filter === 'unread') params.unread_only = true;
     else if (filter !== 'all') params.entity_type = filter;
-    const res = await api.get('/notifications/page', { params });
+    const res = await api.get('/notifications', { params });
     return res.data;
   },
 

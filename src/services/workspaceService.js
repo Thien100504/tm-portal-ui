@@ -1,4 +1,10 @@
 import api from '@/lib/axios';
+import { fetchAll } from '@/lib/pagination';
+
+/** limit / offset, plus q when typed. */
+function pageParams({ q, limit = 20, offset = 0 } = {}) {
+  return { ...(q && q.trim() ? { q: q.trim() } : {}), limit, offset };
+}
 
 const workspaceService = {
   async getWorkspaces() {
@@ -25,17 +31,17 @@ const workspaceService = {
     await api.delete(`/workspaces/${id}`);
   },
 
-  /** A page of the workspace members by name: { items, total }. */
-  async getMembersPage(workspaceId, { q, limit = 20, offset = 0 } = {}) {
-    const res = await api.get(`/workspaces/${workspaceId}/members/page`, {
-      params: { ...(q && q.trim() ? { q: q.trim() } : {}), limit, offset },
+  /** A page of the workspace members by name: { items, total }; q matches name or email. */
+  async getMembers(workspaceId, { q, limit = 20, offset = 0 } = {}) {
+    const res = await api.get(`/workspaces/${workspaceId}/members`, {
+      params: pageParams({ q, limit, offset }),
     });
     return res.data;
   },
 
-  async getMembers(workspaceId) {
-    const res = await api.get(`/workspaces/${workspaceId}/members`);
-    return res.data;
+  /** Every member of a workspace (pickers, the hand-over list). */
+  async listAllMembers(workspaceId) {
+    return fetchAll((page) => workspaceService.getMembers(workspaceId, page));
   },
 
   async getInvitations(workspaceId) {
