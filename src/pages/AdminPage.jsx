@@ -7,7 +7,6 @@ import {
   ShieldAlert,
   Users,
   FolderKanban,
-  CheckCircle2,
   Lock,
   Unlock,
   Shield,
@@ -15,16 +14,16 @@ import {
   Edit2,
   KeyRound,
   Search,
-  Server,
   Briefcase,
   Mail,
   Loader2,
   AlertCircle,
+  LayoutDashboard,
+  History,
 } from 'lucide-react';
 import { format } from 'date-fns';
 
 import { useAuth } from '@/hooks/useAuth';
-import dashboardService from '@/services/dashboardService';
 import adminService from '@/services/adminService';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -42,35 +41,24 @@ import {
 } from '@/components/ui/Table';
 import { toast } from 'sonner';
 import AvatarFace from '@/components/ui/AvatarFace';
-
-const MotionCard = motion(Card);
+import AdminOverview from '@/components/admin/AdminOverview';
+import AdminWorkspaces from '@/components/admin/AdminWorkspaces';
+import AdminProjects from '@/components/admin/AdminProjects';
+import AdminAuditLog from '@/components/admin/AdminAuditLog';
 
 export default function AdminPage() {
   const { t } = useTranslation();
   const { user: currentUser } = useAuth();
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState('users');
+  const [activeTab, setActiveTab] = useState('overview');
   const [searchQuery, setSearchQuery] = useState('');
   const [editModal, setEditModal] = useState({ open: false, user: null });
 
   // ── Queries ────────────────────────────────────────────────────────
-  const { data: stats } = useQuery({
-    queryKey: ['admin', 'stats'],
-    queryFn: dashboardService.getAdminStats,
-    staleTime: 30_000,
-    enabled: currentUser?.system_role === 'admin',
-  });
-
   const { data: users = [], isLoading: usersLoading } = useQuery({
     queryKey: ['admin', 'users'],
     queryFn: adminService.listUsers,
     enabled: currentUser?.system_role === 'admin',
-  });
-
-  const { data: workspaces = [], isLoading: workspacesLoading } = useQuery({
-    queryKey: ['admin', 'workspaces'],
-    queryFn: adminService.listWorkspaces,
-    enabled: currentUser?.system_role === 'admin' && activeTab === 'workspaces',
   });
 
   // ── Mutations ──────────────────────────────────────────────────────
@@ -79,7 +67,8 @@ export default function AdminPage() {
     onSuccess: () => {
       toast.success(t('admin.role_updated_success'));
       queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
-      queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'overview'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'audit-logs'] });
     },
     onError: () => toast.error(t('admin.role_update_failed')),
   });
@@ -91,7 +80,8 @@ export default function AdminPage() {
         data.is_active ? t('admin.user_unblocked_success') : t('admin.user_blocked_success')
       );
       queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
-      queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'overview'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'audit-logs'] });
     },
     onError: () => toast.error(t('admin.status_update_failed')),
   });
@@ -113,8 +103,11 @@ export default function AdminPage() {
   );
 
   const tabs = [
+    { id: 'overview', label: t('admin.tab_overview'), icon: LayoutDashboard },
     { id: 'users', label: t('admin.tab_users'), icon: Users },
     { id: 'workspaces', label: t('admin.tab_workspaces'), icon: Briefcase },
+    { id: 'projects', label: t('admin.tab_projects'), icon: FolderKanban },
+    { id: 'audit', label: t('admin.tab_audit'), icon: History },
   ];
 
   if (currentUser?.system_role !== 'admin') {
@@ -136,46 +129,15 @@ export default function AdminPage() {
         </div>
       </div>
 
-      {/* Compact Stats Bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <StatPill
-          icon={Users}
-          label={t('dashboard.users')}
-          value={stats?.total_users}
-          sub={`${stats?.active_users ?? '—'} active`}
-          color="text-[color:var(--color-primary)]"
-        />
-        <StatPill
-          icon={FolderKanban}
-          label={t('dashboard.active_projects')}
-          value={stats?.active_projects}
-          sub={`/ ${stats?.total_projects ?? '—'}`}
-          color="text-[color:var(--color-ai)]"
-        />
-        <StatPill
-          icon={CheckCircle2}
-          label={t('dashboard.total_tasks')}
-          value={stats?.total_tasks}
-          sub={`${stats?.done_this_week ?? '—'} done/wk`}
-          color="text-[color:var(--color-success)]"
-        />
-        <StatPill
-          icon={Server}
-          label={t('admin.system_status')}
-          value="Online"
-          color="text-emerald-500"
-        />
-      </div>
-
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-border">
+      <div className="flex items-center gap-2 border-b border-border overflow-x-auto">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           return (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+              className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
                 activeTab === tab.id
                   ? 'border-[color:var(--color-primary)] text-[color:var(--color-primary)]'
                   : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50'
@@ -362,82 +324,17 @@ export default function AdminPage() {
           </motion.div>
         )}
 
-        {/* ═══════════ Tab: Workspaces ═══════════ */}
-        {activeTab === 'workspaces' && (
+        {activeTab !== 'users' && (
           <motion.div
-            key="workspaces"
+            key={activeTab}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="space-y-4"
           >
-            {workspacesLoading ? (
-              <div className="py-20 flex justify-center">
-                <Loader2 className="w-6 h-6 animate-spin text-[color:var(--color-ai)]" />
-              </div>
-            ) : workspaces.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {workspaces.map((workspace) => (
-                  <MotionCard
-                    key={workspace.id}
-                    whileHover={{ y: -3 }}
-                    className="p-5 border border-border hover:shadow-md transition-shadow relative overflow-hidden group flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-start justify-between mb-3.5">
-                        <div className="p-2.5 rounded-xl bg-[color:var(--color-ai)]/10 border border-[color:var(--color-ai)]/20 text-[color:var(--color-ai)] shrink-0">
-                          <Briefcase className="w-5 h-5" />
-                        </div>
-                        <div className="flex gap-2">
-                          <Badge
-                            variant="outline"
-                            className="text-[8px] scale-90 origin-right uppercase"
-                          >
-                            {workspace.type}
-                          </Badge>
-                        </div>
-                      </div>
-                      <h4 className="text-sm font-semibold text-foreground group-hover:text-[color:var(--color-ai)] transition-colors line-clamp-1 mb-1">
-                        {workspace.name}
-                      </h4>
-                      <div className="bg-muted/40 p-2.5 rounded-lg border border-border/50 space-y-1 mt-3 mb-4">
-                        <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">
-                          Owner
-                        </p>
-                        <p className="text-xs font-semibold text-card-foreground">
-                          {workspace.owner_name}
-                        </p>
-                        <p className="text-[10px] text-muted-foreground/80 flex items-center gap-1">
-                          <Mail className="w-3.5 h-3.5 shrink-0" /> {workspace.owner_email}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="pt-3.5 border-t border-border/80 flex justify-between text-xs text-muted-foreground">
-                      <div>
-                        Prj:{' '}
-                        <strong className="text-foreground ml-1">{workspace.projects_count}</strong>
-                      </div>
-                      <div>
-                        Task:{' '}
-                        <strong className="text-foreground ml-1">{workspace.tasks_count}</strong>
-                      </div>
-                      <div>
-                        Mem:{' '}
-                        <strong className="text-foreground ml-1">{workspace.members_count}</strong>
-                      </div>
-                      <div className="text-[10px] text-muted-foreground/60">
-                        {format(new Date(workspace.created_at), 'dd/MM/yy')}
-                      </div>
-                    </div>
-                  </MotionCard>
-                ))}
-              </div>
-            ) : (
-              <Card className="py-20 flex flex-col items-center justify-center border border-border text-muted-foreground">
-                <Briefcase className="w-12 h-12 opacity-30 mb-2" />
-                <p className="text-xs font-semibold">{t('admin.no_workspaces_found')}</p>
-              </Card>
-            )}
+            {activeTab === 'overview' && <AdminOverview />}
+            {activeTab === 'workspaces' && <AdminWorkspaces />}
+            {activeTab === 'projects' && <AdminProjects />}
+            {activeTab === 'audit' && <AdminAuditLog />}
           </motion.div>
         )}
       </AnimatePresence>
@@ -453,23 +350,6 @@ export default function AdminPage() {
         )}
       </AnimatePresence>
     </div>
-  );
-}
-
-// ── Compact stat pill ─────────────────────────────────────────────────
-function StatPill({ icon: Icon, label, value, sub, color }) {
-  return (
-    <Card className="px-4 py-3 border border-border flex items-center gap-3">
-      <div className={`p-2 rounded-lg bg-muted/50 ${color}`}>
-        <Icon className="w-4 h-4" />
-      </div>
-      <div className="min-w-0">
-        <p className="text-lg font-bold text-foreground leading-none">{value ?? '—'}</p>
-        <p className="text-[10px] text-muted-foreground mt-1 truncate">
-          {label} {sub && <span className="opacity-60">{sub}</span>}
-        </p>
-      </div>
-    </Card>
   );
 }
 

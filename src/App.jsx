@@ -50,6 +50,7 @@ const WaterfallPage = lazyPage(() => import('@/pages/WaterfallPage'));
 const SettingsPage = lazyPage(() => import('@/pages/SettingsPage'));
 const WorkspaceSettingsPage = lazyPage(() => import('@/pages/WorkspaceSettingsPage'));
 const AdminPage = lazyPage(() => import('@/pages/AdminPage'));
+const WorkspacesPage = lazyPage(() => import('@/pages/WorkspacesPage'));
 const RoadmapPage = lazyPage(() => import('@/pages/RoadmapPage'));
 const ProjectSettingsPage = lazyPage(() => import('@/pages/ProjectSettingsPage'));
 const ProfilePage = lazyPage(() => import('@/pages/ProfilePage'));
@@ -132,6 +133,7 @@ export default function App() {
             />
             <Route path="/reports" element={<ReportsPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/workspaces" element={<WorkspacesPage />} />
             <Route path="/workspace-settings" element={<WorkspaceSettingsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/profile" element={<ProfilePage />} />

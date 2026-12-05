@@ -52,6 +52,31 @@ const workspaceService = {
   async cancelInvitation(workspaceId, inviteId) {
     await api.delete(`/workspaces/${workspaceId}/invitations/${inviteId}`);
   },
+
+  /** The user's workspaces with their role and counts, archived ones too. */
+  async getMyWorkspaces() {
+    const res = await api.get('/workspaces/manage');
+    return res.data;
+  },
+
+  async archiveWorkspace(id) {
+    const res = await api.post(`/workspaces/${id}/archive`);
+    return res.data;
+  },
+
+  async unarchiveWorkspace(id) {
+    const res = await api.post(`/workspaces/${id}/unarchive`);
+    return res.data;
+  },
+
+  async transferWorkspace(id, userId) {
+    const res = await api.post(`/workspaces/${id}/transfer`, { user_id: userId });
+    return res.data;
+  },
+
+  async leaveWorkspace(id) {
+    await api.post(`/workspaces/${id}/leave`);
+  },
 };
 
 export default workspaceService;
