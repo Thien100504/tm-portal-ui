@@ -46,7 +46,7 @@ export default function TaskFields({
 
   const { data: members = [] } = useQuery({
     queryKey: ['members', projectId],
-    queryFn: () => projectService.getMembers(projectId),
+    queryFn: () => projectService.listAllMembers(projectId),
     enabled: !!projectId,
   });
   const memberById = (id) => members.find((m) => m.user_id === id)?.user;

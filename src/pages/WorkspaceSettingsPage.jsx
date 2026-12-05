@@ -116,7 +116,7 @@ export default function WorkspaceSettingsPage() {
   // The role the current user holds here: they must not strip or delete it (self-lockout)
   const { data: members = [] } = useQuery({
     queryKey: ['workspace-members', activeWorkspaceId],
-    queryFn: () => workspaceService.getMembers(activeWorkspaceId),
+    queryFn: () => workspaceService.listAllMembers(activeWorkspaceId),
     enabled: !!activeWorkspaceId && !isOwner,
   });
   const myRoleId = isOwner ? null : members.find((m) => m.user_id === user?.id)?.role_id;

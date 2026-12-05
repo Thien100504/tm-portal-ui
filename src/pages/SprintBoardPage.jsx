@@ -513,7 +513,7 @@ export default function SprintBoardPage() {
 
   const { data: members = [] } = useQuery({
     queryKey: ['members', projectId],
-    queryFn: () => projectService.getMembers(projectId),
+    queryFn: () => projectService.listAllMembers(projectId),
     enabled: !!projectId,
   });
 

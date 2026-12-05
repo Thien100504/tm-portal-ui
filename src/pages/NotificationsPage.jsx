@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   Bell,
   BellOff,
@@ -18,12 +17,15 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useTheme } from '@/contexts/useTheme';
+import { useMarkNotificationsRead } from '@/hooks/useMarkNotificationsRead';
 import notificationService from '@/services/notificationService';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 import { formatDistanceToNow, format } from 'date-fns';
 import { vi as viLocale, enUS as enLocale } from 'date-fns/locale';
+import { Pagination } from '@/components/ui/Pagination';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 
 function formatRelativeTime(dateStr, lang) {
   const date = new Date(dateStr);
@@ -106,10 +108,22 @@ function NotifSkeleton() {
 
 export default function NotificationsPage() {
   const { t, i18n } = useTranslation();
-  const queryClient = useQueryClient();
   const { themeStyle } = useTheme();
   const isGlass = themeStyle === 'glass';
-  const [filter, setFilter] = useState('all');
+  const [filter, setFilterState] = useState('all');
+  // paged by cursor: cursors[i] opens page i (null for the first), so going
+  // back reuses the cursor of the page before
+  const [pageSize, setPageSizeState] = useState(20);
+  const [cursors, setCursors] = useState([null]);
+  const page = cursors.length - 1;
+  const setFilter = (f) => {
+    setFilterState(f);
+    setCursors([null]);
+  };
+  const setPageSize = (size) => {
+    setPageSizeState(size);
+    setCursors([null]);
+  };
 
   const { data: count = 0 } = useQuery({
     queryKey: ['notifications-count'],
@@ -117,22 +131,19 @@ export default function NotificationsPage() {
   });
 
   const {
-    data: rawData = [],
+    data: pageData,
     isLoading,
+    isPlaceholderData,
     isError,
     refetch,
   } = useQuery({
-    queryKey: ['notifications', 'list', 50],
-    queryFn: () => notificationService.getAll(50, 0),
-    select: (data) => (Array.isArray(data) ? data : (data?.items ?? [])),
+    queryKey: ['notifications', 'list', 'page', filter, pageSize, cursors[page]],
+    queryFn: () => notificationService.list({ filter, limit: pageSize, cursor: cursors[page] }),
+    placeholderData: keepPreviousData,
   });
-
-  // Apply filter
-  const notifications = rawData.filter((n) => {
-    if (filter === 'all') return true;
-    if (filter === 'unread') return !n.is_read;
-    return n.entity_type === filter;
-  });
+  const notifications = pageData?.items ?? [];
+  const perType = pageData?.counts ?? {};
+  const allCount = Object.values(perType).reduce((a, b) => a + b, 0);
 
   // Group by date
   const grouped = notifications.reduce((acc, notif) => {
@@ -142,35 +153,10 @@ export default function NotificationsPage() {
     return acc;
   }, {});
 
-  const handleMarkRead = async (id) => {
-    try {
-      await notificationService.markRead(id);
-      queryClient.invalidateQueries({ queryKey: ['notifications-count'] });
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-    } catch (err) {
-      toast.error(t('common.error'), {
-        description: t(err?.response?.data?.detail || 'server.notification_unavailable'),
-      });
-      // a notification that no longer exists disappears from the list
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-    }
-  };
+  // shown read at once, like the bell; the server confirms after
+  const { markRead: handleMarkRead, markAllRead: handleMarkAllRead } = useMarkNotificationsRead();
 
-  const handleMarkAllRead = async () => {
-    try {
-      await notificationService.markAllRead();
-      queryClient.invalidateQueries({ queryKey: ['notifications-count'] });
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-    } catch (err) {
-      toast.error(t('common.error'), {
-        description: t(err?.response?.data?.detail || 'server.notification_unavailable'),
-      });
-      // a notification that no longer exists disappears from the list
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-    }
-  };
-
-  const hasUnread = rawData.some((n) => !n.is_read);
+  const hasUnread = count > 0;
 
   return (
     <div className="w-full space-y-0">
@@ -224,39 +210,18 @@ export default function NotificationsPage() {
       </div>
 
       {/* Filter tabs */}
-      <div className="flex items-center gap-1 mb-4 flex-wrap">
-        <Filter className="w-3.5 h-3.5 text-muted-foreground mr-1" />
-        {getFilters(t).map((f) => {
-          const isActive = filter === f.key;
-          const filterCount =
-            f.key === 'all'
-              ? rawData.length
-              : f.key === 'unread'
-                ? count
-                : rawData.filter((n) => n.entity_type === f.key).length;
-          return (
-            <button
-              key={f.key}
-              onClick={() => setFilter(f.key)}
-              className={`inline-flex items-center gap-1 h-7 px-3 rounded-full text-[11px] font-medium transition-colors ${
-                isActive
-                  ? 'bg-foreground text-background'
-                  : 'border border-border bg-card text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {f.label}
-              {filterCount > 0 && (
-                <span
-                  className={`inline-flex h-3.5 min-w-[14px] items-center justify-center rounded-full px-0.5 text-[8px] font-bold ${
-                    isActive ? 'bg-background/20 text-background' : 'bg-rose-500/15 text-rose-500'
-                  }`}
-                >
-                  {filterCount}
-                </span>
-              )}
-            </button>
-          );
-        })}
+      <div className="flex items-center gap-2 mb-4">
+        <Filter className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+        <SegmentedControl
+          label={t('notifications.filter_label')}
+          value={filter}
+          onChange={setFilter}
+          options={getFilters(t).map((f) => ({
+            value: f.key,
+            label: f.label,
+            count: f.key === 'all' ? allCount : f.key === 'unread' ? count : perType[f.key] || 0,
+          }))}
+        />
       </div>
 
       {/* Notification List */}
@@ -395,11 +360,20 @@ export default function NotificationsPage() {
         )}
       </div>
 
-      {/* Footer info */}
-      {!isLoading && rawData.length > 0 && (
-        <p className="text-center text-[11px] text-muted-foreground/50 py-4">
-          {t('notifications.showing_last_notifs', { count: rawData.length })}
-        </p>
+      {!isLoading && (
+        <Pagination
+          sequential
+          page={page}
+          pageSize={pageSize}
+          total={pageData?.total}
+          count={notifications.length}
+          hasNext={!!pageData?.next_cursor && !isPlaceholderData}
+          onPageChange={(p) =>
+            setCursors((c) => (p > page ? [...c, pageData.next_cursor] : c.slice(0, p + 1)))
+          }
+          onPageSizeChange={setPageSize}
+          className="mt-4"
+        />
       )}
     </div>
   );

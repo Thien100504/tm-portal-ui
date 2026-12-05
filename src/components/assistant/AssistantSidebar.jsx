@@ -750,7 +750,7 @@ export default function AssistantSidebar() {
 
   const { data: projects = [] } = useQuery({
     queryKey: ['projects', activeWorkspaceId],
-    queryFn: () => projectService.getProjects(activeWorkspaceId),
+    queryFn: () => projectService.listAllProjects(activeWorkspaceId),
     enabled,
   });
 

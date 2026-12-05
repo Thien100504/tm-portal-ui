@@ -24,6 +24,7 @@ import { useTranslation } from 'react-i18next';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { useTheme } from '@/contexts/useTheme';
 import { useAuth } from '@/hooks/useAuth';
+import { useMarkNotificationsRead } from '@/hooks/useMarkNotificationsRead';
 import projectService from '@/services/projectService';
 import notificationService from '@/services/notificationService';
 import systemService from '@/services/systemService';
@@ -96,8 +97,8 @@ function NotificationBell() {
   // polled: it is fetched again when the unread count changes or the bell opens.
   const { data: notifications = [], isPending: listPending } = useQuery({
     queryKey: ['notifications', 'list', 8],
-    queryFn: () => notificationService.getAll(8, 0),
-    select: (data) => (Array.isArray(data) ? data : (data?.items ?? [])),
+    queryFn: () => notificationService.list({ limit: 8 }),
+    select: (data) => data?.items ?? [],
   });
   const seenCount = useRef(count);
   useEffect(() => {
@@ -114,61 +115,10 @@ function NotificationBell() {
   // list, which is drawn in a portal, as outside: it turned the list query off,
   // so a notification marked read still looked unread.)
 
-  // Show a notification as read at once; the server confirms it after
-  const showRead = async (match, unreadLeft) => {
-    // a list or count fetch already on its way would land after this update
-    // and bring back the unread state
-    await Promise.all([
-      queryClient.cancelQueries({ queryKey: ['notifications'] }),
-      queryClient.cancelQueries({ queryKey: ['notifications-count'] }),
-    ]);
-    queryClient.setQueriesData({ queryKey: ['notifications'] }, (old) => {
-      const mark = (list) => list.map((n) => (match(n) ? { ...n, is_read: true } : n));
-      if (Array.isArray(old)) return mark(old);
-      if (Array.isArray(old?.items)) return { ...old, items: mark(old.items) };
-      return old;
-    });
-    const left =
-      typeof unreadLeft === 'function'
-        ? unreadLeft(queryClient.getQueryData(['notifications-count']))
-        : unreadLeft;
-    // our own change: the list is already right, no refetch for it
-    seenCount.current = left;
-    queryClient.setQueryData(['notifications-count'], left);
-  };
-  const syncNotifications = () => {
-    queryClient.invalidateQueries({ queryKey: ['notifications-count'] });
-    queryClient.invalidateQueries({ queryKey: ['notifications'] });
-  };
-
-  const markFailed = (err) =>
-    toast.error(t('common.error'), {
-      description: t(err?.response?.data?.detail || 'server.notification_unavailable'),
-    });
-
-  const handleMarkRead = async (id) => {
-    await showRead(
-      (n) => n.id === id,
-      (c = 0) => Math.max(0, c - 1)
-    );
-    try {
-      await notificationService.markRead(id);
-    } catch (err) {
-      markFailed(err);
-    }
-    // after the write: the refetch shows the saved state
-    syncNotifications();
-  };
-
-  const handleMarkAllRead = async () => {
-    await showRead(() => true, 0);
-    try {
-      await notificationService.markAllRead();
-    } catch (err) {
-      markFailed(err);
-    }
-    syncNotifications();
-  };
+  // our own change: the list is already right, no refetch for it
+  const { markRead: handleMarkRead, markAllRead: handleMarkAllRead } = useMarkNotificationsRead(
+    (left) => (seenCount.current = left)
+  );
 
   const hasUnread = notifications.some((n) => !n.is_read);
 
@@ -212,7 +162,7 @@ function NotificationBell() {
                 onClick={close}
                 className="text-[11px] text-[color:var(--color-ai)] hover:underline font-medium"
               >
-                See all →
+                {t('notifications.see_all')} →
               </Link>
             </div>
 
@@ -467,7 +417,7 @@ function TopBar({ onMenuClick }) {
 
   const { data: members = [] } = useQuery({
     queryKey: ['members', projectId],
-    queryFn: () => projectService.getMembers(projectId),
+    queryFn: () => projectService.listAllMembers(projectId),
     enabled: !!projectId,
   });
 
@@ -498,6 +448,7 @@ function TopBar({ onMenuClick }) {
       .replace(/\b\w/g, (c) => c.toUpperCase());
     if (pathname.includes('/admin')) cleanName = 'Admin';
     if (pathname.includes('/settings')) cleanName = 'Settings';
+    if (pathname === '/workspaces') cleanName = t('workspaces.title');
     crumbs.push({ label: cleanName });
   } else {
     crumbs.push({ label: t('sidebar.dashboard') });

@@ -9,6 +9,8 @@ import projectService from '@/services/projectService';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDeleteDialog } from '@/components/ui/ConfirmDeleteDialog';
 import { getApiError } from '@/lib/apiError';
+import { Pagination } from '@/components/ui/Pagination';
+import { useClientPage } from '@/hooks/usePager';
 
 /**
  * Trash tab of the Projects page: deleted projects the user may restore or
@@ -25,6 +27,8 @@ export default function ProjectTrash({ workspaceId }) {
     queryKey: ['projects-trash', workspaceId],
     queryFn: () => projectService.getTrash(workspaceId),
   });
+
+  const { pageItems, pagination } = useClientPage(projects, workspaceId, 10);
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ['projects-trash'] });
@@ -69,7 +73,7 @@ export default function ProjectTrash({ workspaceId }) {
         </div>
       ) : (
         <div className="divide-y divide-border rounded-xl border border-border bg-card">
-          {projects.map((p) => {
+          {pageItems.map((p) => {
             const daysLeft = Math.max(
               0,
               differenceInCalendarDays(new Date(p.purge_at), new Date())
@@ -112,6 +116,7 @@ export default function ProjectTrash({ workspaceId }) {
           })}
         </div>
       )}
+      <Pagination {...pagination} />
 
       <ConfirmDeleteDialog
         isOpen={!!forever}
