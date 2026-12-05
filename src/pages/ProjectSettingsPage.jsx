@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Users, Settings, Shield, Plus, Search, Mail, Trash2, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
@@ -27,6 +27,8 @@ import {
   TableRow,
 } from '@/components/ui/Table';
 import AvatarFace from '@/components/ui/AvatarFace';
+import { Pagination } from '@/components/ui/Pagination';
+import { usePager } from '@/hooks/usePager';
 
 export default function ProjectSettingsPage() {
   const { t } = useTranslation();
@@ -128,7 +130,7 @@ function ProjectMembersTab({ projectId, project, currentUser, isPM }) {
 
   const { data: members = [], isLoading } = useQuery({
     queryKey: ['members', projectId],
-    queryFn: () => projectService.getMembers(projectId),
+    queryFn: () => projectService.listAllMembers(projectId),
     enabled: !!projectId,
   });
 
@@ -145,12 +147,26 @@ function ProjectMembersTab({ projectId, project, currentUser, isPM }) {
 
   const { data: wsMembers = [] } = useQuery({
     queryKey: ['workspace-members', project?.workspace_id],
-    queryFn: () => workspaceService.getMembers(project.workspace_id),
+    queryFn: () => workspaceService.listAllMembers(project.workspace_id),
     enabled: !!project?.workspace_id,
   });
 
   const memberIds = new Set([project?.owner_id, ...members.map((m) => m.user_id)]);
   const availableWsMembers = wsMembers.filter((m) => !memberIds.has(m.user_id)).slice(0, 5);
+  // the table: a page at a time from the API. The full list above is still
+  // needed to leave current members out of the "add a member" suggestions.
+  const pager = usePager(projectId);
+  const { data: memberData, isLoading: pageLoading } = useQuery({
+    queryKey: ['members', projectId, 'page', pager.page, pager.pageSize],
+    queryFn: () =>
+      projectService.getMembers(projectId, {
+        limit: pager.pageSize,
+        offset: pager.offset,
+      }),
+    placeholderData: keepPreviousData,
+    enabled: !!projectId,
+  });
+  const memberPage = memberData?.items ?? [];
   const defaultRoleId = roles.find((r) => r.name === 'Member')?.id || roles[0]?.id || '';
 
   const addMutation = useMutation({
@@ -316,7 +332,7 @@ function ProjectMembersTab({ projectId, project, currentUser, isPM }) {
 
       {/* Members table */}
       <Card className="border border-border shadow-sm">
-        {isLoading ? (
+        {isLoading || pageLoading ? (
           <div className="py-12 flex justify-center">
             <Loader2 className="w-5 h-5 animate-spin text-[color:var(--color-ai)]" />
           </div>
@@ -331,7 +347,7 @@ function ProjectMembersTab({ projectId, project, currentUser, isPM }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {members.map((member) => {
+              {memberPage.map((member) => {
                 const isMemberOwner = member.user_id === project?.owner_id;
                 const isSelf = member.user_id === currentUser?.id;
 
@@ -397,7 +413,7 @@ function ProjectMembersTab({ projectId, project, currentUser, isPM }) {
                   </TableRow>
                 );
               })}
-              {members.length === 0 && (
+              {memberPage.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} className="text-center text-muted-foreground text-xs h-24">
                     {t('project.no_members', { defaultValue: 'No members' })}
@@ -408,6 +424,13 @@ function ProjectMembersTab({ projectId, project, currentUser, isPM }) {
           </Table>
         )}
       </Card>
+      <Pagination
+        page={pager.page}
+        pageSize={pager.pageSize}
+        total={memberData?.total ?? 0}
+        onPageChange={pager.setPage}
+        onPageSizeChange={pager.setPageSize}
+      />
 
       <ConfirmDeleteDialog
         isOpen={!!removeTarget}

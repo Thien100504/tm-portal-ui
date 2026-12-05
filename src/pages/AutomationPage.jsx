@@ -881,7 +881,7 @@ export default function AutomationPage() {
   // Members for the user action value selector
   const { data: members = [] } = useQuery({
     queryKey: ['project-members', projectId],
-    queryFn: () => projectService.getMembers(projectId),
+    queryFn: () => projectService.listAllMembers(projectId),
     enabled: !!projectId,
     staleTime: 5 * 60 * 1000,
     select: (data) => data || [],

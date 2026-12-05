@@ -1,6 +1,7 @@
 import { Loader2, Timer } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ON_TIME_PERIODS, rateTone, teamTotals } from '@/lib/onTime';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 
 const TONE = {
   good: { text: 'text-emerald-600 dark:text-emerald-400', bar: 'bg-emerald-500' },
@@ -57,27 +58,16 @@ export default function OnTimeCard({ report, isLoading, days, onDaysChange }) {
             </p>
           )}
         </div>
-        <div
-          role="group"
-          aria-label={t('reports.on_time.period')}
-          className="flex rounded-lg border border-border p-0.5 bg-muted/40 print:hidden"
-        >
-          {ON_TIME_PERIODS.map((d) => (
-            <button
-              key={d}
-              type="button"
-              aria-pressed={days === d}
-              onClick={() => onDaysChange(d)}
-              className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors ${
-                days === d
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {t('reports.on_time.days', { count: d })}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          className="print:hidden"
+          label={t('reports.on_time.period')}
+          value={days}
+          onChange={onDaysChange}
+          options={ON_TIME_PERIODS.map((d) => ({
+            value: d,
+            label: t('reports.on_time.days', { count: d }),
+          }))}
+        />
       </div>
 
       {isLoading ? (

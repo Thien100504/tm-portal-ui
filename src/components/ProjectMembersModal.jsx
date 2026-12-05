@@ -35,7 +35,7 @@ export default function ProjectMembersModal({ project, onClose }) {
 
   const { data: members = [], isLoading: isMembersLoading } = useQuery({
     queryKey: ['members', project.id],
-    queryFn: () => projectService.getMembers(project.id),
+    queryFn: () => projectService.listAllMembers(project.id),
   });
 
   const { data: roles = [], isLoading: isRolesLoading } = useQuery({

@@ -23,7 +23,7 @@ vi.mock('@/services/taskService', () => ({
   },
 }));
 vi.mock('@/services/projectService', () => ({
-  default: { getMembers: vi.fn(async () => []) },
+  default: { listAllMembers: vi.fn(async () => []) },
 }));
 vi.mock('@/services/aiService', () => ({
   default: { getLatestMetric: vi.fn(async () => null), submitFeedback: vi.fn(async () => {}) },

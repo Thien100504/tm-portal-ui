@@ -24,6 +24,7 @@ import {
   Plus,
   Kanban,
   ExternalLink,
+  Layers,
 } from 'lucide-react';
 import projectService from '@/services/projectService';
 import { useTranslation } from 'react-i18next';
@@ -369,7 +370,7 @@ function ProjectsHoverWrapper({ enabled, popup, children }) {
 }
 
 /** The workspaces to switch to, and "create workspace". */
-function WorkspaceMenu({ workspaces, activeWsId, userId, t, onPick, onCreate }) {
+function WorkspaceMenu({ workspaces, activeWsId, userId, t, onPick, onCreate, onManage }) {
   return (
     <>
       <p className="px-2.5 py-1 text-[9px] font-mono font-semibold uppercase tracking-widest text-muted-foreground/80">
@@ -411,6 +412,14 @@ function WorkspaceMenu({ workspaces, activeWsId, userId, t, onPick, onCreate }) 
           <Plus className="w-3.5 h-3.5" />
           {t('sidebar.create_workspace')}
         </button>
+        <button
+          type="button"
+          onClick={onManage}
+          className="flex items-center gap-2 w-full text-left px-2 py-1.5 rounded-lg text-[11px] font-medium text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors"
+        >
+          <Layers className="w-3.5 h-3.5" />
+          {t('sidebar.manage_workspaces')}
+        </button>
       </div>
     </>
   );
@@ -426,10 +435,12 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
   const qc = useQueryClient();
   const { themeStyle } = useTheme();
 
-  const { data: workspaces = [], isLoading: _wsLoading } = useQuery({
+  const { data: allWorkspaces = [] } = useQuery({
     queryKey: ['workspaces'],
     queryFn: workspaceService.getWorkspaces,
   });
+  // archived ones are view-only: listed on the My workspaces page, not here
+  const workspaces = allWorkspaces.filter((w) => !w.archived_at);
 
   const activeWsId = useWorkspaceStore((state) => state.activeWorkspaceId);
   const setActiveWsId = useWorkspaceStore((state) => state.setActiveWorkspaceId);
@@ -481,7 +492,7 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
   // Recent projects for hover popup
   const { data: projects = [] } = useQuery({
     queryKey: ['projects', activeWsId],
-    queryFn: () => projectService.getProjects(activeWsId),
+    queryFn: () => projectService.listAllProjects(activeWsId),
     enabled: !!activeWsId,
     staleTime: 30_000,
   });
@@ -524,7 +535,7 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
 
     // Same flags as the API (a personal workspace has the team features off).
     // Only from the project's own workspace, so nothing flashes while it loads.
-    const ownWorkspace = workspaces.find((w) => w.id === currentProject?.workspace_id);
+    const ownWorkspace = allWorkspaces.find((w) => w.id === currentProject?.workspace_id);
     const featureOn = (key) => !!ownWorkspace && isFeatureOn(ownWorkspace, key);
     const isWaterfall = currentProject?.methodology === 'waterfall';
 
@@ -857,6 +868,10 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
                     setShowCreateWs(true);
                     close();
                   }}
+                  onManage={() => {
+                    navigate('/workspaces');
+                    close();
+                  }}
                 />
               )}
             >
@@ -892,6 +907,10 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
                   }}
                   onCreate={() => {
                     setShowCreateWs(true);
+                    setShowWsDropdown(false);
+                  }}
+                  onManage={() => {
+                    navigate('/workspaces');
                     setShowWsDropdown(false);
                   }}
                 />

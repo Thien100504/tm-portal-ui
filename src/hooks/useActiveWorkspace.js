@@ -6,12 +6,14 @@ export function useActiveWorkspace() {
   const activeWorkspaceId = useWorkspaceStore((state) => state.activeWorkspaceId);
   const setActiveWorkspaceId = useWorkspaceStore((state) => state.setActiveWorkspaceId);
 
-  const { data: workspaces = [], isLoading } = useQuery({
+  const { data: allWorkspaces = [], isLoading } = useQuery({
     queryKey: ['workspaces'],
     queryFn: workspaceService.getWorkspaces,
     staleTime: 5000,
     refetchOnWindowFocus: true,
   });
+  // an archived workspace is never the one being worked in
+  const workspaces = allWorkspaces.filter((w) => !w.archived_at);
 
   const activeWorkspace = workspaces.find((w) => w.id === activeWorkspaceId) || workspaces[0];
 

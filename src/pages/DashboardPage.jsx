@@ -35,6 +35,7 @@ import { useActiveWorkspace } from '@/hooks/useActiveWorkspace';
 import NoWorkspaceState from '@/components/workspaces/NoWorkspaceState';
 import PomodoroWidget from '@/components/PomodoroWidget';
 import VersionBadge from '@/components/VersionBadge';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 
 // ── Helpers ─────────────────────────────────────────────────────────
 
@@ -206,28 +207,17 @@ export default function DashboardPage() {
           </p>
         </motion.div>
 
-        <div className="flex bg-muted/60 p-1 rounded-xl w-fit border border-border/40 shrink-0">
-          <button
-            onClick={() => setActiveTab('overview')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              activeTab === 'overview'
-                ? 'bg-background text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            {t('dashboard.tab_overview')}
-          </button>
-          <button
-            onClick={() => setActiveTab('my_day')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
-              activeTab === 'my_day'
-                ? 'bg-background text-[color:var(--color-ai)] shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            <Flame className="w-3.5 h-3.5" /> {t('dashboard.tab_my_day')}
-          </button>
-        </div>
+        <SegmentedControl
+          size="md"
+          className="shrink-0"
+          label={t('dashboard.view_label')}
+          value={activeTab}
+          onChange={setActiveTab}
+          options={[
+            { value: 'overview', label: t('dashboard.tab_overview') },
+            { value: 'my_day', label: t('dashboard.tab_my_day'), icon: Flame },
+          ]}
+        />
       </div>
 
       <AnimatePresence mode="wait">

@@ -1,4 +1,5 @@
 import api from '@/lib/axios';
+import { fetchAll } from '@/lib/pagination';
 
 // Empty inputs (e.g. a cleared DatePicker) must be null: the API rejects "" for dates
 const OPTIONAL_FIELDS = ['start_date', 'end_date', 'telegram_chat_id', 'description'];
@@ -10,12 +11,31 @@ function cleanProject(data) {
   return out;
 }
 
+/** limit / offset, plus q when typed. */
+function pageParams({ q, limit = 20, offset = 0 } = {}) {
+  return { ...(q && q.trim() ? { q: q.trim() } : {}), limit, offset };
+}
+
 const projectService = {
-  async getProjects(workspaceId) {
+  /**
+   * A page of the projects the user can see, newest first:
+   * { items, total, active_count, archived_count }.
+   * status: 'all' | 'active' | 'archived'; q matches the name.
+   */
+  async getProjects({ workspaceId, status = 'all', q, limit = 20, offset = 0 } = {}) {
     const res = await api.get('/projects', {
-      params: workspaceId ? { workspace_id: workspaceId } : {},
+      params: {
+        ...(workspaceId ? { workspace_id: workspaceId } : {}),
+        status,
+        ...pageParams({ q, limit, offset }),
+      },
     });
     return res.data;
+  },
+
+  /** Every project of a workspace (sidebar, pickers), a page after another. */
+  async listAllProjects(workspaceId) {
+    return fetchAll((page) => projectService.getProjects({ workspaceId, ...page }));
   },
 
   async getProject(projectId) {
@@ -23,9 +43,17 @@ const projectService = {
     return res.data;
   },
 
-  async getMembers(projectId) {
-    const res = await api.get(`/projects/${projectId}/members`);
+  /** A page of the project members by name: { items, total }; q matches name or email. */
+  async getMembers(projectId, { q, limit = 20, offset = 0 } = {}) {
+    const res = await api.get(`/projects/${projectId}/members`, {
+      params: pageParams({ q, limit, offset }),
+    });
     return res.data;
+  },
+
+  /** Every member of a project (assignee pickers, avatars). */
+  async listAllMembers(projectId) {
+    return fetchAll((page) => projectService.getMembers(projectId, page));
   },
 
   async createProject(data) {
