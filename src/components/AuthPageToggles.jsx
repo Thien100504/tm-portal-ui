@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { useTheme } from '@/contexts/useTheme';
 import { switchLanguage } from '@/lib/switchLanguage';
 
+import { springWith } from '@/lib/motion';
 /** Language and theme buttons in the top-right corner of the signed-out pages. */
 export default function AuthPageToggles() {
   const { i18n } = useTranslation();
@@ -14,7 +15,7 @@ export default function AuthPageToggles() {
     <motion.div
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.2, duration: 0.5 }}
+      transition={springWith({ delay: 0.2 })}
       className="absolute top-6 right-6 z-50 flex items-center gap-3"
     >
       <Button

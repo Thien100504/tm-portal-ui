@@ -244,7 +244,6 @@ const DatePicker = forwardRef(function DatePicker(
               initial={{ opacity: 0, y: popoverStyle.up ? 6 : -6, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: popoverStyle.up ? 6 : -6, scale: 0.97 }}
-              transition={{ duration: 0.15, ease: 'easeOut' }}
               style={{
                 position: 'fixed',
                 top: popoverStyle.top,

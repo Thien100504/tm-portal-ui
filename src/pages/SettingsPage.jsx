@@ -1,4 +1,6 @@
+import { motion as m } from 'framer-motion';
 import { useTheme } from '@/contexts/useTheme';
+import { springAt } from '@/lib/motion';
 import { ACCENTS } from '@/contexts/themeConstants';
 import {
   Sun,
@@ -16,6 +18,24 @@ import { Switch } from '@/components/ui/Switch';
 // Utility for classNames
 function cn(...classes) {
   return classes.filter(Boolean).join(' ');
+}
+
+/** A dot that drops in again with the app's spring each time Bounce changes. */
+function BouncePreview({ level, on }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="relative h-7 w-7 shrink-0 rounded-lg border border-border bg-muted/40 overflow-hidden"
+    >
+      <m.span
+        key={on ? level : 'still'}
+        initial={on ? { y: -14, scale: 0.6 } : false}
+        animate={{ y: 0, scale: 1 }}
+        transition={springAt(level)}
+        className="absolute left-1/2 top-1/2 -ml-1.5 -mt-1.5 h-3 w-3 rounded-full bg-[color:var(--color-ai)]"
+      />
+    </span>
+  );
 }
 
 export default function SettingsPage() {
@@ -130,7 +150,12 @@ export default function SettingsPage() {
               disabled={!motion}
               value={`${motionLevel}%`}
             >
-              <Slider value={motionLevel} onChange={setMotionLevel} disabled={!motion} />
+              <div className="flex items-center gap-3">
+                <div className="flex-1">
+                  <Slider value={motionLevel} onChange={setMotionLevel} disabled={!motion} />
+                </div>
+                <BouncePreview level={motionLevel} on={motion} />
+              </div>
             </Field>
 
             {/* Motion toggle */}
