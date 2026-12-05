@@ -118,29 +118,22 @@ export default function NotificationsPage() {
     queryFn: () => notificationService.getUnreadCount(),
   });
 
-  // a page at a time; the notification service gives no total, so one row
-  // more than the page is fetched to know whether there is a next page
-  const pager = usePager('', 20);
+  // a page at a time, filtered by the notification service
+  const pager = usePager(filter, 20);
   const {
-    data: fetched = [],
+    data: pageData,
     isLoading,
     isError,
     refetch,
   } = useQuery({
-    queryKey: ['notifications', 'list', 'page', pager.page, pager.pageSize],
-    queryFn: () => notificationService.getAll(pager.pageSize + 1, pager.offset),
-    select: (data) => (Array.isArray(data) ? data : (data?.items ?? [])),
+    queryKey: ['notifications', 'list', 'page', filter, pager.page, pager.pageSize],
+    queryFn: () =>
+      notificationService.getPage({ filter, limit: pager.pageSize, offset: pager.offset }),
     placeholderData: keepPreviousData,
   });
-  const hasNext = fetched.length > pager.pageSize;
-  const rawData = fetched.slice(0, pager.pageSize);
-
-  // Apply filter
-  const notifications = rawData.filter((n) => {
-    if (filter === 'all') return true;
-    if (filter === 'unread') return !n.is_read;
-    return n.entity_type === filter;
-  });
+  const notifications = pageData?.items ?? [];
+  const perType = pageData?.counts ?? {};
+  const allCount = Object.values(perType).reduce((a, b) => a + b, 0);
 
   // Group by date
   const grouped = notifications.reduce((acc, notif) => {
@@ -178,7 +171,7 @@ export default function NotificationsPage() {
     }
   };
 
-  const hasUnread = rawData.some((n) => !n.is_read);
+  const hasUnread = count > 0;
 
   return (
     <div className="w-full space-y-0">
@@ -237,11 +230,7 @@ export default function NotificationsPage() {
         {getFilters(t).map((f) => {
           const isActive = filter === f.key;
           const filterCount =
-            f.key === 'all'
-              ? rawData.length
-              : f.key === 'unread'
-                ? count
-                : rawData.filter((n) => n.entity_type === f.key).length;
+            f.key === 'all' ? allCount : f.key === 'unread' ? count : perType[f.key] || 0;
           return (
             <button
               key={f.key}
@@ -407,8 +396,7 @@ export default function NotificationsPage() {
         <Pagination
           page={pager.page}
           pageSize={pager.pageSize}
-          count={rawData.length}
-          hasNext={hasNext}
+          total={pageData?.total ?? 0}
           onPageChange={pager.setPage}
           onPageSizeChange={pager.setPageSize}
           className="mt-4"

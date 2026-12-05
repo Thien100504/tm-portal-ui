@@ -6,6 +6,18 @@ const notificationService = {
     return res.data;
   },
 
+  /**
+   * A page of notifications, newest first: { items, total, counts }.
+   * filter: 'all' | 'unread' | an entity type ('task', 'sprint', 'project').
+   */
+  async getPage({ filter = 'all', limit = 20, offset = 0 } = {}) {
+    const params = { limit, offset };
+    if (filter === 'unread') params.unread_only = true;
+    else if (filter !== 'all') params.entity_type = filter;
+    const res = await api.get('/notifications/page', { params });
+    return res.data;
+  },
+
   async getUnreadCount() {
     const res = await api.get('/notifications/unread-count');
     return res.data.count;

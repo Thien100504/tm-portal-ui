@@ -1,7 +1,7 @@
 import { AnimatePresence } from 'framer-motion';
 import { getApiError } from '@/lib/apiError';
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Plus, MoreVertical, Edit2, Trash2, Mail, Clock, Search, X } from 'lucide-react';
 import { format } from 'date-fns';
@@ -24,8 +24,8 @@ import {
 import WorkspaceMemberModal from './WorkspaceMemberModal';
 import AvatarFace from '@/components/ui/AvatarFace';
 import { Pagination } from '@/components/ui/Pagination';
-import { useClientPage } from '@/hooks/usePager';
-import { findMatch } from '@/lib/textMatch';
+import { useClientPage, usePager } from '@/hooks/usePager';
+import { useDebounce } from '@/hooks/useDebounce';
 
 export default function WorkspaceMembers() {
   const { t } = useTranslation();
@@ -35,11 +35,23 @@ export default function WorkspaceMembers() {
   const [removeMemberTarget, setRemoveMemberTarget] = useState(null);
   const [cancelInvTarget, setCancelInvTarget] = useState(null);
 
-  const { data: members = [], isLoading } = useQuery({
-    queryKey: ['workspace-members', activeWorkspaceId],
-    queryFn: () => workspaceService.getMembers(activeWorkspaceId),
+  // a page at a time from the API, searched there by name or email
+  const [query, setQuery] = useState('');
+  const search = useDebounce(query, 300);
+  const pager = usePager(`${activeWorkspaceId}|${search}`);
+  const { data: memberData, isLoading } = useQuery({
+    queryKey: ['workspace-members', activeWorkspaceId, 'page', search, pager.page, pager.pageSize],
+    queryFn: () =>
+      workspaceService.getMembersPage(activeWorkspaceId, {
+        q: search,
+        limit: pager.pageSize,
+        offset: pager.offset,
+      }),
+    placeholderData: keepPreviousData,
     enabled: !!activeWorkspaceId,
   });
+  const members = memberData?.items ?? [];
+  const memberTotal = memberData?.total ?? 0;
 
   const { data: invitations = [] } = useQuery({
     queryKey: ['workspace-invitations', activeWorkspaceId],
@@ -50,7 +62,7 @@ export default function WorkspaceMembers() {
   const removeMutation = useMutation({
     mutationFn: (userId) => workspaceService.removeMember(activeWorkspaceId, userId),
     onSuccess: () => {
-      queryClient.invalidateQueries(['workspace-members', activeWorkspaceId]);
+      queryClient.invalidateQueries({ queryKey: ['workspace-members', activeWorkspaceId] });
       toast.success(t('workspace.member_removed'));
     },
     onError: (err) => toast.error(getApiError(err, t('common.error'))),
@@ -65,19 +77,6 @@ export default function WorkspaceMembers() {
     onError: (err) => toast.error(getApiError(err, t('common.error'))),
   });
 
-  // big teams: search by name or email (accents optional), a page at a time
-  const [query, setQuery] = useState('');
-  const shownMembers = query.trim()
-    ? members.filter(
-        (m) =>
-          findMatch(m.user?.full_name || '', query.trim()) ||
-          findMatch(m.user?.email || '', query.trim())
-      )
-    : members;
-  const { pageItems: memberPage, pagination: memberPagination } = useClientPage(
-    shownMembers,
-    `${activeWorkspaceId}|${query}`
-  );
   const { pageItems: invitationPage, pagination: invitationPagination } = useClientPage(
     invitations,
     activeWorkspaceId,
@@ -107,7 +106,7 @@ export default function WorkspaceMembers() {
         </Button>
       </div>
 
-      {members.length > 10 && (
+      {(search || memberTotal > 10) && (
         <div className="relative w-full sm:w-72">
           <Search className="absolute left-3 top-2.5 w-4 h-4 text-muted-foreground" />
           <input
@@ -132,7 +131,7 @@ export default function WorkspaceMembers() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {memberPage.map((member) => {
+            {members.map((member) => {
               const isOwner = member.user_id === activeWorkspace?.owner_id;
 
               return (
@@ -212,17 +211,23 @@ export default function WorkspaceMembers() {
                 </TableRow>
               );
             })}
-            {shownMembers.length === 0 && (
+            {members.length === 0 && (
               <TableRow>
                 <TableCell colSpan={4} className="p-8 text-center text-muted-foreground">
-                  {members.length ? t('workspace.no_member_match') : t('workspace.no_members')}
+                  {search ? t('workspace.no_member_match') : t('workspace.no_members')}
                 </TableCell>
               </TableRow>
             )}
           </TableBody>
         </Table>
       </div>
-      <Pagination {...memberPagination} />
+      <Pagination
+        page={pager.page}
+        pageSize={pager.pageSize}
+        total={memberTotal}
+        onPageChange={pager.setPage}
+        onPageSizeChange={pager.setPageSize}
+      />
 
       {invitations.length > 0 && (
         <div className="space-y-3">

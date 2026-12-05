@@ -41,7 +41,7 @@ export default function WorkspaceMemberModal({ mode, member, onClose }) {
   const inviteMutation = useMutation({
     mutationFn: (data) => workspaceService.inviteMember(activeWorkspaceId, data),
     onSuccess: () => {
-      queryClient.invalidateQueries(['workspace-members', activeWorkspaceId]);
+      queryClient.invalidateQueries({ queryKey: ['workspace-members', activeWorkspaceId] });
       queryClient.invalidateQueries(['workspace-invitations', activeWorkspaceId]);
       toast.success(t('workspace.invitation_sent'));
       onClose();
@@ -52,7 +52,7 @@ export default function WorkspaceMemberModal({ mode, member, onClose }) {
   const updateMutation = useMutation({
     mutationFn: (data) => workspaceService.updateMember(activeWorkspaceId, member.user_id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries(['workspace-members', activeWorkspaceId]);
+      queryClient.invalidateQueries({ queryKey: ['workspace-members', activeWorkspaceId] });
       toast.success(t('workspace.member_updated'));
       onClose();
     },

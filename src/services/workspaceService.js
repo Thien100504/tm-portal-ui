@@ -25,6 +25,14 @@ const workspaceService = {
     await api.delete(`/workspaces/${id}`);
   },
 
+  /** A page of the workspace members by name: { items, total }. */
+  async getMembersPage(workspaceId, { q, limit = 20, offset = 0 } = {}) {
+    const res = await api.get(`/workspaces/${workspaceId}/members/page`, {
+      params: { ...(q && q.trim() ? { q: q.trim() } : {}), limit, offset },
+    });
+    return res.data;
+  },
+
   async getMembers(workspaceId) {
     const res = await api.get(`/workspaces/${workspaceId}/members`);
     return res.data;

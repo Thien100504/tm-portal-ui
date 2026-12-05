@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import DatePicker from '@/components/ui/DatePicker';
 import { useTranslation } from 'react-i18next';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -15,6 +15,7 @@ import {
   BarChart3,
   Archive,
   Trash2,
+  Search,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { vi, enUS } from 'date-fns/locale';
@@ -35,7 +36,8 @@ import AvatarFace from '@/components/ui/AvatarFace';
 import TelegramConnect from '@/components/TelegramConnect';
 import { docsUrl } from '@/lib/docs';
 import { Pagination } from '@/components/ui/Pagination';
-import { useClientPage } from '@/hooks/usePager';
+import { useDebounce } from '@/hooks/useDebounce';
+import { usePager } from '@/hooks/usePager';
 
 function CreateProjectModal({ onClose }) {
   const { t, i18n } = useTranslation();
@@ -185,29 +187,44 @@ export default function ProjectListPage() {
   const { workspaces, isLoading: workspacesLoading } = useActiveWorkspace();
   const noWorkspace = !workspacesLoading && workspaces.length === 0;
 
-  const { data: allProjects = [], isLoading } = useQuery({
-    queryKey: ['projects', activeWorkspaceId],
-    queryFn: () => projectService.getProjects(activeWorkspaceId),
-    enabled: !noWorkspace,
-  });
   // active | archived | trash
   const [tab, setTab] = useState('active');
-  const activeProjects = allProjects.filter((p) => p.status !== 'archived');
-  const archivedProjects = allProjects.filter((p) => p.status === 'archived');
-  const projects = tab === 'archived' ? archivedProjects : activeProjects;
-  const { pageItems, pagination } = useClientPage(projects, `${activeWorkspaceId}|${tab}`, 12);
+  const [query, setQuery] = useState('');
+  const search = useDebounce(query, 300);
+  // a page at a time from the API; it also counts each tab
+  const pager = usePager(`${activeWorkspaceId}|${tab}|${search}`, 12);
+  const listTab = tab === 'archived' ? 'archived' : 'active';
+  const { data, isLoading } = useQuery({
+    queryKey: ['projects', activeWorkspaceId, 'page', listTab, search, pager.page, pager.pageSize],
+    queryFn: () =>
+      projectService.getProjectsPage({
+        workspaceId: activeWorkspaceId,
+        status: listTab,
+        q: search,
+        limit: pager.pageSize,
+        offset: pager.offset,
+      }),
+    placeholderData: keepPreviousData,
+    enabled: !noWorkspace && tab !== 'trash',
+  });
+  const projects = data?.items ?? [];
+  const activeCount = data?.active_count ?? 0;
+  const archivedCount = data?.archived_count ?? 0;
+  // the last row of the last page was archived / deleted: show the page before
+  const lastPage = Math.max(0, Math.ceil((data?.total ?? 0) / pager.pageSize) - 1);
+  if (data && pager.page > lastPage) pager.setPage(lastPage);
   const TABS = [
     {
       key: 'active',
       label: t('project.tabs.active'),
       icon: FolderKanban,
-      count: activeProjects.length,
+      count: activeCount,
     },
     {
       key: 'archived',
       label: t('project.tabs.archived'),
       icon: Archive,
-      count: archivedProjects.length,
+      count: archivedCount,
     },
     { key: 'trash', label: t('project.tabs.trash'), icon: Trash2 },
   ];
@@ -226,8 +243,8 @@ export default function ProjectListPage() {
             </h1>
             <p className="text-sm text-muted-foreground leading-none">
               {t('projectList.active_count', {
-                count: activeProjects.length,
-                defaultValue: `${activeProjects.length} active projects`,
+                count: activeCount,
+                defaultValue: `${activeCount} active projects`,
               })}
             </p>
           </div>
@@ -262,6 +279,19 @@ export default function ProjectListPage() {
           ))}
         </div>
       )}
+      {!noWorkspace && tab !== 'trash' && (search || activeCount + archivedCount > 0) && (
+        <div className="relative w-full sm:w-72 mb-4">
+          <Search className="absolute left-3 top-2.5 w-4 h-4 text-muted-foreground" />
+          <input
+            type="text"
+            aria-label={t('projectList.search')}
+            placeholder={t('projectList.search')}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="w-full pl-9 pr-4 py-2 text-xs rounded-lg border border-border bg-background focus:outline-none focus:ring-1 focus:ring-[color:var(--color-ai)]"
+          />
+        </div>
+      )}
 
       {noWorkspace ? (
         <NoWorkspaceState />
@@ -270,6 +300,11 @@ export default function ProjectListPage() {
       ) : isLoading || workspacesLoading ? (
         <div className="flex items-center justify-center py-20">
           <Loader2 className="w-8 h-8 text-[color:var(--color-ai)] animate-spin" />
+        </div>
+      ) : projects.length === 0 && search ? (
+        <div className="text-center py-16 text-muted-foreground">
+          <Search className="w-10 h-10 mx-auto mb-3 opacity-30" />
+          <p className="text-sm">{t('projectList.no_match')}</p>
         </div>
       ) : projects.length === 0 && tab === 'archived' ? (
         <div className="text-center py-16 text-muted-foreground">
@@ -295,7 +330,7 @@ export default function ProjectListPage() {
         </motion.div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {pageItems.map((project, i) => (
+          {projects.map((project, i) => (
             <MotionCard
               key={project.id}
               initial={{ opacity: 0, y: 20 }}
@@ -430,7 +465,15 @@ export default function ProjectListPage() {
         </div>
       )}
       {!noWorkspace && tab !== 'trash' && (
-        <Pagination {...pagination} pageSizes={[12, 24, 48]} className="mt-4" />
+        <Pagination
+          page={pager.page}
+          pageSize={pager.pageSize}
+          total={data?.total ?? 0}
+          onPageChange={pager.setPage}
+          onPageSizeChange={pager.setPageSize}
+          pageSizes={[12, 24, 48]}
+          className="mt-4"
+        />
       )}
 
       <AnimatePresence>

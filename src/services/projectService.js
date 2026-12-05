@@ -23,6 +23,28 @@ const projectService = {
     return res.data;
   },
 
+  /** A page of the projects the user can see: { items, total, active_count, archived_count }. */
+  async getProjectsPage({ workspaceId, status = 'all', q, limit = 20, offset = 0 }) {
+    const res = await api.get('/projects/page', {
+      params: {
+        ...(workspaceId ? { workspace_id: workspaceId } : {}),
+        status,
+        ...(q && q.trim() ? { q: q.trim() } : {}),
+        limit,
+        offset,
+      },
+    });
+    return res.data;
+  },
+
+  /** A page of the project members by name: { items, total }. */
+  async getMembersPage(projectId, { q, limit = 20, offset = 0 } = {}) {
+    const res = await api.get(`/projects/${projectId}/members/page`, {
+      params: { ...(q && q.trim() ? { q: q.trim() } : {}), limit, offset },
+    });
+    return res.data;
+  },
+
   async getMembers(projectId) {
     const res = await api.get(`/projects/${projectId}/members`);
     return res.data;
