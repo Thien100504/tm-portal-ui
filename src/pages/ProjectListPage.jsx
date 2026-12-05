@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import DatePicker from '@/components/ui/DatePicker';
 import { useTranslation } from 'react-i18next';
 import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import {
@@ -183,6 +183,14 @@ export default function ProjectListPage() {
   const navigate = useNavigate();
   useAuth();
   const [showCreate, setShowCreate] = useState(false);
+  // ?new=1 (the search box's "create" command) opens the dialog once
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    if (searchParams.get('new') !== '1') return;
+    setShowCreate(true);
+    searchParams.delete('new');
+    setSearchParams(searchParams, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   const activeWorkspaceId = useWorkspaceStore((state) => state.activeWorkspaceId);
   const { workspaces, isLoading: workspacesLoading } = useActiveWorkspace();

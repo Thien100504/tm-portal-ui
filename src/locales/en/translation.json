@@ -1743,14 +1743,33 @@
     "groups": {
       "projects": "Projects",
       "tasks": "Tasks",
-      "members": "Members"
+      "members": "Members",
+      "commands": "Commands"
     },
     "keys": {
       "move": "move",
       "open": "open",
       "close": "close"
     },
-    "searching": "Searching…"
+    "searching": "Searching…",
+    "cmd": {
+      "dashboard": "Dashboard",
+      "projects": "Projects",
+      "new_project": "Create project",
+      "reports": "Reports",
+      "notifications": "Notifications",
+      "workspaces": "My workspaces",
+      "new_workspace": "Create workspace",
+      "workspace_settings": "Workspace settings",
+      "profile": "Profile",
+      "settings": "Settings",
+      "admin": "System administration",
+      "assistant": "Open / close the AI assistant",
+      "theme": "Switch light / dark",
+      "language": "Change language (Tiếng Việt / English)",
+      "docs": "User guide",
+      "logout": "Log out"
+    }
   },
   "planActual": {
     "on_time": "On time",

@@ -7,6 +7,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CheckSquare, CornerDownLeft, Folder, Loader2, Search, User, X } from 'lucide-react';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useActiveWorkspace } from '@/hooks/useActiveWorkspace';
+import { useCommands } from '@/hooks/useCommands';
+import { matchCommands } from '@/lib/commands';
 import searchService from '@/services/searchService';
 import { keyLabels } from '@/lib/platform';
 import { findMatch } from '@/lib/textMatch';
@@ -29,8 +31,10 @@ function Highlight({ text, query }) {
 
 /**
  * The search box in the middle of the page (Ctrl/⌘+K or the sidebar's search
- * button): projects, tasks and members of the active workspace, picked with
- * the mouse or ↑ ↓ Enter, closed with Esc or a click outside.
+ * button): what the app can do (open a page, run an action — matched as you
+ * type, a few suggested before), then the projects, tasks and members of the
+ * active workspace; picked with the mouse or ↑ ↓ Enter, closed with Esc or a
+ * click outside.
  */
 export default function SearchPalette({ open, onClose, onNavigate }) {
   const { t } = useTranslation();
@@ -55,8 +59,22 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
     placeholderData: keepPreviousData,
   });
 
-  // one flat list, so ↑ ↓ walk across the groups
-  const items = useMemo(() => {
+  const commands = useCommands();
+
+  // one flat list, so ↑ ↓ walk across the groups; commands answer at once,
+  // data once the search returns
+  const commandItems = useMemo(
+    () =>
+      matchCommands(commands, query).map((c) => ({
+        key: `c-${c.id}`,
+        group: 'commands',
+        icon: c.icon,
+        title: c.title,
+        run: c.run,
+      })),
+    [commands, query]
+  );
+  const dataItems = useMemo(() => {
     if (!debounced || !data) return [];
     return [
       ...(data.projects || []).map((p) => ({
@@ -84,6 +102,7 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
       })),
     ];
   }, [data, debounced]);
+  const items = useMemo(() => [...commandItems, ...dataItems], [commandItems, dataItems]);
 
   // a fresh box each time it opens (the input takes focus as it mounts)
   useEffect(() => {
@@ -92,7 +111,7 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
     setActive(0);
   }, [open]);
 
-  useEffect(() => setActive(0), [debounced]);
+  useEffect(() => setActive(0), [query, debounced]);
 
   useEffect(() => {
     listRef.current
@@ -102,6 +121,12 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
 
   const go = (item) => {
     if (!item) return;
+    if (item.run) {
+      onClose({ navigated: true });
+      onNavigate?.();
+      item.run();
+      return;
+    }
     onClose({ navigated: true }); // the new page keeps focus
     onNavigate?.(); // e.g. close the mobile sidebar so the page shows
     navigate(item.path);
@@ -133,7 +158,8 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
       setActive((i) => (i - 1 + items.length) % items.length);
     } else if (e.key === 'Enter' && e.target === inputRef.current) {
       e.preventDefault();
-      if (settled) go(items[active]);
+      // a command is ready at once; data results once they match what is typed
+      if (items[active]?.run || settled) go(items[active]);
     }
   };
 
@@ -210,24 +236,24 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
               role="listbox"
               aria-busy={loading}
               className={`flex-1 min-h-[8.5rem] overflow-y-auto scrollbar-thin p-2 transition-opacity duration-150 ${
-                loading && items.length ? 'opacity-60' : ''
+                loading && dataItems.length ? 'opacity-60' : ''
               }`}
             >
-              {!debounced ? (
+              {!items.length && !debounced ? (
                 <p className="py-10 text-center text-[13px] text-muted-foreground">
                   {t('search.hint')}
                 </p>
-              ) : loading && items.length === 0 ? (
+              ) : !items.length && loading ? (
                 <p className="py-10 flex items-center justify-center gap-2 text-[13px] text-muted-foreground">
                   <Loader2 className="w-4 h-4 animate-spin" />
                   {t('search.searching')}
                 </p>
-              ) : !loading && items.length === 0 ? (
+              ) : !items.length ? (
                 <p className="py-10 text-center text-[13px] text-muted-foreground">
                   {t('search.no_results', { query: debounced })}
                 </p>
               ) : (
-                ['projects', 'tasks', 'members'].map((group) => {
+                ['commands', 'projects', 'tasks', 'members'].map((group) => {
                   const rows = items
                     .map((item, i) => ({ item, i }))
                     .filter(({ item }) => item.group === group);
@@ -287,6 +313,13 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
                     </div>
                   );
                 })
+              )}
+              {/* commands are listed, data is still on its way */}
+              {debounced && loading && !dataItems.length && items.length > 0 && (
+                <p className="px-3 py-3 flex items-center gap-2 text-[12px] text-muted-foreground">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  {t('search.searching')}
+                </p>
               )}
             </div>
 

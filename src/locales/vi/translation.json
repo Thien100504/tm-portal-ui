@@ -1731,14 +1731,33 @@
     "groups": {
       "projects": "Dự án",
       "tasks": "Task",
-      "members": "Thành viên"
+      "members": "Thành viên",
+      "commands": "Chức năng"
     },
     "keys": {
       "move": "di chuyển",
       "open": "mở",
       "close": "đóng"
     },
-    "searching": "Đang tìm…"
+    "searching": "Đang tìm…",
+    "cmd": {
+      "dashboard": "Tổng quan",
+      "projects": "Dự án",
+      "new_project": "Tạo dự án mới",
+      "reports": "Báo cáo",
+      "notifications": "Thông báo",
+      "workspaces": "Workspace của tôi",
+      "new_workspace": "Tạo workspace",
+      "workspace_settings": "Cài đặt Workspace",
+      "profile": "Hồ sơ cá nhân",
+      "settings": "Cài đặt",
+      "admin": "Quản trị hệ thống",
+      "assistant": "Mở / đóng trợ lý AI",
+      "theme": "Đổi giao diện sáng / tối",
+      "language": "Đổi ngôn ngữ (Tiếng Việt / English)",
+      "docs": "Hướng dẫn sử dụng",
+      "logout": "Đăng xuất"
+    }
   },
   "planActual": {
     "on_time": "Đúng hạn",
