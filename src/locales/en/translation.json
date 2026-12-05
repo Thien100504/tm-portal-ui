@@ -430,7 +430,11 @@
     "col_created": "Created",
     "ws_last_personal": "This person's only active personal workspace: it cannot be archived or deleted",
     "filter_blocked": "Blocked",
-    "status_filter": "Filter by status"
+    "status_filter": "Filter by status",
+    "role_user": "User",
+    "role_admin": "Admin",
+    "block": "Block",
+    "unblock": "Unblock"
   },
   "notification": {
     "not_found": "Notification not found.",

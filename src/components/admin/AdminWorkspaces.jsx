@@ -127,7 +127,7 @@ export default function AdminWorkspaces() {
                       </Badge>
                     )}
                     <Badge variant="outline" className="text-[9px] uppercase">
-                      {w.type}
+                      {t(`workspace.type.${w.type}`, { defaultValue: w.type })}
                     </Badge>
                   </div>
                 </div>
