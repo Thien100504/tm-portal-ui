@@ -79,6 +79,25 @@ describe('WorkspacesPage', () => {
     expect(theirs.queryByText('Delete')).toBeNull();
   });
 
+  it('keeps the only active personal workspace: no archive, no delete', async () => {
+    workspaceService.getMyWorkspaces.mockResolvedValue([
+      {
+        ...base,
+        id: 'p1',
+        name: 'Solo',
+        type: 'personal',
+        owner_id: 'me',
+        my_role: 'owner',
+        projects_count: 0,
+      },
+    ]);
+    show();
+    await screen.findByText('Solo');
+    const solo = within(card('Solo'));
+    expect(solo.getByText('Archive').closest('button').disabled).toBe(true);
+    expect(solo.getByText('Delete').closest('button').disabled).toBe(true);
+  });
+
   it('restores an archived workspace from the Archived tab', async () => {
     workspaceService.unarchiveWorkspace.mockResolvedValue({});
     show();

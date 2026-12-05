@@ -428,7 +428,8 @@
         "archive": "Archive project",
         "unarchive": "Restore project"
       }
-    }
+    },
+    "col_created": "Created"
   },
   "notification": {
     "not_found": "Notification not found.",
@@ -1888,6 +1889,7 @@
     "done_unarchive": "\"{{name}}\" restored",
     "done_transfer": "\"{{name}}\" handed over",
     "done_leave": "You left \"{{name}}\"",
-    "done_delete": "\"{{name}}\" deleted"
+    "done_delete": "\"{{name}}\" deleted",
+    "last_personal_archive": "This is your only active personal workspace: it cannot be archived"
   }
 }

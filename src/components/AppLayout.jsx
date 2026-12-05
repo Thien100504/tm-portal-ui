@@ -498,6 +498,7 @@ function TopBar({ onMenuClick }) {
       .replace(/\b\w/g, (c) => c.toUpperCase());
     if (pathname.includes('/admin')) cleanName = 'Admin';
     if (pathname.includes('/settings')) cleanName = 'Settings';
+    if (pathname === '/workspaces') cleanName = t('workspaces.title');
     crumbs.push({ label: cleanName });
   } else {
     crumbs.push({ label: t('sidebar.dashboard') });

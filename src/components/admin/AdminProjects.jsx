@@ -96,7 +96,7 @@ export default function AdminProjects() {
                   <TableHead className="py-3 px-4 h-auto">{t('admin.col_owner')}</TableHead>
                   <TableHead className="py-3 px-4 h-auto">{t('admin.col_progress')}</TableHead>
                   <TableHead className="py-3 px-4 h-auto">{t('admin.column_status')}</TableHead>
-                  <TableHead className="py-3 px-4 h-auto">{t('admin.column_joined')}</TableHead>
+                  <TableHead className="py-3 px-4 h-auto">{t('admin.col_created')}</TableHead>
                   <TableHead className="py-3 px-4 h-auto text-right">
                     {t('admin.column_actions')}
                   </TableHead>

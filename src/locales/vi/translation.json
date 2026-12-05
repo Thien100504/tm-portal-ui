@@ -424,7 +424,8 @@
         "archive": "Lưu trữ dự án",
         "unarchive": "Khôi phục dự án"
       }
-    }
+    },
+    "col_created": "Ngày tạo"
   },
   "notification": {
     "not_found": "Không tìm thấy thông báo.",
@@ -1872,6 +1873,7 @@
     "done_unarchive": "Đã khôi phục \"{{name}}\"",
     "done_transfer": "Đã chuyển quyền chủ sở hữu \"{{name}}\"",
     "done_leave": "Đã rời \"{{name}}\"",
-    "done_delete": "Đã xoá \"{{name}}\""
+    "done_delete": "Đã xoá \"{{name}}\"",
+    "last_personal_archive": "Đây là workspace cá nhân duy nhất đang dùng của bạn: không thể lưu trữ"
   }
 }

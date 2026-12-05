@@ -61,6 +61,9 @@ export default function WorkspacesPage() {
     queryFn: workspaceService.getMyWorkspaces,
   });
   const active = workspaces.filter((w) => !w.archived_at);
+  // everyone keeps one live personal workspace (the API refuses the rest)
+  const livePersonal = active.filter((w) => w.type === 'personal' && w.owner_id === user?.id);
+  const isLastPersonal = (w) => !w.archived_at && w.type === 'personal' && livePersonal.length <= 1;
   const archived = workspaces.filter((w) => w.archived_at);
   const shown = tab === 'active' ? active : archived;
 
@@ -168,6 +171,7 @@ export default function WorkspacesPage() {
               ws={w}
               isCurrent={w.id === activeWsId}
               isOwner={w.owner_id === user?.id}
+              isLastPersonal={isLastPersonal(w)}
               onOpen={() => open(w)}
               onAction={(k) => setDialog({ kind: k, ws: w })}
             />
@@ -230,10 +234,15 @@ export default function WorkspacesPage() {
   );
 }
 
-function WorkspaceCard({ ws, isCurrent, isOwner, onOpen, onAction }) {
+function WorkspaceCard({ ws, isCurrent, isOwner, isLastPersonal, onOpen, onAction }) {
   const { t } = useTranslation();
   const isArchived = !!ws.archived_at;
-  const canDelete = isOwner && ws.projects_count === 0;
+  const canDelete = isOwner && ws.projects_count === 0 && !isLastPersonal;
+  const deleteHint = isLastPersonal
+    ? t('workspace.last_personal')
+    : ws.projects_count > 0
+      ? t('workspace.not_empty')
+      : undefined;
   return (
     <Card className="p-5 border border-border flex flex-col justify-between gap-4">
       <div className="space-y-3">
@@ -311,7 +320,13 @@ function WorkspaceCard({ ws, isCurrent, isOwner, onOpen, onAction }) {
               <ArchiveRestore className="w-3 h-3" /> {t('workspaces.unarchive')}
             </Button>
           ) : (
-            <Button size="xs" variant="ghost" onClick={() => onAction('archive')}>
+            <Button
+              size="xs"
+              variant="ghost"
+              disabled={isLastPersonal}
+              title={isLastPersonal ? t('workspaces.last_personal_archive') : undefined}
+              onClick={() => onAction('archive')}
+            >
               <Archive className="w-3 h-3" /> {t('workspaces.archive')}
             </Button>
           ))}
@@ -321,7 +336,7 @@ function WorkspaceCard({ ws, isCurrent, isOwner, onOpen, onAction }) {
             variant="ghost"
             className="text-[color:var(--color-destructive)]"
             disabled={!canDelete}
-            title={canDelete ? undefined : t('workspace.not_empty')}
+            title={deleteHint}
             onClick={() => onAction('delete')}
           >
             <Trash2 className="w-3 h-3" /> {t('workspaces.delete')}
