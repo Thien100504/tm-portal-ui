@@ -1231,7 +1231,9 @@
     "new_owner_not_member": "It can only be handed to an active member of the workspace",
     "owner_cannot_leave": "The owner cannot leave: hand the workspace over first",
     "leave_owns_projects": "You own projects in this workspace: hand them over before leaving",
-    "not_member": "You are not a member of this workspace"
+    "not_member": "You are not a member of this workspace",
+    "search_members": "Search members by name, email...",
+    "no_member_match": "No member matches"
   },
   "server": {
     "notification_unavailable": "Notification service is currently unavailable. Please try again later.",
@@ -1312,7 +1314,6 @@
     "mark_read": "Mark as read",
     "all": "All",
     "will_let_you_know": "We'll notify you when something happens.",
-    "showing_last_notifs": "Showing last 50 notifications",
     "unread": "Unread",
     "unread_notifs": "Unread notifications",
     "assignment": "Assignment",
@@ -1899,6 +1900,7 @@
     "per_page": "Per page",
     "prev": "Previous page",
     "next": "Next page",
-    "page": "Page {{page}}"
+    "page": "Page {{page}}",
+    "range_open": "{{from}}–{{to}}"
   }
 }

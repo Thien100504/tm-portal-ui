@@ -27,6 +27,8 @@ import {
   TableRow,
 } from '@/components/ui/Table';
 import AvatarFace from '@/components/ui/AvatarFace';
+import { Pagination } from '@/components/ui/Pagination';
+import { useClientPage } from '@/hooks/usePager';
 
 export default function ProjectSettingsPage() {
   const { t } = useTranslation();
@@ -151,6 +153,7 @@ function ProjectMembersTab({ projectId, project, currentUser, isPM }) {
 
   const memberIds = new Set([project?.owner_id, ...members.map((m) => m.user_id)]);
   const availableWsMembers = wsMembers.filter((m) => !memberIds.has(m.user_id)).slice(0, 5);
+  const { pageItems: memberPage, pagination } = useClientPage(members, projectId);
   const defaultRoleId = roles.find((r) => r.name === 'Member')?.id || roles[0]?.id || '';
 
   const addMutation = useMutation({
@@ -331,7 +334,7 @@ function ProjectMembersTab({ projectId, project, currentUser, isPM }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {members.map((member) => {
+              {memberPage.map((member) => {
                 const isMemberOwner = member.user_id === project?.owner_id;
                 const isSelf = member.user_id === currentUser?.id;
 
@@ -408,6 +411,7 @@ function ProjectMembersTab({ projectId, project, currentUser, isPM }) {
           </Table>
         )}
       </Card>
+      <Pagination {...pagination} />
 
       <ConfirmDeleteDialog
         isOpen={!!removeTarget}

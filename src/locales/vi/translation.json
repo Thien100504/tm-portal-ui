@@ -1222,7 +1222,9 @@
     "new_owner_not_member": "Chỉ chuyển được cho một thành viên đang hoạt động của workspace",
     "owner_cannot_leave": "Chủ sở hữu không thể rời workspace: hãy chuyển quyền chủ sở hữu trước",
     "leave_owns_projects": "Bạn đang sở hữu dự án trong workspace này: hãy chuyển dự án cho người khác trước khi rời",
-    "not_member": "Bạn không phải thành viên của workspace này"
+    "not_member": "Bạn không phải thành viên của workspace này",
+    "search_members": "Tìm thành viên theo tên, email...",
+    "no_member_match": "Không có thành viên nào khớp"
   },
   "server": {
     "notification_unavailable": "Dịch vụ thông báo hiện không khả dụng. Vui lòng thử lại sau.",
@@ -1303,7 +1305,6 @@
     "mark_read": "Đánh dấu đã đọc",
     "all": "Tất cả",
     "will_let_you_know": "Chúng tôi sẽ thông báo cho bạn khi có gì mới",
-    "showing_last_notifs": "Đang hiển thị các thông báo gần nhất",
     "unread": "Chưa đọc",
     "unread_notifs": "Thông báo chưa đọc",
     "assignment": "Phân công",
@@ -1883,6 +1884,7 @@
     "per_page": "Mỗi trang",
     "prev": "Trang trước",
     "next": "Trang sau",
-    "page": "Trang {{page}}"
+    "page": "Trang {{page}}",
+    "range_open": "{{from}}–{{to}}"
   }
 }

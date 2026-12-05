@@ -34,6 +34,8 @@ import ProjectTrash from '@/components/projects/ProjectTrash';
 import AvatarFace from '@/components/ui/AvatarFace';
 import TelegramConnect from '@/components/TelegramConnect';
 import { docsUrl } from '@/lib/docs';
+import { Pagination } from '@/components/ui/Pagination';
+import { useClientPage } from '@/hooks/usePager';
 
 function CreateProjectModal({ onClose }) {
   const { t, i18n } = useTranslation();
@@ -193,6 +195,7 @@ export default function ProjectListPage() {
   const activeProjects = allProjects.filter((p) => p.status !== 'archived');
   const archivedProjects = allProjects.filter((p) => p.status === 'archived');
   const projects = tab === 'archived' ? archivedProjects : activeProjects;
+  const { pageItems, pagination } = useClientPage(projects, `${activeWorkspaceId}|${tab}`, 12);
   const TABS = [
     {
       key: 'active',
@@ -292,12 +295,12 @@ export default function ProjectListPage() {
         </motion.div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {projects.map((project, i) => (
+          {pageItems.map((project, i) => (
             <MotionCard
               key={project.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.07 }}
+              transition={{ delay: Math.min(i, 8) * 0.05 }}
               className={`rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group flex flex-col border-border/50 overflow-hidden ${
                 project.status === 'archived' ? 'opacity-75' : ''
               }`}
@@ -425,6 +428,9 @@ export default function ProjectListPage() {
             </MotionCard>
           ))}
         </div>
+      )}
+      {!noWorkspace && tab !== 'trash' && (
+        <Pagination {...pagination} pageSizes={[12, 24, 48]} className="mt-4" />
       )}
 
       <AnimatePresence>

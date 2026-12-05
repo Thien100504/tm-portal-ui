@@ -32,7 +32,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ConfirmDeleteDialog } from '@/components/ui/ConfirmDeleteDialog';
 import { IconAction } from '@/components/ui/IconAction';
 import { Pagination } from '@/components/ui/Pagination';
-import { usePager } from '@/hooks/usePager';
+import { useClientPage } from '@/hooks/usePager';
 import CreateWorkspaceModal from '@/components/workspaces/CreateWorkspaceModal';
 import TransferOwnerModal from '@/components/workspaces/TransferOwnerModal';
 
@@ -70,10 +70,7 @@ export default function WorkspacesPage() {
   const archived = workspaces.filter((w) => w.archived_at);
   const shown = tab === 'active' ? active : archived;
   // a user's own list is small: all of it is loaded, shown a page at a time
-  const pager = usePager(tab, 12);
-  const lastPage = Math.max(0, Math.ceil(shown.length / pager.pageSize) - 1);
-  const page = Math.min(pager.page, lastPage); // e.g. the last card of a page was archived
-  const pageItems = shown.slice(page * pager.pageSize, (page + 1) * pager.pageSize);
+  const { pageItems, pagination } = useClientPage(shown, tab, 12);
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ['my-workspaces'] });
@@ -186,14 +183,7 @@ export default function WorkspacesPage() {
           ))}
         </div>
       )}
-      <Pagination
-        page={page}
-        pageSize={pager.pageSize}
-        total={shown.length}
-        onPageChange={pager.setPage}
-        onPageSizeChange={pager.setPageSize}
-        pageSizes={[12, 24, 48]}
-      />
+      <Pagination {...pagination} pageSizes={[12, 24, 48]} />
 
       <AnimatePresence>
         {kind === 'rename' && (

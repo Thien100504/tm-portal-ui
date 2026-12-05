@@ -3,7 +3,7 @@ import { getApiError } from '@/lib/apiError';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Plus, MoreVertical, Edit2, Trash2, Mail, Clock, X } from 'lucide-react';
+import { Plus, MoreVertical, Edit2, Trash2, Mail, Clock, Search, X } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 
@@ -23,6 +23,9 @@ import {
 } from '@/components/ui/Table';
 import WorkspaceMemberModal from './WorkspaceMemberModal';
 import AvatarFace from '@/components/ui/AvatarFace';
+import { Pagination } from '@/components/ui/Pagination';
+import { useClientPage } from '@/hooks/usePager';
+import { findMatch } from '@/lib/textMatch';
 
 export default function WorkspaceMembers() {
   const { t } = useTranslation();
@@ -62,6 +65,25 @@ export default function WorkspaceMembers() {
     onError: (err) => toast.error(getApiError(err, t('common.error'))),
   });
 
+  // big teams: search by name or email (accents optional), a page at a time
+  const [query, setQuery] = useState('');
+  const shownMembers = query.trim()
+    ? members.filter(
+        (m) =>
+          findMatch(m.user?.full_name || '', query.trim()) ||
+          findMatch(m.user?.email || '', query.trim())
+      )
+    : members;
+  const { pageItems: memberPage, pagination: memberPagination } = useClientPage(
+    shownMembers,
+    `${activeWorkspaceId}|${query}`
+  );
+  const { pageItems: invitationPage, pagination: invitationPagination } = useClientPage(
+    invitations,
+    activeWorkspaceId,
+    10
+  );
+
   const openInviteModal = () => setModalState({ isOpen: true, mode: 'invite', member: null });
   const openEditModal = (member) => setModalState({ isOpen: true, mode: 'edit', member });
 
@@ -85,6 +107,20 @@ export default function WorkspaceMembers() {
         </Button>
       </div>
 
+      {members.length > 10 && (
+        <div className="relative w-full sm:w-72">
+          <Search className="absolute left-3 top-2.5 w-4 h-4 text-muted-foreground" />
+          <input
+            type="text"
+            aria-label={t('workspace.search_members')}
+            placeholder={t('workspace.search_members')}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="w-full pl-9 pr-4 py-2 text-xs rounded-lg border border-border bg-background focus:outline-none focus:ring-1 focus:ring-[color:var(--color-ai)]"
+          />
+        </div>
+      )}
+
       <div className="rounded-xl border border-border bg-card shadow-sm">
         <Table>
           <TableHeader>
@@ -96,7 +132,7 @@ export default function WorkspaceMembers() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {members.map((member) => {
+            {memberPage.map((member) => {
               const isOwner = member.user_id === activeWorkspace?.owner_id;
 
               return (
@@ -176,16 +212,17 @@ export default function WorkspaceMembers() {
                 </TableRow>
               );
             })}
-            {members.length === 0 && (
+            {shownMembers.length === 0 && (
               <TableRow>
                 <TableCell colSpan={4} className="p-8 text-center text-muted-foreground">
-                  {t('workspace.no_members')}
+                  {members.length ? t('workspace.no_member_match') : t('workspace.no_members')}
                 </TableCell>
               </TableRow>
             )}
           </TableBody>
         </Table>
       </div>
+      <Pagination {...memberPagination} />
 
       {invitations.length > 0 && (
         <div className="space-y-3">
@@ -207,7 +244,7 @@ export default function WorkspaceMembers() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {invitations.map((inv) => (
+                {invitationPage.map((inv) => (
                   <TableRow key={inv.id}>
                     <TableCell>
                       <div className="flex items-center gap-3">
@@ -242,6 +279,7 @@ export default function WorkspaceMembers() {
               </TableBody>
             </Table>
           </div>
+          <Pagination {...invitationPagination} />
         </div>
       )}
 

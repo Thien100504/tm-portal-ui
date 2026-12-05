@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
   Bell,
@@ -24,6 +24,8 @@ import notificationService from '@/services/notificationService';
 
 import { formatDistanceToNow, format } from 'date-fns';
 import { vi as viLocale, enUS as enLocale } from 'date-fns/locale';
+import { Pagination } from '@/components/ui/Pagination';
+import { usePager } from '@/hooks/usePager';
 
 function formatRelativeTime(dateStr, lang) {
   const date = new Date(dateStr);
@@ -116,16 +118,22 @@ export default function NotificationsPage() {
     queryFn: () => notificationService.getUnreadCount(),
   });
 
+  // a page at a time; the notification service gives no total, so one row
+  // more than the page is fetched to know whether there is a next page
+  const pager = usePager('', 20);
   const {
-    data: rawData = [],
+    data: fetched = [],
     isLoading,
     isError,
     refetch,
   } = useQuery({
-    queryKey: ['notifications', 'list', 50],
-    queryFn: () => notificationService.getAll(50, 0),
+    queryKey: ['notifications', 'list', 'page', pager.page, pager.pageSize],
+    queryFn: () => notificationService.getAll(pager.pageSize + 1, pager.offset),
     select: (data) => (Array.isArray(data) ? data : (data?.items ?? [])),
+    placeholderData: keepPreviousData,
   });
+  const hasNext = fetched.length > pager.pageSize;
+  const rawData = fetched.slice(0, pager.pageSize);
 
   // Apply filter
   const notifications = rawData.filter((n) => {
@@ -395,11 +403,16 @@ export default function NotificationsPage() {
         )}
       </div>
 
-      {/* Footer info */}
-      {!isLoading && rawData.length > 0 && (
-        <p className="text-center text-[11px] text-muted-foreground/50 py-4">
-          {t('notifications.showing_last_notifs', { count: rawData.length })}
-        </p>
+      {!isLoading && (
+        <Pagination
+          page={pager.page}
+          pageSize={pager.pageSize}
+          count={rawData.length}
+          hasNext={hasNext}
+          onPageChange={pager.setPage}
+          onPageSizeChange={pager.setPageSize}
+          className="mt-4"
+        />
       )}
     </div>
   );
