@@ -140,6 +140,7 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
     <AnimatePresence>
       {open && (
         <motion.div
+          data-search-backdrop
           className="fixed inset-0 z-[10000] flex items-start justify-center px-4 pt-[12vh] bg-black/40 backdrop-blur-sm"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -153,6 +154,7 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
             // framer-motion animates it; Liquid Glass' CSS dialog animation
             // would shift it by half its size (see index.css)
             data-own-motion
+            data-search-palette
             aria-modal="true"
             aria-label={t('search.title')}
             className="w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[70vh]"

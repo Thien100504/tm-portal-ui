@@ -743,6 +743,26 @@
     0 60px 140px -30px color-mix(in oklab, var(--ai) 16%, transparent) !important;
 }
 
+/* Search box (Ctrl+K). The dialog rule above is made for a dialog over the page:
+   --popover is itself only 30% white, so over the search box's dark backdrop the
+   sheet came out a muddy grey with the hints barely readable. Here the backdrop
+   is a light veil and the sheet a frosted pane of the page colour. */
+.theme-glass [data-search-backdrop] {
+  background: color-mix(in oklab, black 12%, transparent) !important;
+  backdrop-filter: blur(4px) saturate(120%) !important;
+}
+:root.dark.theme-glass [data-search-backdrop] {
+  background: color-mix(in oklab, black 35%, transparent) !important;
+}
+.theme-glass [role='dialog'][data-search-palette] {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--background) 88%, transparent),
+    color-mix(in oklab, var(--background) 80%, transparent)
+  ) !important;
+  backdrop-filter: blur(calc(var(--glass-blur) + 16px)) saturate(var(--glass-saturate)) !important;
+}
+
 /* Centered modals only — side panels use data-side-panel and must NOT get this transform */
 .theme-glass [role='dialog']:not([data-side-panel]):not([data-own-motion]),
 .theme-glass [role='alertdialog'] {
