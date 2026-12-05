@@ -1737,7 +1737,8 @@
       "move": "di chuyển",
       "open": "mở",
       "close": "đóng"
-    }
+    },
+    "searching": "Đang tìm…"
   },
   "planActual": {
     "on_time": "Đúng hạn",

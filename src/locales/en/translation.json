@@ -1749,7 +1749,8 @@
       "move": "move",
       "open": "open",
       "close": "close"
-    }
+    },
+    "searching": "Searching…"
   },
   "planActual": {
     "on_time": "On time",

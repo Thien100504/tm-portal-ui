@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckSquare, CornerDownLeft, Folder, Loader2, Search, User, X } from 'lucide-react';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -50,6 +50,9 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
     queryFn: () => searchService.globalSearch(debounced, wsId),
     enabled: open && debounced.length > 0 && !!wsId,
     staleTime: 60_000,
+    // keep the last results on screen while the next ones load: the list no
+    // longer collapses and grows again at every keystroke
+    placeholderData: keepPreviousData,
   });
 
   // one flat list, so ↑ ↓ walk across the groups
@@ -205,11 +208,19 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
               ref={listRef}
               id="search-palette-results"
               role="listbox"
-              className="flex-1 overflow-y-auto scrollbar-thin p-2"
+              aria-busy={loading}
+              className={`flex-1 min-h-[8.5rem] overflow-y-auto scrollbar-thin p-2 transition-opacity duration-150 ${
+                loading && items.length ? 'opacity-60' : ''
+              }`}
             >
               {!debounced ? (
                 <p className="py-10 text-center text-[13px] text-muted-foreground">
                   {t('search.hint')}
+                </p>
+              ) : loading && items.length === 0 ? (
+                <p className="py-10 flex items-center justify-center gap-2 text-[13px] text-muted-foreground">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  {t('search.searching')}
                 </p>
               ) : !loading && items.length === 0 ? (
                 <p className="py-10 text-center text-[13px] text-muted-foreground">
@@ -279,8 +290,10 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
               )}
             </div>
 
-            {/* keys */}
-            <div className="hidden sm:flex items-center gap-4 px-5 py-2.5 border-t border-border text-[11px] text-muted-foreground">
+            {/* keys: only when there is a result to move to */}
+            <div
+              className={`${items.length ? 'sm:flex' : ''} hidden items-center gap-4 px-5 py-2.5 border-t border-border text-[11px] text-muted-foreground`}
+            >
               <span className="flex items-center gap-1.5">
                 <kbd className="px-1 rounded border border-border font-mono">↑</kbd>
                 <kbd className="px-1 rounded border border-border font-mono">↓</kbd>
