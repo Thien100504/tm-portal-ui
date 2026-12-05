@@ -429,7 +429,8 @@
     },
     "col_created": "Created",
     "ws_last_personal": "This person's only active personal workspace: it cannot be archived or deleted",
-    "filter_blocked": "Blocked"
+    "filter_blocked": "Blocked",
+    "status_filter": "Filter by status"
   },
   "notification": {
     "not_found": "Notification not found.",
@@ -1091,7 +1092,8 @@
       "title": "My Day",
       "project_label": "Project"
     },
-    "my_day_subtitle": "Your focus for today"
+    "my_day_subtitle": "Your focus for today",
+    "view_label": "View"
   },
   "projectList": {
     "title": "My Projects",
@@ -1115,7 +1117,8 @@
       "cancel": "Cancel",
       "submit": "Create Project"
     },
-    "member_count": "{{count}} members"
+    "member_count": "{{count}} members",
+    "tabs_label": "Project group"
   },
   "workspace": {
     "role_desc_placeholder": "What can this role do?",
@@ -1319,7 +1322,8 @@
     "assignment": "Assignment",
     "filter_task": "Tasks",
     "filter_sprint": "Sprints",
-    "filter_project": "Projects"
+    "filter_project": "Projects",
+    "filter_label": "Filter notifications"
   },
   "roadmap": {
     "color_label": "Epic label color",
@@ -1892,7 +1896,8 @@
     "done_leave": "You left \"{{name}}\"",
     "done_delete": "\"{{name}}\" deleted",
     "last_personal_archive": "This is your only active personal workspace: it cannot be archived",
-    "you": "You"
+    "you": "You",
+    "tabs_label": "Workspace status"
   },
   "pagination": {
     "label": "Pagination",

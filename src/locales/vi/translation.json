@@ -425,7 +425,8 @@
     },
     "col_created": "Ngày tạo",
     "ws_last_personal": "Workspace cá nhân duy nhất đang dùng của người này: không thể lưu trữ hoặc xoá",
-    "filter_blocked": "Bị khoá"
+    "filter_blocked": "Bị khoá",
+    "status_filter": "Lọc theo trạng thái"
   },
   "notification": {
     "not_found": "Không tìm thấy thông báo.",
@@ -1082,7 +1083,8 @@
       "title": "Ngày của tôi",
       "project_label": "Dự án"
     },
-    "my_day_subtitle": "Công việc của tôi hôm nay"
+    "my_day_subtitle": "Công việc của tôi hôm nay",
+    "view_label": "Chế độ xem"
   },
   "projectList": {
     "title": "Dự án của tôi",
@@ -1106,7 +1108,8 @@
       "cancel": "Hủy",
       "submit": "Tạo dự án"
     },
-    "member_count": "{{count}} thành viên"
+    "member_count": "{{count}} thành viên",
+    "tabs_label": "Nhóm dự án"
   },
   "workspace": {
     "role_desc_placeholder": "Vai trò này có thể làm gì?",
@@ -1310,7 +1313,8 @@
     "assignment": "Phân công",
     "filter_task": "Task",
     "filter_sprint": "Sprint",
-    "filter_project": "Dự án"
+    "filter_project": "Dự án",
+    "filter_label": "Lọc thông báo"
   },
   "roadmap": {
     "color_label": "Màu sắc nhãn Epic",
@@ -1876,7 +1880,8 @@
     "done_leave": "Đã rời \"{{name}}\"",
     "done_delete": "Đã xoá \"{{name}}\"",
     "last_personal_archive": "Đây là workspace cá nhân duy nhất đang dùng của bạn: không thể lưu trữ",
-    "you": "Bạn"
+    "you": "Bạn",
+    "tabs_label": "Trạng thái workspace"
   },
   "pagination": {
     "label": "Phân trang",

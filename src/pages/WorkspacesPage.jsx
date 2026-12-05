@@ -35,6 +35,7 @@ import { Pagination } from '@/components/ui/Pagination';
 import { useClientPage } from '@/hooks/usePager';
 import CreateWorkspaceModal from '@/components/workspaces/CreateWorkspaceModal';
 import TransferOwnerModal from '@/components/workspaces/TransferOwnerModal';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 
 /** The user's role in a workspace, as shown on its card. */
 function roleLabel(t, role) {
@@ -135,27 +136,16 @@ export default function WorkspacesPage() {
         </Button>
       </div>
 
-      <div role="tablist" className="flex items-center gap-2 border-b border-border">
-        {[
-          { id: 'active', label: t('workspaces.tab_active'), count: active.length },
-          { id: 'archived', label: t('workspaces.tab_archived'), count: archived.length },
-        ].map((x) => (
-          <button
-            key={x.id}
-            role="tab"
-            aria-selected={tab === x.id}
-            onClick={() => setTab(x.id)}
-            className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
-              tab === x.id
-                ? 'border-[color:var(--color-primary)] text-[color:var(--color-primary)]'
-                : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50'
-            }`}
-          >
-            {x.label}
-            <span className="text-[10px] px-1.5 rounded-full bg-muted">{x.count}</span>
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        size="md"
+        label={t('workspaces.tabs_label')}
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'active', label: t('workspaces.tab_active'), count: active.length },
+          { value: 'archived', label: t('workspaces.tab_archived'), count: archived.length },
+        ]}
+      />
 
       {isLoading ? (
         <div className="py-20 flex justify-center">

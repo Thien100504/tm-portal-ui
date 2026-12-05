@@ -26,6 +26,7 @@ import { formatDistanceToNow, format } from 'date-fns';
 import { vi as viLocale, enUS as enLocale } from 'date-fns/locale';
 import { Pagination } from '@/components/ui/Pagination';
 import { usePager } from '@/hooks/usePager';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 
 function formatRelativeTime(dateStr, lang) {
   const date = new Date(dateStr);
@@ -225,35 +226,18 @@ export default function NotificationsPage() {
       </div>
 
       {/* Filter tabs */}
-      <div className="flex items-center gap-1 mb-4 flex-wrap">
-        <Filter className="w-3.5 h-3.5 text-muted-foreground mr-1" />
-        {getFilters(t).map((f) => {
-          const isActive = filter === f.key;
-          const filterCount =
-            f.key === 'all' ? allCount : f.key === 'unread' ? count : perType[f.key] || 0;
-          return (
-            <button
-              key={f.key}
-              onClick={() => setFilter(f.key)}
-              className={`inline-flex items-center gap-1 h-7 px-3 rounded-full text-[11px] font-medium transition-colors ${
-                isActive
-                  ? 'bg-foreground text-background'
-                  : 'border border-border bg-card text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {f.label}
-              {filterCount > 0 && (
-                <span
-                  className={`inline-flex h-3.5 min-w-[14px] items-center justify-center rounded-full px-0.5 text-[8px] font-bold ${
-                    isActive ? 'bg-background/20 text-background' : 'bg-rose-500/15 text-rose-500'
-                  }`}
-                >
-                  {filterCount}
-                </span>
-              )}
-            </button>
-          );
-        })}
+      <div className="flex items-center gap-2 mb-4">
+        <Filter className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+        <SegmentedControl
+          label={t('notifications.filter_label')}
+          value={filter}
+          onChange={setFilter}
+          options={getFilters(t).map((f) => ({
+            value: f.key,
+            label: f.label,
+            count: f.key === 'all' ? allCount : f.key === 'unread' ? count : perType[f.key] || 0,
+          }))}
+        />
       </div>
 
       {/* Notification List */}

@@ -38,6 +38,7 @@ import { docsUrl } from '@/lib/docs';
 import { Pagination } from '@/components/ui/Pagination';
 import { useDebounce } from '@/hooks/useDebounce';
 import { usePager } from '@/hooks/usePager';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 
 function CreateProjectModal({ onClose }) {
   const { t, i18n } = useTranslation();
@@ -260,24 +261,14 @@ export default function ProjectListPage() {
       </div>
 
       {!noWorkspace && (
-        <div className="mb-5 inline-flex items-center gap-1 rounded-xl border border-border bg-muted/40 p-1">
-          {TABS.map(({ key, label, icon: Icon, count }) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setTab(key)}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors ${
-                tab === key
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              {label}
-              {count > 0 && <span className="text-[10px] opacity-60">{count}</span>}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          size="md"
+          className="mb-5"
+          label={t('projectList.tabs_label')}
+          value={tab}
+          onChange={setTab}
+          options={TABS.map(({ key, label, icon, count }) => ({ value: key, label, icon, count }))}
+        />
       )}
       {!noWorkspace && tab !== 'trash' && (search || activeCount + archivedCount > 0) && (
         <div className="relative w-full sm:w-72 mb-4">

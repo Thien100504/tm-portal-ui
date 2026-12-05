@@ -102,7 +102,7 @@ describe('WorkspacesPage', () => {
     workspaceService.unarchiveWorkspace.mockResolvedValue({});
     show();
     await screen.findByText('Mine');
-    fireEvent.click(screen.getByRole('tab', { name: /Archived/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Archived/ }));
     const old = within(card('Old'));
     expect(old.queryByRole('button', { name: 'Open' })).toBeNull();
     expect(old.getByRole('button', { name: 'Delete' }).disabled).toBe(false);
