@@ -4,7 +4,17 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckSquare, CornerDownLeft, Folder, Loader2, Search, User, X } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  CheckSquare,
+  CornerDownLeft,
+  Folder,
+  Loader2,
+  Search,
+  User,
+  X,
+} from 'lucide-react';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useActiveWorkspace } from '@/hooks/useActiveWorkspace';
 import { useCommands } from '@/hooks/useCommands';
@@ -26,6 +36,18 @@ function Highlight({ text, query }) {
       </mark>
       {text.slice(end)}
     </>
+  );
+}
+
+/** A key cap in the hint bar: same height for icons and text, a soft bottom edge. */
+function Key({ children, label }) {
+  return (
+    <kbd
+      aria-label={label}
+      className="inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-border bg-background px-1.5 font-sans text-[10px] font-semibold leading-none text-foreground/70 shadow-[inset_0_-1px_0_0_var(--border)]"
+    >
+      {children}
+    </kbd>
   );
 }
 
@@ -174,7 +196,6 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
           onMouseDown={(e) => e.target === e.currentTarget && onClose()}
         >
           <motion.div
@@ -190,7 +211,6 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
             initial={{ opacity: 0, y: -12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.98 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
             onKeyDown={onKeyDown}
           >
             {/* input */}
@@ -224,9 +244,6 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
                   <X className="w-4 h-4" />
                 </button>
               ) : null}
-              <kbd className="hidden sm:inline-flex shrink-0 items-center px-1.5 py-0.5 rounded border border-border text-[10px] font-mono text-muted-foreground">
-                Esc
-              </kbd>
             </div>
 
             {/* results */}
@@ -325,21 +342,33 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
 
             {/* keys: only when there is a result to move to */}
             <div
-              className={`${items.length ? 'sm:flex' : ''} hidden items-center gap-4 px-5 py-2.5 border-t border-border text-[11px] text-muted-foreground`}
+              data-search-keys
+              className={`${items.length ? 'sm:flex' : ''} hidden items-center justify-between gap-4 px-4 py-2 border-t border-border/60 text-[11px] text-muted-foreground`}
             >
-              <span className="flex items-center gap-1.5">
-                <kbd className="px-1 rounded border border-border font-mono">↑</kbd>
-                <kbd className="px-1 rounded border border-border font-mono">↓</kbd>
-                {t('search.keys.move')}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <kbd className="px-1 rounded border border-border font-mono">{keys.enter}</kbd>
-                {t('search.keys.open')}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <kbd className="px-1 rounded border border-border font-mono">Esc</kbd>
-                {t('search.keys.close')}
-              </span>
+              <div className="flex items-center gap-4">
+                <span className="flex items-center gap-1.5">
+                  <span className="flex items-center gap-0.5">
+                    <Key label="↑">
+                      <ArrowUp className="w-3 h-3" />
+                    </Key>
+                    <Key label="↓">
+                      <ArrowDown className="w-3 h-3" />
+                    </Key>
+                  </span>
+                  {t('search.keys.move')}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Key label={keys.enter}>
+                    <CornerDownLeft className="w-3 h-3" />
+                  </Key>
+                  {t('search.keys.open')}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Key>Esc</Key>
+                  {t('search.keys.close')}
+                </span>
+              </div>
+              <span className="tabular-nums">{t('search.count', { count: items.length })}</span>
             </div>
           </motion.div>
         </motion.div>

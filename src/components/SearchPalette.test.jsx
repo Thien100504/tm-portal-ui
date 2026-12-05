@@ -31,7 +31,7 @@ function setup() {
 
 const type = (input, text) => fireEvent.change(input, { target: { value: text } });
 const NoIcon = () => null;
-const keyBar = () => screen.queryByText('search.keys.move');
+const keyBar = () => document.querySelector('[data-search-keys]');
 const project = (name) => ({ projects: [{ id: name, name }], tasks: [], users: [] });
 
 describe('SearchPalette', () => {
@@ -45,14 +45,14 @@ describe('SearchPalette', () => {
     let answer;
     searchService.globalSearch.mockReturnValue(new Promise((r) => (answer = r)));
     const input = setup();
-    expect(keyBar().parentElement.className).not.toMatch(/sm:flex/);
+    expect(keyBar().className).not.toMatch(/sm:flex/);
 
     type(input, 'web');
     expect(await screen.findByText('search.searching')).toBeTruthy();
 
     answer(project('Web shop'));
     expect(await screen.findByRole('option')).toBeTruthy();
-    expect(keyBar().parentElement.className).toMatch(/sm:flex/);
+    expect(keyBar().className).toMatch(/sm:flex/);
   });
 
   it('keeps the last results on screen while the next query loads', async () => {
@@ -83,7 +83,7 @@ describe('SearchPalette', () => {
     setup();
     expect(screen.getByText('search.groups.commands')).toBeTruthy();
     expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Tổng quan']);
-    expect(keyBar().parentElement.className).toMatch(/sm:flex/);
+    expect(keyBar().className).toMatch(/sm:flex/);
   });
 
   it('finds a command typed without accents or by a keyword, and Enter runs it at once', () => {

@@ -166,9 +166,17 @@ export function useCommands() {
         keywords: ['logout', 'sign out', 'dang xuat', 'thoat'],
       },
     ];
-    return all
-      .filter(Boolean)
-      .map((c) => ({ ...c, title: t(`search.cmd.${c.id}`), run: c.run || go(c.path) }));
+    return all.filter(Boolean).map((c) => ({
+      ...c,
+      title: t(`search.cmd.${c.id}`),
+      // its name in both languages finds it too ("cai dat" with the UI in English)
+      keywords: [
+        ...c.keywords,
+        t(`search.cmd.${c.id}`, { lng: 'vi' }),
+        t(`search.cmd.${c.id}`, { lng: 'en' }),
+      ],
+      run: c.run || go(c.path),
+    }));
   }, [
     t,
     navigate,
