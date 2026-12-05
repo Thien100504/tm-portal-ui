@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   Bell,
   BellOff,
@@ -18,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useTheme } from '@/contexts/useTheme';
+import { useMarkNotificationsRead } from '@/hooks/useMarkNotificationsRead';
 import notificationService from '@/services/notificationService';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -108,7 +108,6 @@ function NotifSkeleton() {
 
 export default function NotificationsPage() {
   const { t, i18n } = useTranslation();
-  const queryClient = useQueryClient();
   const { themeStyle } = useTheme();
   const isGlass = themeStyle === 'glass';
   const [filter, setFilterState] = useState('all');
@@ -154,33 +153,8 @@ export default function NotificationsPage() {
     return acc;
   }, {});
 
-  const handleMarkRead = async (id) => {
-    try {
-      await notificationService.markRead(id);
-      queryClient.invalidateQueries({ queryKey: ['notifications-count'] });
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-    } catch (err) {
-      toast.error(t('common.error'), {
-        description: t(err?.response?.data?.detail || 'server.notification_unavailable'),
-      });
-      // a notification that no longer exists disappears from the list
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-    }
-  };
-
-  const handleMarkAllRead = async () => {
-    try {
-      await notificationService.markAllRead();
-      queryClient.invalidateQueries({ queryKey: ['notifications-count'] });
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-    } catch (err) {
-      toast.error(t('common.error'), {
-        description: t(err?.response?.data?.detail || 'server.notification_unavailable'),
-      });
-      // a notification that no longer exists disappears from the list
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-    }
-  };
+  // shown read at once, like the bell; the server confirms after
+  const { markRead: handleMarkRead, markAllRead: handleMarkAllRead } = useMarkNotificationsRead();
 
   const hasUnread = count > 0;
 
