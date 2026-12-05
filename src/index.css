@@ -265,14 +265,15 @@
   box-shadow: 4px 4px 0px 0px oklch(0.98 0 0) !important;
 }
 
-.theme-sketch button,
+/* switches keep their own shape: an extra 2px border squeezed the knob */
+.theme-sketch button:not([role='switch']),
 .theme-sketch input,
 .theme-sketch select,
 .theme-sketch textarea {
   border-width: 2px !important;
   border-color: oklch(0.1 0 0) !important;
 }
-.dark.theme-sketch button,
+.dark.theme-sketch button:not([role='switch']),
 .dark.theme-sketch input,
 .dark.theme-sketch select,
 .dark.theme-sketch textarea {
@@ -741,6 +742,40 @@
     inset 0 0 0 1px color-mix(in oklab, white 5%, transparent),
     0 30px 90px -20px color-mix(in oklab, black 60%, transparent),
     0 60px 140px -30px color-mix(in oklab, var(--ai) 16%, transparent) !important;
+}
+
+/* Search box (Ctrl+K). The dialog rule above is made for a dialog over the page:
+   --popover is itself only 30% white, so over the search box's dark backdrop the
+   sheet came out a muddy grey with the hints barely readable. Here the backdrop
+   is a light veil and the sheet one frosted pane of the page colour: a flat
+   tint, so the key hints at the bottom sit on the same sheet as the results
+   (a top-to-bottom gradient made the bottom band look like a separate layer). */
+.theme-glass [data-search-backdrop] {
+  background: color-mix(in oklab, black 12%, transparent) !important;
+  backdrop-filter: blur(4px) saturate(120%) !important;
+}
+:root.dark.theme-glass [data-search-backdrop] {
+  background: color-mix(in oklab, black 35%, transparent) !important;
+}
+.theme-glass [role='dialog'][data-search-palette] {
+  background: color-mix(in oklab, var(--background) 86%, transparent) !important;
+  backdrop-filter: blur(calc(var(--glass-blur) + 16px)) saturate(var(--glass-saturate)) !important;
+}
+/* A select's option list sits over whatever is below it (a coloured button,
+   a card): at high transparency that colour tinted the options. Nearly opaque
+   here, still frosted. */
+.theme-glass [data-select-list] {
+  background: color-mix(in oklab, var(--background) 90%, transparent) !important;
+  backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(var(--glass-saturate)) !important;
+}
+
+/* its result list is part of the sheet, not a dropdown of its own (the
+   [role='listbox'] rule above gave it a second pane with its own tint and edge) */
+.theme-glass [data-search-palette] [role='listbox'] {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 
 /* Centered modals only — side panels use data-side-panel and must NOT get this transform */

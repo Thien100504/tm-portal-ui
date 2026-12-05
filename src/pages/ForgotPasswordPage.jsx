@@ -25,7 +25,6 @@ export function AuthCard({ icon: Icon, title, subtitle, children }) {
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
         className={`w-full max-w-md border border-border shadow-2xl rounded-2xl p-8 relative z-10 ${
           isGlass ? 'bg-card/80 backdrop-blur-xl' : 'bg-card'
         }`}

@@ -147,7 +147,6 @@ export default function ReportsPage() {
       className="pb-6 max-w-5xl mx-auto space-y-8"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.2 }}
     >
       {/* Header */}
       <div className="flex items-center gap-3.5">

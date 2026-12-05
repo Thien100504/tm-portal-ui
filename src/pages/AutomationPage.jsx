@@ -339,7 +339,6 @@ function MiniSelect({ value, onChange, options, placeholder, t }) {
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.12 }}
             className="absolute top-full left-0 mt-1 w-full bg-card border border-border rounded-xl shadow-xl z-50 py-1 min-w-[140px]"
             onMouseLeave={() => setOpen(false)}
           >

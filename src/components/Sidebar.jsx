@@ -21,7 +21,6 @@ import {
   GanttChart,
   Route,
   X,
-  Plus,
   Kanban,
   ExternalLink,
   Layers,
@@ -37,7 +36,6 @@ import notificationService from '@/services/notificationService';
 import { useWorkspaceStore } from '@/store/workspaceStore';
 import { useTheme } from '@/contexts/useTheme';
 import { Badge } from '@/components/ui/Badge';
-import CreateWorkspaceModal from '@/components/workspaces/CreateWorkspaceModal';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import SidebarSearch from './SidebarSearch';
@@ -88,7 +86,6 @@ function SideTip({ content, side = 'right', disabled = false, className = '', ch
             role="tooltip"
             initial={{ opacity: 0, x: at.x, y: at.y }}
             animate={{ opacity: 1, x: at.x, y: at.y }}
-            transition={{ duration: 0.12, ease: 'easeOut' }}
             style={{ position: 'fixed', left: at.left, top: at.top }}
             className="z-[10001] pointer-events-none px-2 py-1.5 text-[11px] font-semibold text-foreground whitespace-nowrap rounded-md bg-card border border-border shadow-md"
           >
@@ -101,9 +98,8 @@ function SideTip({ content, side = 'right', disabled = false, className = '', ch
 }
 
 function NavGroup({ label, items, active, search, isCollapsed, projectsPopup }) {
-  const { motionLevel = 70, themeStyle = 'standard' } = useTheme();
+  const { themeStyle = 'standard' } = useTheme();
   const _isGlass = themeStyle === 'glass';
-  const durPanel = 0.22 + (motionLevel / 100) * 0.13;
 
   return (
     <div className="mb-3">
@@ -160,7 +156,6 @@ function NavGroup({ label, items, active, search, isCollapsed, projectsPopup }) 
                   overflow: 'hidden',
                   transition: { duration: 0.2, ease: 'easeOut' },
                 }}
-                transition={{ duration: durPanel, ease: [0.2, 0, 0, 1] }}
               >
                 <div className="pb-1.5 w-full">
                   <SideTip content={it.label} disabled={!isCollapsed} className="w-full">
@@ -306,7 +301,6 @@ function HoverFlyout({ children, render, toggleOnClick = false, className = 'w-5
               initial={{ opacity: 0, x: -6, scale: 0.97 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: -6, scale: 0.97 }}
-              transition={{ duration: 0.14, ease: 'easeOut' }}
               onMouseEnter={show}
               onMouseLeave={hide}
               style={{ position: 'fixed', top: pos.top, left: pos.left, zIndex: 9999 }}
@@ -370,7 +364,7 @@ function ProjectsHoverWrapper({ enabled, popup, children }) {
 }
 
 /** The workspaces to switch to, and "create workspace". */
-function WorkspaceMenu({ workspaces, activeWsId, userId, t, onPick, onCreate, onManage }) {
+function WorkspaceMenu({ workspaces, activeWsId, userId, t, onPick, onManage }) {
   return (
     <>
       <p className="px-2.5 py-1 text-[9px] font-mono font-semibold uppercase tracking-widest text-muted-foreground/80">
@@ -394,9 +388,11 @@ function WorkspaceMenu({ workspaces, activeWsId, userId, t, onPick, onCreate, on
             <div className="truncate flex-1">
               <p className="truncate leading-none">{ws.name}</p>
               <p className="text-[9px] text-muted-foreground/60 mt-0.5">
-                <span className="capitalize">{ws.type}</span>
+                <span>{t(`workspace.type.${ws.type}`, { defaultValue: ws.type })}</span>
                 {ws.owner_id !== userId && (
-                  <span className="text-[color:var(--color-ai)] font-medium ml-1">• Shared</span>
+                  <span className="text-[color:var(--color-ai)] font-medium ml-1">
+                    • {t('sidebar.shared')}
+                  </span>
                 )}
               </p>
             </div>
@@ -404,14 +400,8 @@ function WorkspaceMenu({ workspaces, activeWsId, userId, t, onPick, onCreate, on
         ))}
       </div>
       <div className="border-t border-border/60 mt-1.5 pt-1.5 px-1">
-        <button
-          type="button"
-          onClick={onCreate}
-          className="flex items-center gap-2 w-full text-left px-2 py-1.5 rounded-lg text-[11px] font-medium text-[color:var(--color-ai)] hover:bg-[color:var(--color-ai)]/10 transition-colors"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          {t('sidebar.create_workspace')}
-        </button>
+        {/* creating a workspace lives on "My workspaces" (and Ctrl+K): from here its
+            dialog was drawn inside the sidebar, squeezed when it was collapsed */}
         <button
           type="button"
           onClick={onManage}
@@ -471,7 +461,6 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
   };
 
   const [showWsDropdown, setShowWsDropdown] = useState(false);
-  const [showCreateWs, setShowCreateWs] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const wsDropdownRef = useRef(null);
   const wsPopupRef = useRef(null);
@@ -864,10 +853,6 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
                     handleWorkspaceChange(id);
                     close();
                   }}
-                  onCreate={() => {
-                    setShowCreateWs(true);
-                    close();
-                  }}
                   onManage={() => {
                     navigate('/workspaces');
                     close();
@@ -893,7 +878,6 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
                 initial={{ opacity: 0, y: -6, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -6, scale: 0.97 }}
-                transition={{ duration: 0.15, ease: 'easeOut' }}
                 className="absolute left-3 right-3 top-[calc(100%+2px)] bg-popover border border-border rounded-xl shadow-2xl p-1.5 z-50 glass-surface"
               >
                 <WorkspaceMenu
@@ -905,10 +889,6 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
                     handleWorkspaceChange(id);
                     setShowWsDropdown(false);
                   }}
-                  onCreate={() => {
-                    setShowCreateWs(true);
-                    setShowWsDropdown(false);
-                  }}
                   onManage={() => {
                     navigate('/workspaces');
                     setShowWsDropdown(false);
@@ -917,11 +897,6 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
               </motion.div>
             </>
           )}
-        </AnimatePresence>
-
-        {/* Create Workspace Modal */}
-        <AnimatePresence>
-          {showCreateWs && <CreateWorkspaceModal onClose={() => setShowCreateWs(false)} />}
         </AnimatePresence>
       </div>
 
@@ -963,7 +938,6 @@ export default function Sidebar({ onMobileClose, isMobile, projectId }) {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
               style={{ overflow: 'hidden' }}
             >
               <NavGroup

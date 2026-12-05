@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
@@ -59,6 +59,14 @@ export default function WorkspacesPage() {
   // { kind: 'rename' | 'archive' | 'unarchive' | 'transfer' | 'leave' | 'delete', ws }
   const [dialog, setDialog] = useState(null);
   const [showCreate, setShowCreate] = useState(false);
+  // ?new=1 (the search box's "create" command) opens the dialog once
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    if (searchParams.get('new') !== '1') return;
+    setShowCreate(true);
+    searchParams.delete('new');
+    setSearchParams(searchParams, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   const { data: workspaces = [], isLoading } = useQuery({
     queryKey: ['my-workspaces'],

@@ -1,6 +1,8 @@
 import { useLayoutEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { MotionConfig } from 'framer-motion';
 import { ThemeContext } from './ThemeContext';
+import { setCurrentMotionLevel, springAt } from '@/lib/motion';
 
 const LS = 'tm-theme-v1';
 // The user guide (/docs/, VitePress) keeps light / dark under this key on the
@@ -60,6 +62,7 @@ export function ThemeProvider({ children }) {
       root.style.setProperty('--glass-transparency', String(state.transparency));
       root.style.setProperty('--glass-blur-level', String(state.blur));
       root.style.setProperty('--motion-level', String(state.motionLevel));
+      setCurrentMotionLevel(state.motionLevel);
       root.style.setProperty('--radius', `${state.radius}px`);
     };
 
@@ -153,7 +156,14 @@ export function ThemeProvider({ children }) {
         glassMode,
       }}
     >
-      {children}
+      {/* every animated element moves with the Bounce setting, unless it sets
+          its own transition; with Motion off, framer-motion stops too */}
+      <MotionConfig
+        transition={springAt(state.motionLevel)}
+        reducedMotion={state.motion ? 'user' : 'always'}
+      >
+        {children}
+      </MotionConfig>
     </ThemeContext.Provider>
   );
 }

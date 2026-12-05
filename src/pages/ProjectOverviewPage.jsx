@@ -36,6 +36,7 @@ import { Badge } from '@/components/ui/Badge';
 import { useAuth } from '@/hooks/useAuth';
 import { useProjectPermissions } from '@/hooks/useProjectPermissions';
 
+import { springWith } from '@/lib/motion';
 // ── Constants ────────────────────────────────────────────────────────────────
 
 const INSIGHT_META = {
@@ -175,7 +176,7 @@ function StatCard({ label, value, icon: Icon, color, sub, delay = 0 }) {
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, delay }}
+      transition={springWith({ delay })}
       className="rounded-xl border border-border bg-card p-4 flex items-start gap-3"
     >
       <div className={`mt-0.5 p-2 rounded-lg ${color}`}>
@@ -206,7 +207,7 @@ function InsightCard({ card, delay = 0, isGlass, t }) {
     <MotionCard
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay }}
+      transition={springWith({ delay })}
       className={`p-4 ${isGlass ? meta.bg : 'bg-card'} ${meta.border}`}
     >
       <div className="flex items-start gap-3">
@@ -358,7 +359,7 @@ function AISummaryCard({ summary, recommendations, isPowered, isGlass, t }) {
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: 0.1 }}
+      transition={springWith({ delay: 0.1 })}
       className={`rounded-xl border border-[color:var(--color-ai)]/25 p-5 ${
         isGlass ? 'bg-[color:var(--color-ai)]/5' : 'bg-card'
       }`}
@@ -674,7 +675,6 @@ export default function ProjectOverviewPage() {
               <MotionCard
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.4 }}
                 className="p-5 flex flex-col items-center gap-1 shadow-sm"
               >
                 <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-2">

@@ -238,7 +238,7 @@ export default function AdminPage() {
                                         variant="glass"
                                         className="text-[8px] px-1 py-px bg-[color:var(--color-ai)]/15 text-[color:var(--color-ai)] scale-90"
                                       >
-                                        You
+                                        {t('common.you')}
                                       </Badge>
                                     )}
                                   </p>
@@ -253,12 +253,12 @@ export default function AdminPage() {
                                 options={[
                                   {
                                     value: 'user',
-                                    label: 'User',
+                                    label: t('admin.role_user'),
                                     icon: <User className="w-3.5 h-3.5 text-muted-foreground" />,
                                   },
                                   {
                                     value: 'admin',
-                                    label: 'Admin',
+                                    label: t('admin.role_admin'),
                                     icon: (
                                       <Shield className="w-3.5 h-3.5 text-[color:var(--color-ai)]" />
                                     ),
@@ -277,14 +277,14 @@ export default function AdminPage() {
                                   variant="success"
                                   className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[9px] font-semibold"
                                 >
-                                  <Unlock className="w-2.5 h-2.5" /> Active
+                                  <Unlock className="w-2.5 h-2.5" /> {t('admin.filter_active')}
                                 </Badge>
                               ) : (
                                 <Badge
                                   variant="destructive"
                                   className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[9px] font-semibold"
                                 >
-                                  <Lock className="w-2.5 h-2.5" /> Blocked
+                                  <Lock className="w-2.5 h-2.5" /> {t('admin.blocked')}
                                 </Badge>
                               )}
                             </TableCell>
@@ -302,7 +302,7 @@ export default function AdminPage() {
                                 </button>
                                 <div className="flex items-center gap-1.5">
                                   <span className="text-[10px] text-muted-foreground">
-                                    {userItem.is_active ? 'Block' : 'Unblock'}
+                                    {userItem.is_active ? t('admin.block') : t('admin.unblock')}
                                   </span>
                                   <Switch
                                     checked={userItem.is_active}

@@ -462,7 +462,6 @@ export default function KanbanPage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
             className="flex-1 flex flex-col min-h-0"
           >
             {isLoading ? (
@@ -500,7 +499,6 @@ export default function KanbanPage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
             className="flex-1 flex flex-col min-h-0 pt-2"
           >
             {isLoading ? (
@@ -525,7 +523,6 @@ export default function KanbanPage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
             className="flex-1 flex flex-col min-h-0 pt-2"
           >
             {isLoading ? (
@@ -566,11 +563,7 @@ export default function KanbanPage() {
       {/* Bulk action bar */}
       <AnimatePresence>
         {selectedIds.size > 0 && (
-          <motion.div
-            key="bulk-action-wrapper"
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-          >
+          <motion.div key="bulk-action-wrapper" exit={{ opacity: 0 }}>
             <BulkActionBar
               count={selectedIds.size}
               isDeleting={bulkDeleteMutation.isPending}

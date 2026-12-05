@@ -117,8 +117,8 @@ export default function CustomSelect({
                 initial={{ opacity: 0, y: dropdownStyle.top === 'auto' ? 10 : -10, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: dropdownStyle.top === 'auto' ? 10 : -10, scale: 0.95 }}
-                transition={{ duration: 0.15 }}
                 style={dropdownStyle}
+                data-select-list
                 className={`bg-card border border-border rounded-lg shadow-2xl overflow-hidden glass-surface ${dropdownClassName}`}
               >
                 <div className="max-h-[220px] overflow-y-auto py-1 scrollbar-thin">

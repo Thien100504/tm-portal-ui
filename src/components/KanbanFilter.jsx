@@ -136,7 +136,6 @@ export default function KanbanFilter({
             initial={{ opacity: 0, y: 10, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            transition={{ duration: 0.15, ease: 'easeOut' }}
             className="absolute right-0 top-full mt-2 w-72 bg-card border border-border shadow-xl rounded-xl z-50 overflow-hidden glass-surface"
           >
             {/* Header */}

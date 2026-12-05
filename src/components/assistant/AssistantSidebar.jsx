@@ -37,6 +37,7 @@ import projectService from '@/services/projectService';
 import { useAssistantStore } from '@/store/assistantStore';
 import { useTheme } from '@/contexts/useTheme';
 
+import { springWith } from '@/lib/motion';
 const WORKSPACE = 'workspace';
 const PANEL_WIDTH = 380; // lg and up, until the user drags the edge
 const PANEL_MIN = 320;
@@ -55,7 +56,6 @@ const savedPanelWidth = () => {
   return Number.isFinite(saved) ? clampPanel(saved) : PANEL_WIDTH;
 };
 const GLASS_GAP = 14; // the Glass theme floats the panel 14px off the edge
-const EASE = [0.32, 0.72, 0, 1];
 const TITLE_LENGTH = 60;
 
 function routeProjectId(pathname) {
@@ -245,16 +245,10 @@ function SessionList({ sessions, isLoading, onOpen, onNew, configured }) {
   return (
     <div className="flex flex-col min-h-0 flex-1">
       {!configured && <NotConfiguredNotice />}
-      <div className="p-3 flex flex-col gap-2 border-b border-border">
-        <Button
-          size="sm"
-          onClick={onNew}
-          disabled={!configured}
-          className="w-full bg-[color:var(--color-ai)] hover:bg-[color:var(--color-ai)]/90 text-white"
-        >
-          <MessageSquarePlus className="w-3.5 h-3.5" /> {t('chatbot.new_conversation')}
-        </Button>
-        {sessions.length > 0 && (
+      {/* the new-chat button is in the panel header: here, right under the scope
+          select, its colour showed through the select's glass list */}
+      {sessions.length > 0 && (
+        <div className="p-3 border-b border-border">
           <div className="relative">
             <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -265,8 +259,8 @@ function SessionList({ sessions, isLoading, onOpen, onNew, configured }) {
               className="w-full bg-muted/40 border border-border rounded-md pl-8 pr-2 py-1.5 text-[12px] outline-none focus:border-[color:var(--color-ai)]"
             />
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className="flex-1 overflow-y-auto scrollbar-thin p-2">
         {isLoading ? (
@@ -274,9 +268,21 @@ function SessionList({ sessions, isLoading, onOpen, onNew, configured }) {
             <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
           </div>
         ) : groups.length === 0 ? (
-          <p className="text-center text-[12px] text-muted-foreground py-8 px-4">
-            {query ? t('assistant.no_match') : t('assistant.empty')}
-          </p>
+          <div className="flex h-full flex-col items-center justify-center gap-3 py-8 px-4 text-center">
+            <p className="text-[12px] text-muted-foreground">
+              {query ? t('assistant.no_match') : t('assistant.empty')}
+            </p>
+            {!query && (
+              <Button
+                size="sm"
+                onClick={onNew}
+                disabled={!configured}
+                className="bg-[color:var(--color-ai)] hover:bg-[color:var(--color-ai)]/90 text-white"
+              >
+                <MessageSquarePlus className="w-3.5 h-3.5" /> {t('chatbot.new_conversation')}
+              </Button>
+            )}
+          </div>
         ) : (
           groups.map(([group, list]) => (
             <div key={group} className="mb-3">
@@ -316,7 +322,6 @@ function LiveReply({ msg, streaming, animate, sessionId }) {
         data-streaming={streaming || revealing ? '' : undefined}
         initial={animate ? { opacity: 0 } : false}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.2 }}
       >
         <ChatMarkdown text={shown} />
       </motion.div>
@@ -549,7 +554,7 @@ function ChatView({
                       key={key}
                       initial={animate ? { opacity: 0, y: 6 } : false}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.25, delay: 0.05 + i * 0.05, ease: EASE }}
+                      transition={springWith({ delay: 0.05 + i * 0.05 })}
                       onClick={() => send(t(`assistant.${key}`))}
                       className="text-left text-[12px] px-3 py-2 rounded-lg border border-border hover:border-[color:var(--color-ai)]/50 hover:bg-muted/40 transition-colors"
                     >
@@ -564,7 +569,6 @@ function ChatView({
                   key={msg.id}
                   initial={msg.fresh && animate ? { opacity: 0, y: 10, scale: 0.98 } : false}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ duration: 0.28, ease: EASE }}
                   style={{ transformOrigin: msg.role === 'user' ? '100% 100%' : '0% 100%' }}
                   className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
@@ -612,7 +616,6 @@ function ChatView({
               initial={animate ? { opacity: 0, y: 8 } : false}
               animate={{ opacity: 1, y: 0 }}
               exit={animate ? { opacity: 0, y: 8 } : { opacity: 0 }}
-              transition={{ duration: 0.18, ease: EASE }}
               aria-label={t('assistant.jump_latest')}
               title={t('assistant.jump_latest')}
               className="absolute bottom-3 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full border border-border bg-card shadow-md flex items-center justify-center text-muted-foreground hover:text-[color:var(--color-ai)]"
@@ -775,7 +778,7 @@ export default function AssistantSidebar() {
   }, []);
 
   const show = open && settings.enable_ai !== false;
-  const transition = motionOn ? { duration: 0.32, ease: EASE } : { duration: 0 };
+  const transition = motionOn ? springWith() : { duration: 0 };
   // the page follows the edge while it is dragged
   const spaceTransition = resizing ? { duration: 0 } : transition;
   // On large screens the page narrows smoothly: this spacer grows to the panel's
@@ -871,6 +874,17 @@ export default function AssistantSidebar() {
               <Button
                 size="icon"
                 variant="ghost"
+                className="w-7 h-7 shrink-0 text-[color:var(--color-ai)]"
+                onClick={() => openChat(null)}
+                disabled={!configured}
+                title={t('chatbot.new_conversation')}
+                aria-label={t('chatbot.new_conversation')}
+              >
+                <MessageSquarePlus className="w-4 h-4" />
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
                 className="w-7 h-7 shrink-0"
                 onClick={() => setOpen(false)}
                 aria-label={t('assistant.close')}
@@ -887,7 +901,7 @@ export default function AssistantSidebar() {
                 initial={motionOn ? { opacity: 0, x: chat ? 16 : -16 } : false}
                 animate={{ opacity: 1, x: 0 }}
                 exit={motionOn ? { opacity: 0, x: chat ? 16 : -16 } : { opacity: 0 }}
-                transition={motionOn ? { duration: 0.18, ease: EASE } : { duration: 0 }}
+                transition={motionOn ? springWith() : { duration: 0 }}
               >
                 {chat ? (
                   <ChatView

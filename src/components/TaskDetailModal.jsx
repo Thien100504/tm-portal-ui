@@ -217,7 +217,6 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
         initial={{ opacity: 0, x: 32 }}
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: 32 }}
-        transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
         data-side-panel
         className={`${isPortalMain ? 'absolute' : 'fixed'} right-0 sm:right-4 top-0 sm:top-4 bottom-0 sm:bottom-4 w-[100%] sm:w-full max-w-lg ${isGlass ? '' : 'bg-background'} border border-border/50 shadow-2xl shadow-black/40 sm:rounded-2xl z-50 flex flex-col overflow-hidden glass-surface`}
       >
@@ -252,7 +251,6 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.9 }}
-                    transition={{ duration: 0.15 }}
                   >
                     <Button
                       variant="ghost"
@@ -385,7 +383,6 @@ export default function TaskDetailModal({ task, projectId, onClose }) {
               initial={{ y: '100%', opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: '100%', opacity: 0 }}
-              transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
               className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-between gap-3 px-5 py-3 border-t border-border bg-card/95 backdrop-blur-md"
             >
               <span className="text-[11px] text-muted-foreground truncate">
