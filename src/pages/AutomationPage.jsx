@@ -860,12 +860,12 @@ export default function AutomationPage() {
   const [deletingId, setDeletingId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-  // Project data
-  const { data: _projects = [] } = useQuery({
-    queryKey: ['projects'],
-    queryFn: projectService.getProjects,
+  // This project (the project list is paged: it is no longer an array)
+  const { data: project } = useQuery({
+    queryKey: ['projects', projectId],
+    queryFn: () => projectService.getProject(projectId),
+    enabled: !!projectId,
     staleTime: 5 * 60 * 1000,
-    select: (data) => data || [],
   });
 
   // Sprints for the sprint action value selector
@@ -900,7 +900,6 @@ export default function AutomationPage() {
   // Only the project owner or a PM (project.settings) may change rules
   const { user: currentUser } = useAuth();
   const { can } = useProjectPermissions(projectId);
-  const project = _projects.find((p) => p.id === projectId);
   const canManage = project?.owner_id === currentUser?.id || can('project.settings');
 
   // Create
