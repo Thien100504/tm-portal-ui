@@ -16,6 +16,7 @@ import GoogleSignInButton from '@/components/GoogleSignInButton';
 import { docsUrl } from '@/lib/docs';
 import { switchLanguage } from '@/lib/switchLanguage';
 
+import { springWith } from '@/lib/motion';
 export default function LoginPage() {
   const { loginAsync } = useAuth();
   const { resolvedTheme: theme, toggleTheme, themeStyle, motion: motionEnabled } = useTheme();
@@ -87,7 +88,7 @@ export default function LoginPage() {
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2, duration: 0.5 }}
+        transition={springWith({ delay: 0.2 })}
         className="absolute top-6 right-6 z-50 flex items-center gap-3"
       >
         <Button
@@ -114,7 +115,6 @@ export default function LoginPage() {
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.5, type: 'spring', bounce: 0.4 }}
         className={`w-full max-w-md border border-border shadow-2xl rounded-2xl p-8 relative z-10 ${
           isGlass ? 'bg-card/80 backdrop-blur-xl' : 'bg-card'
         }`}

@@ -105,7 +105,6 @@ const TaskCard = React.memo(function TaskCard({
                   }
                 : {}
             }
-            transition={{ duration: 0.8, type: 'spring', bounce: 0.6 }}
             className={`${cardBgStyle} rounded-lg p-2.5 cursor-pointer select-none transition-all duration-200 relative z-10
               ${isSelected ? 'ring-2 ring-[color:var(--color-ai)]/70 ring-offset-1 brightness-95' : ''}
               ${

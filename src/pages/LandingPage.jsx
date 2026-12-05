@@ -24,6 +24,7 @@ import MouseGlowBackground from '@/components/MouseGlowBackground';
 import { docsUrl } from '@/lib/docs';
 import { switchLanguage } from '@/lib/switchLanguage';
 
+import { springWith } from '@/lib/motion';
 const FEATURES = [
   { key: 'ways', icon: Columns3 },
   { key: 'ai', icon: Bot },
@@ -184,7 +185,7 @@ export default function LandingPage() {
               </p>
             )}
           </motion.div>
-          <motion.div {...fadeUp} transition={{ duration: 0.45, delay: 0.1 }}>
+          <motion.div {...fadeUp} transition={springWith({ delay: 0.1 })}>
             <AssistantPreview />
           </motion.div>
         </section>
@@ -202,7 +203,7 @@ export default function LandingPage() {
               <motion.div
                 key={key}
                 {...fadeUp}
-                transition={{ duration: 0.4, delay: i * 0.05 }}
+                transition={springWith({ delay: i * 0.05 })}
                 className="rounded-xl border border-border bg-card/80 p-5 backdrop-blur"
               >
                 <Icon className="mb-3 h-5 w-5 text-[color:var(--color-ai)]" />

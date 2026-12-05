@@ -37,6 +37,7 @@ import projectService from '@/services/projectService';
 import { useAssistantStore } from '@/store/assistantStore';
 import { useTheme } from '@/contexts/useTheme';
 
+import { springWith } from '@/lib/motion';
 const WORKSPACE = 'workspace';
 const PANEL_WIDTH = 380; // lg and up, until the user drags the edge
 const PANEL_MIN = 320;
@@ -55,7 +56,6 @@ const savedPanelWidth = () => {
   return Number.isFinite(saved) ? clampPanel(saved) : PANEL_WIDTH;
 };
 const GLASS_GAP = 14; // the Glass theme floats the panel 14px off the edge
-const EASE = [0.32, 0.72, 0, 1];
 const TITLE_LENGTH = 60;
 
 function routeProjectId(pathname) {
@@ -316,7 +316,6 @@ function LiveReply({ msg, streaming, animate, sessionId }) {
         data-streaming={streaming || revealing ? '' : undefined}
         initial={animate ? { opacity: 0 } : false}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.2 }}
       >
         <ChatMarkdown text={shown} />
       </motion.div>
@@ -549,7 +548,7 @@ function ChatView({
                       key={key}
                       initial={animate ? { opacity: 0, y: 6 } : false}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.25, delay: 0.05 + i * 0.05, ease: EASE }}
+                      transition={springWith({ delay: 0.05 + i * 0.05 })}
                       onClick={() => send(t(`assistant.${key}`))}
                       className="text-left text-[12px] px-3 py-2 rounded-lg border border-border hover:border-[color:var(--color-ai)]/50 hover:bg-muted/40 transition-colors"
                     >
@@ -564,7 +563,6 @@ function ChatView({
                   key={msg.id}
                   initial={msg.fresh && animate ? { opacity: 0, y: 10, scale: 0.98 } : false}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ duration: 0.28, ease: EASE }}
                   style={{ transformOrigin: msg.role === 'user' ? '100% 100%' : '0% 100%' }}
                   className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
@@ -612,7 +610,6 @@ function ChatView({
               initial={animate ? { opacity: 0, y: 8 } : false}
               animate={{ opacity: 1, y: 0 }}
               exit={animate ? { opacity: 0, y: 8 } : { opacity: 0 }}
-              transition={{ duration: 0.18, ease: EASE }}
               aria-label={t('assistant.jump_latest')}
               title={t('assistant.jump_latest')}
               className="absolute bottom-3 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full border border-border bg-card shadow-md flex items-center justify-center text-muted-foreground hover:text-[color:var(--color-ai)]"
@@ -775,7 +772,7 @@ export default function AssistantSidebar() {
   }, []);
 
   const show = open && settings.enable_ai !== false;
-  const transition = motionOn ? { duration: 0.32, ease: EASE } : { duration: 0 };
+  const transition = motionOn ? springWith() : { duration: 0 };
   // the page follows the edge while it is dragged
   const spaceTransition = resizing ? { duration: 0 } : transition;
   // On large screens the page narrows smoothly: this spacer grows to the panel's
@@ -887,7 +884,7 @@ export default function AssistantSidebar() {
                 initial={motionOn ? { opacity: 0, x: chat ? 16 : -16 } : false}
                 animate={{ opacity: 1, x: 0 }}
                 exit={motionOn ? { opacity: 0, x: chat ? 16 : -16 } : { opacity: 0 }}
-                transition={motionOn ? { duration: 0.18, ease: EASE } : { duration: 0 }}
+                transition={motionOn ? springWith() : { duration: 0 }}
               >
                 {chat ? (
                   <ChatView

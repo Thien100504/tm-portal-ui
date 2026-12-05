@@ -541,7 +541,6 @@ function HoverCard({ hover, t, locale, canManage, canEditTasks }) {
       role="tooltip"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.12 }}
       style={{
         position: 'fixed',
         left: hover.x,
@@ -1242,7 +1241,6 @@ export default function WaterfallPage() {
                     {zoomGoal === value && (
                       <motion.span
                         layoutId="waterfall-zoom"
-                        transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
                         className="absolute inset-0 rounded-md bg-[color:var(--color-ai)]/15"
                       />
                     )}

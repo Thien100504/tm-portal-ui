@@ -198,7 +198,6 @@ export default function TaskFields({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.14 }}
               className={`${textBox} block min-h-[96px] resize-y bg-muted/30 border-border/60 text-foreground focus:bg-background focus:outline-none focus:ring-1 focus:ring-[color:var(--color-ai)]`}
               placeholder={t('taskDetail.no_description')}
               value={draftTask.description || ''}
@@ -210,7 +209,6 @@ export default function TaskFields({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.14 }}
               className={`${textBox} border-transparent text-foreground whitespace-pre-wrap`}
             >
               {taskDetail?.description || (

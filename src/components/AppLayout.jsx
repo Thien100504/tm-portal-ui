@@ -309,7 +309,6 @@ function PomodoroQuickToggle() {
             : 'w-8 px-0 text-muted-foreground hover:text-foreground hover:bg-muted/50'
         }`}
         style={{ touchAction: 'none' }}
-        transition={{ type: 'spring', stiffness: 350, damping: 25 }}
       >
         <motion.div layout="position" className="flex items-center gap-1.5">
           <Flame
