@@ -761,6 +761,14 @@
   background: color-mix(in oklab, var(--background) 86%, transparent) !important;
   backdrop-filter: blur(calc(var(--glass-blur) + 16px)) saturate(var(--glass-saturate)) !important;
 }
+/* A select's option list sits over whatever is below it (a coloured button,
+   a card): at high transparency that colour tinted the options. Nearly opaque
+   here, still frosted. */
+.theme-glass [data-select-list] {
+  background: color-mix(in oklab, var(--background) 90%, transparent) !important;
+  backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(var(--glass-saturate)) !important;
+}
+
 /* its result list is part of the sheet, not a dropdown of its own (the
    [role='listbox'] rule above gave it a second pane with its own tint and edge) */
 .theme-glass [data-search-palette] [role='listbox'] {

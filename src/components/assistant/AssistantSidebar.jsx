@@ -245,16 +245,10 @@ function SessionList({ sessions, isLoading, onOpen, onNew, configured }) {
   return (
     <div className="flex flex-col min-h-0 flex-1">
       {!configured && <NotConfiguredNotice />}
-      <div className="p-3 flex flex-col gap-2 border-b border-border">
-        <Button
-          size="sm"
-          onClick={onNew}
-          disabled={!configured}
-          className="w-full bg-[color:var(--color-ai)] hover:bg-[color:var(--color-ai)]/90 text-white"
-        >
-          <MessageSquarePlus className="w-3.5 h-3.5" /> {t('chatbot.new_conversation')}
-        </Button>
-        {sessions.length > 0 && (
+      {/* the new-chat button is in the panel header: here, right under the scope
+          select, its colour showed through the select's glass list */}
+      {sessions.length > 0 && (
+        <div className="p-3 border-b border-border">
           <div className="relative">
             <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -265,8 +259,8 @@ function SessionList({ sessions, isLoading, onOpen, onNew, configured }) {
               className="w-full bg-muted/40 border border-border rounded-md pl-8 pr-2 py-1.5 text-[12px] outline-none focus:border-[color:var(--color-ai)]"
             />
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className="flex-1 overflow-y-auto scrollbar-thin p-2">
         {isLoading ? (
@@ -274,9 +268,21 @@ function SessionList({ sessions, isLoading, onOpen, onNew, configured }) {
             <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
           </div>
         ) : groups.length === 0 ? (
-          <p className="text-center text-[12px] text-muted-foreground py-8 px-4">
-            {query ? t('assistant.no_match') : t('assistant.empty')}
-          </p>
+          <div className="flex h-full flex-col items-center justify-center gap-3 py-8 px-4 text-center">
+            <p className="text-[12px] text-muted-foreground">
+              {query ? t('assistant.no_match') : t('assistant.empty')}
+            </p>
+            {!query && (
+              <Button
+                size="sm"
+                onClick={onNew}
+                disabled={!configured}
+                className="bg-[color:var(--color-ai)] hover:bg-[color:var(--color-ai)]/90 text-white"
+              >
+                <MessageSquarePlus className="w-3.5 h-3.5" /> {t('chatbot.new_conversation')}
+              </Button>
+            )}
+          </div>
         ) : (
           groups.map(([group, list]) => (
             <div key={group} className="mb-3">
@@ -865,6 +871,17 @@ export default function AssistantSidebar() {
                   className="text-[11px]"
                 />
               </div>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="w-7 h-7 shrink-0 text-[color:var(--color-ai)]"
+                onClick={() => openChat(null)}
+                disabled={!configured}
+                title={t('chatbot.new_conversation')}
+                aria-label={t('chatbot.new_conversation')}
+              >
+                <MessageSquarePlus className="w-4 h-4" />
+              </Button>
               <Button
                 size="icon"
                 variant="ghost"
