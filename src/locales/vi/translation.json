@@ -72,7 +72,8 @@
     "projectSettings": "Cài đặt",
     "view_all_projects": "Xem tất cả",
     "waterfall": "Waterfall",
-    "manage_workspaces": "Quản lý workspace"
+    "manage_workspaces": "Quản lý workspace",
+    "shared": "Được chia sẻ"
   },
   "auth": {
     "login_title": "TaskFlow AI",
@@ -1757,7 +1758,8 @@
       "language": "Đổi ngôn ngữ (Tiếng Việt / English)",
       "docs": "Hướng dẫn sử dụng",
       "logout": "Đăng xuất"
-    }
+    },
+    "count_other": "{{count}} kết quả"
   },
   "planActual": {
     "on_time": "Đúng hạn",
