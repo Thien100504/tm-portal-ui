@@ -1,6 +1,7 @@
 import axios from 'axios';
 import i18n from './i18n';
-import { useAuthStore } from '@/store/authStore';
+import { SESSION_KEY, sessionUser, useAuthStore } from '@/store/authStore';
+import { tokenSubject } from './jwt';
 import { CLIENT_ID } from './clientId';
 import { goTo, reloadPage } from './navigation';
 
@@ -25,12 +26,13 @@ function translateDetail(detail) {
   return null;
 }
 
-// Keys for localStorage. Only the access token (15 minutes) is stored here: the
-// refresh token is an HttpOnly cookie the server sets, which page scripts (and so
-// an XSS) cannot read. REFRESH_TOKEN_KEY is the old storage, read once to move a
-// signed-in user onto the cookie, then removed.
-const ACCESS_TOKEN_KEY = 'access_token';
+// The access token is kept in memory only (the auth store), the refresh token is
+// an HttpOnly cookie the server sets: page scripts (and so an XSS) can read
+// neither from storage. A reloaded page gets a new access token with the cookie.
+// REFRESH_TOKEN_KEY is the old storage, read once to move a signed-in user onto
+// the cookie, then removed.
 const REFRESH_TOKEN_KEY = 'refresh_token';
+const REFRESH_LOCK = 'tm-auth-refresh';
 
 // Create axios instance
 const api = axios.create({
@@ -45,8 +47,10 @@ const api = axios.create({
 // Token helpers
 // ============================================================
 
+export { tokenSubject };
+
 export function getAccessToken() {
-  return localStorage.getItem(ACCESS_TOKEN_KEY);
+  return useAuthStore.getState().accessToken;
 }
 
 /** The refresh token of the old storage, if any (sessions from before the cookie). */
@@ -56,56 +60,82 @@ function takeLegacyRefreshToken() {
   return token;
 }
 
-/** Ask the server for new tokens: the browser sends the refresh cookie itself. */
-export async function refreshTokens() {
-  const legacy = takeLegacyRefreshToken();
-  const { data } = await axios.post(
-    `${API_BASE_URL}/auth/refresh`,
-    legacy ? { refresh_token: legacy } : {},
-    { withCredentials: true }
-  );
-  setTokens(data.access_token);
-  return data;
+/**
+ * Run fn while no other tab of this site refreshes. A refresh token works once
+ * and the cookie is shared by every tab: two tabs refreshing at the same moment
+ * would send the same token and one would be signed out. In turn, the second
+ * tab sends the cookie the first one already renewed.
+ */
+function oneTabAtATime(fn) {
+  const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
+  return locks?.request ? locks.request(REFRESH_LOCK, fn) : fn();
 }
 
-export function setTokens(accessToken) {
-  localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
-  localStorage.removeItem(REFRESH_TOKEN_KEY);
-  // Keep the store in sync so token consumers (e.g. the WebSocket hook) pick up the new token
-  useAuthStore.setState({ accessToken });
+let refreshing = null;
+
+// The session this tab is in (the user id the marker named when it was read);
+// none once it signs out, however that happens
+let knownSession = typeof window !== 'undefined' ? sessionUser() : null;
+useAuthStore.subscribe((state) => {
+  if (!state.isAuthenticated) knownSession = null;
+});
+
+/** Ask the server for new tokens: the browser sends the refresh cookie itself.
+ * Requests of this tab that need one at the same time share it. */
+export function refreshTokens() {
+  refreshing ??= oneTabAtATime(async () => {
+    const legacy = takeLegacyRefreshToken();
+    const { data } = await axios.post(
+      `${API_BASE_URL}/auth/refresh`,
+      legacy ? { refresh_token: legacy } : {},
+      { withCredentials: true }
+    );
+    setTokens(data.access_token);
+    return data;
+  }).finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
 }
 
-export function clearTokens() {
-  localStorage.removeItem(ACCESS_TOKEN_KEY);
-  localStorage.removeItem(REFRESH_TOKEN_KEY);
-}
-
-/** The user id (`sub`) inside a JWT, or null. Only read, never trusted for access. */
-export function tokenSubject(token) {
+/** The access token, fetched with the cookie when this page has none yet (a
+ * reload): null when there is no session. */
+export async function ensureAccessToken() {
+  const token = getAccessToken();
+  if (token || !sessionUser()) return token;
   try {
-    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    return JSON.parse(atob(payload)).sub ?? null;
-  } catch {
+    return (await refreshTokens()).access_token;
+  } catch (err) {
+    // the server refused the cookie: the session is over (a network error is not)
+    if (err?.response?.status === 401 || err?.response?.status === 403) clearTokens();
     return null;
   }
 }
 
-// Tabs share localStorage. When another tab refreshes the token of the same
-// user, this tab just takes the new token (the WebSocket hook reconnects on it).
+export function setTokens(accessToken) {
+  localStorage.removeItem(REFRESH_TOKEN_KEY);
+  const sub = tokenSubject(accessToken);
+  if (sub) localStorage.setItem(SESSION_KEY, sub);
+  knownSession = sessionUser();
+  // The store is where the token lives; its consumers (e.g. the WebSocket hook)
+  // pick up the new one from there
+  useAuthStore.setState({ accessToken, isAuthenticated: true });
+}
+
+export function clearTokens() {
+  useAuthStore.getState().clearAuth();
+  knownSession = null;
+}
+
 // When another tab signs out, or signs in as someone else, this tab still holds
 // the previous account's data in memory (AI chats, tasks...): reload it, so it
-// never shows one account's data with another account's token.
+// never shows one account's data with another account's session. Each tab keeps
+// its own access token: another tab's refresh changes nothing here.
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
     // key null = the whole storage was cleared
-    if (event.key !== ACCESS_TOKEN_KEY && event.key !== null) return;
-    const current = tokenSubject(useAuthStore.getState().accessToken);
-    const next = tokenSubject(localStorage.getItem(ACCESS_TOKEN_KEY));
-    if (current && next === current) {
-      useAuthStore.setState({ accessToken: localStorage.getItem(ACCESS_TOKEN_KEY) });
-    } else if (current !== next) {
-      reloadPage();
-    }
+    if (event.key !== SESSION_KEY && event.key !== null) return;
+    if (sessionUser() !== knownSession) reloadPage();
   });
 }
 
@@ -115,9 +145,14 @@ if (typeof window !== 'undefined') {
 // Request interceptor - attach JWT
 // ============================================================
 
+const isAuthCall = (url = '') => /\/auth\/(login|refresh|google|register)/.test(url);
+
 api.interceptors.request.use(
-  (config) => {
-    const token = getAccessToken();
+  async (config) => {
+    // a reloaded page has no access token yet: get one with the cookie first
+    const token = isAuthCall(config.url) ? getAccessToken() : await ensureAccessToken();
+    // the session is over: the 401 this request gets is final (no second refresh)
+    if (!token && !isAuthCall(config.url)) config._retry = true;
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -194,7 +229,6 @@ api.interceptors.response.use(
 
       originalRequest._retry = true;
       isRefreshing = true;
-      const accessBefore = getAccessToken();
 
       try {
         const data = await refreshTokens();
@@ -205,22 +239,6 @@ api.interceptors.response.use(
         }
         return api(originalRequest);
       } catch (refreshError) {
-        // Refresh tokens are one-time and the cookie is shared by every tab: if
-        // another tab rotated it at the same moment, it also saved a new access
-        // token. Give it a moment before deciding to log out.
-        let latestAccessToken = getAccessToken();
-        if (latestAccessToken === accessBefore) {
-          await new Promise((resolve) => setTimeout(resolve, 500));
-          latestAccessToken = getAccessToken();
-        }
-        if (latestAccessToken && latestAccessToken !== accessBefore) {
-          useAuthStore.setState({ accessToken: latestAccessToken });
-          processQueue(null, latestAccessToken);
-          if (originalRequest.headers) {
-            originalRequest.headers.Authorization = `Bearer ${latestAccessToken}`;
-          }
-          return api(originalRequest);
-        }
         processQueue(refreshError, null);
         clearTokens();
         // the refresh is refused for a disabled account too: tell the user why

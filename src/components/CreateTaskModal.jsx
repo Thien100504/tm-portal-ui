@@ -27,6 +27,7 @@ import { TASK_TYPES } from '@/lib/taskTypes';
 import { useTaskHierarchy } from '@/hooks/useTaskHierarchy';
 import { useProjectPhases } from '@/hooks/useProjectPhases';
 import { priorityOptions, statusOptions } from '@/components/task-detail/options';
+import AfterProjectEndHint from '@/components/task-detail/AfterProjectEndHint';
 
 const inputClass =
   'w-full bg-background border border-border rounded-lg px-3 py-2 text-[13px] focus:outline-none focus:border-[color:var(--color-ai)] focus:ring-1 focus:ring-[color:var(--color-ai)] transition-all';
@@ -198,6 +199,7 @@ export default function CreateTaskModal({
               value={formData.deadline}
               onChange={(e) => set('deadline')(e.target.value)}
             />
+            <AfterProjectEndHint projectId={projectId} deadline={formData.deadline} />
           </Field>
           <Field icon={Flag} label={t('taskDetail.priority')}>
             <CustomSelect

@@ -1,5 +1,4 @@
-import api from '@/lib/axios';
-import { useAuthStore } from '@/store/authStore';
+import api, { ensureAccessToken } from '@/lib/axios';
 
 const API_BASE = '/api/v1';
 
@@ -60,7 +59,7 @@ const chatService = {
    * A non-2xx response throws an error shaped like axios's, so getApiError can translate it.
    */
   async streamReply(sessionId, { content, lang }, signal) {
-    const token = localStorage.getItem('access_token') || useAuthStore.getState().accessToken;
+    const token = await ensureAccessToken();
     const res = await fetch(`${API_BASE}/chat/sessions/${sessionId}/stream`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },

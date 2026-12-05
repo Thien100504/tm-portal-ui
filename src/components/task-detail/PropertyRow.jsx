@@ -12,8 +12,18 @@ const swap = {
 /**
  * One property of the task: the label on the left, the value on the right, or
  * its field while editing (`edit` left out: the value stays read-only).
+ * `after` is a note under it in both modes.
  */
-export function PropertyRow({ icon: Icon, label, editing, view, edit, hint, danger = false }) {
+export function PropertyRow({
+  icon: Icon,
+  label,
+  editing,
+  view,
+  edit,
+  hint,
+  after,
+  danger = false,
+}) {
   const showField = editing && edit;
   return (
     <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] items-start gap-2 py-0.5">
@@ -38,6 +48,7 @@ export function PropertyRow({ icon: Icon, label, editing, view, edit, hint, dang
           </motion.div>
         </AnimatePresence>
         {hint && <p className="text-[10px] text-muted-foreground mt-1 px-3">{hint}</p>}
+        {after && <div className="px-3">{after}</div>}
       </div>
     </div>
   );
