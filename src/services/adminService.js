@@ -1,8 +1,19 @@
 import api from '@/lib/axios';
 
+/** limit / offset, plus q and status only when set. */
+function pageParams({ q, status, limit = 20, offset = 0 }) {
+  return {
+    limit,
+    offset,
+    ...(q && q.trim() ? { q: q.trim() } : {}),
+    ...(status && status !== 'all' ? { status } : {}),
+  };
+}
+
 const adminService = {
-  async listUsers() {
-    const res = await api.get('/admin/users');
+  /** A page of users: { items, total }. */
+  async listUsers(params = {}) {
+    const res = await api.get('/admin/users', { params: pageParams(params) });
     return res.data;
   },
 
@@ -16,8 +27,9 @@ const adminService = {
     return res.data;
   },
 
-  async listWorkspaces() {
-    const res = await api.get('/admin/workspaces');
+  /** A page of workspaces: { items, total }. */
+  async listWorkspaces(params = {}) {
+    const res = await api.get('/admin/workspaces', { params: pageParams(params) });
     return res.data;
   },
 
@@ -62,8 +74,9 @@ const adminService = {
     await api.delete(`/admin/workspaces/${id}`);
   },
 
-  async listProjects() {
-    const res = await api.get('/admin/projects');
+  /** A page of projects: { items, total }. */
+  async listProjects(params = {}) {
+    const res = await api.get('/admin/projects', { params: pageParams(params) });
     return res.data;
   },
 

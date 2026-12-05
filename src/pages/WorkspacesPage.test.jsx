@@ -52,7 +52,7 @@ const show = () =>
     </QueryClientProvider>
   );
 
-const card = (name) => screen.getByText(name).closest('.p-5');
+const card = (name) => screen.getByRole('heading', { name }).closest('.p-5');
 
 describe('WorkspacesPage', () => {
   beforeAll(() => i18n.changeLanguage('en'));
@@ -67,16 +67,16 @@ describe('WorkspacesPage', () => {
     expect(screen.queryByText('Old')).toBeNull(); // archived: other tab
 
     const mine = within(card('Mine'));
-    expect(mine.getByText('Archive')).toBeTruthy();
-    expect(mine.getByText('Hand over')).toBeTruthy();
-    expect(mine.queryByText('Leave workspace')).toBeNull();
+    expect(mine.getByRole('button', { name: 'Archive' })).toBeTruthy();
+    expect(mine.getByRole('button', { name: 'Hand over' })).toBeTruthy();
+    expect(mine.queryByRole('button', { name: 'Leave workspace' })).toBeNull();
     // it still has projects: cannot be deleted yet
-    expect(mine.getByText('Delete').closest('button').disabled).toBe(true);
+    expect(mine.getByRole('button', { name: 'Delete' }).disabled).toBe(true);
 
     const theirs = within(card('Theirs'));
-    expect(theirs.getByText('Leave workspace')).toBeTruthy();
-    expect(theirs.queryByText('Archive')).toBeNull();
-    expect(theirs.queryByText('Delete')).toBeNull();
+    expect(theirs.getByRole('button', { name: 'Leave workspace' })).toBeTruthy();
+    expect(theirs.queryByRole('button', { name: 'Archive' })).toBeNull();
+    expect(theirs.queryByRole('button', { name: 'Delete' })).toBeNull();
   });
 
   it('keeps the only active personal workspace: no archive, no delete', async () => {
@@ -94,8 +94,8 @@ describe('WorkspacesPage', () => {
     show();
     await screen.findByText('Solo');
     const solo = within(card('Solo'));
-    expect(solo.getByText('Archive').closest('button').disabled).toBe(true);
-    expect(solo.getByText('Delete').closest('button').disabled).toBe(true);
+    expect(solo.getByRole('button', { name: 'Archive' }).disabled).toBe(true);
+    expect(solo.getByRole('button', { name: 'Delete' }).disabled).toBe(true);
   });
 
   it('restores an archived workspace from the Archived tab', async () => {
@@ -104,10 +104,10 @@ describe('WorkspacesPage', () => {
     await screen.findByText('Mine');
     fireEvent.click(screen.getByRole('tab', { name: /Archived/ }));
     const old = within(card('Old'));
-    expect(old.queryByText('Open')).toBeNull();
-    expect(old.getByText('Delete').closest('button').disabled).toBe(false);
+    expect(old.queryByRole('button', { name: 'Open' })).toBeNull();
+    expect(old.getByRole('button', { name: 'Delete' }).disabled).toBe(false);
 
-    fireEvent.click(old.getByText('Restore'));
+    fireEvent.click(old.getByRole('button', { name: 'Restore' }));
     await screen.findByText(/become active again/);
     const buttons = screen.getAllByRole('button', { name: 'Restore' });
     fireEvent.click(buttons[buttons.length - 1]); // the dialog's
@@ -118,7 +118,7 @@ describe('WorkspacesPage', () => {
     workspaceService.leaveWorkspace.mockResolvedValue();
     show();
     await screen.findByText('Theirs');
-    fireEvent.click(within(card('Theirs')).getByText('Leave workspace'));
+    fireEvent.click(within(card('Theirs')).getByRole('button', { name: 'Leave workspace' }));
     const dialog = await screen.findByText(/lose access to all its projects/);
     expect(dialog).toBeTruthy();
     const buttons = screen.getAllByRole('button', { name: 'Leave workspace' });
@@ -134,7 +134,7 @@ describe('WorkspacesPage', () => {
     workspaceService.transferWorkspace.mockResolvedValue({});
     show();
     await screen.findByText('Mine');
-    fireEvent.click(within(card('Mine')).getByText('Hand over'));
+    fireEvent.click(within(card('Mine')).getByRole('button', { name: 'Hand over' }));
     const lan = await screen.findByRole('radio', { name: /Lan/ });
     expect(screen.queryByRole('radio', { name: /Me/ })).toBeNull();
     fireEvent.click(lan);

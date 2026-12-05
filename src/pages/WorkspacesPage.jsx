@@ -30,6 +30,9 @@ import { Card } from '@/components/ui/Card';
 import { Modal } from '@/components/ui/Modal';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ConfirmDeleteDialog } from '@/components/ui/ConfirmDeleteDialog';
+import { IconAction } from '@/components/ui/IconAction';
+import { Pagination } from '@/components/ui/Pagination';
+import { usePager } from '@/hooks/usePager';
 import CreateWorkspaceModal from '@/components/workspaces/CreateWorkspaceModal';
 import TransferOwnerModal from '@/components/workspaces/TransferOwnerModal';
 
@@ -66,6 +69,11 @@ export default function WorkspacesPage() {
   const isLastPersonal = (w) => !w.archived_at && w.type === 'personal' && livePersonal.length <= 1;
   const archived = workspaces.filter((w) => w.archived_at);
   const shown = tab === 'active' ? active : archived;
+  // a user's own list is small: all of it is loaded, shown a page at a time
+  const pager = usePager(tab, 12);
+  const lastPage = Math.max(0, Math.ceil(shown.length / pager.pageSize) - 1);
+  const page = Math.min(pager.page, lastPage); // e.g. the last card of a page was archived
+  const pageItems = shown.slice(page * pager.pageSize, (page + 1) * pager.pageSize);
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ['my-workspaces'] });
@@ -164,8 +172,8 @@ export default function WorkspacesPage() {
           </p>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {shown.map((w) => (
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] auto-rows-fr gap-4">
+          {pageItems.map((w) => (
             <WorkspaceCard
               key={w.id}
               ws={w}
@@ -178,6 +186,14 @@ export default function WorkspacesPage() {
           ))}
         </div>
       )}
+      <Pagination
+        page={page}
+        pageSize={pager.pageSize}
+        total={shown.length}
+        onPageChange={pager.setPage}
+        onPageSizeChange={pager.setPageSize}
+        pageSizes={[12, 24, 48]}
+      />
 
       <AnimatePresence>
         {kind === 'rename' && (
@@ -244,114 +260,118 @@ function WorkspaceCard({ ws, isCurrent, isOwner, isLastPersonal, onOpen, onActio
       ? t('workspace.not_empty')
       : undefined;
   return (
-    <Card className="p-5 border border-border flex flex-col justify-between gap-4">
-      <div className="space-y-3">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-[color:var(--color-ai)]/10 text-[color:var(--color-ai)] flex items-center justify-center font-bold text-sm shrink-0">
-              {ws.name.charAt(0).toUpperCase()}
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-sm font-semibold text-foreground truncate">{ws.name}</h3>
-              <p className="text-[10px] text-muted-foreground">
-                {ws.type === 'team' ? t('workspaces.type_team') : t('workspaces.type_personal')}
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-col items-end gap-1 shrink-0">
-            <Badge variant="outline" className="text-[9px] gap-1">
-              {isOwner && <Crown className="w-2.5 h-2.5 text-amber-500" />}
-              {roleLabel(t, ws.my_role)}
-            </Badge>
-            {isCurrent && !isArchived && (
-              <Badge className="text-[9px] bg-[color:var(--color-ai)]/15 text-[color:var(--color-ai)] border-transparent shadow-none">
-                {t('workspaces.current')}
-              </Badge>
-            )}
-          </div>
+    // h-full + a fixed layout (one line per field, one action row at the
+    // bottom): every card of the grid has the same height
+    <Card className="p-5 border border-border flex flex-col h-full">
+      <div className="flex items-start gap-2.5">
+        <div className="w-9 h-9 rounded-lg bg-[color:var(--color-ai)]/10 text-[color:var(--color-ai)] flex items-center justify-center font-bold text-sm shrink-0">
+          {ws.name.charAt(0).toUpperCase()}
         </div>
-        <div className="text-[11px] text-muted-foreground space-y-1">
-          {!isOwner && (
-            <p className="truncate">
-              {t('workspaces.owner')}:{' '}
-              <span className="text-foreground font-medium">{ws.owner_name}</span>
-            </p>
-          )}
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1">
-              <Users className="w-3 h-3" /> {t('workspaces.members', { count: ws.members_count })}
-            </span>
-            <span className="flex items-center gap-1">
-              <FolderKanban className="w-3 h-3" />{' '}
-              {t('workspaces.projects', { count: ws.projects_count })}
-            </span>
-          </div>
-          <p>
-            {isArchived
-              ? t('workspaces.archived_on', {
-                  date: format(new Date(ws.archived_at), 'dd/MM/yyyy'),
-                })
-              : t('workspaces.created_on', {
-                  date: format(new Date(ws.created_at), 'dd/MM/yyyy'),
-                })}
+        <div className="min-w-0 flex-1">
+          <h3 className="text-sm font-semibold text-foreground truncate" title={ws.name}>
+            {ws.name}
+          </h3>
+          <p className="text-[10px] text-muted-foreground truncate">
+            {ws.type === 'team' ? t('workspaces.type_team') : t('workspaces.type_personal')}
+            {isCurrent && !isArchived && (
+              <span className="ml-1.5 font-semibold text-[color:var(--color-ai)]">
+                • {t('workspaces.current')}
+              </span>
+            )}
           </p>
         </div>
+        <Badge variant="outline" className="text-[9px] gap-1 shrink-0 max-w-[45%] truncate">
+          {isOwner && <Crown className="w-2.5 h-2.5 text-amber-500 shrink-0" />}
+          <span className="truncate">{roleLabel(t, ws.my_role)}</span>
+        </Badge>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-border/70">
-        {!isArchived && (
+      <div className="text-[11px] text-muted-foreground space-y-1 mt-3">
+        <p className="truncate">
+          {t('workspaces.owner')}:{' '}
+          <span className="text-foreground font-medium">
+            {isOwner ? t('workspaces.you') : ws.owner_name}
+          </span>
+        </p>
+        <div className="flex items-center gap-4">
+          <span className="flex items-center gap-1">
+            <Users className="w-3 h-3" /> {t('workspaces.members', { count: ws.members_count })}
+          </span>
+          <span className="flex items-center gap-1">
+            <FolderKanban className="w-3 h-3" />{' '}
+            {t('workspaces.projects', { count: ws.projects_count })}
+          </span>
+        </div>
+        <p>
+          {isArchived
+            ? t('workspaces.archived_on', {
+                date: format(new Date(ws.archived_at), 'dd/MM/yyyy'),
+              })
+            : t('workspaces.created_on', {
+                date: format(new Date(ws.created_at), 'dd/MM/yyyy'),
+              })}
+        </p>
+      </div>
+
+      <div className="mt-auto pt-3 border-t border-border/70 flex items-center gap-1 min-h-[2.75rem]">
+        {isArchived ? (
+          isOwner ? (
+            <Button size="xs" variant="outline" onClick={() => onAction('unarchive')}>
+              <ArchiveRestore className="w-3 h-3" /> {t('workspaces.unarchive')}
+            </Button>
+          ) : (
+            <span className="text-[11px] text-muted-foreground">
+              {t('workspaces.archived_badge')}
+            </span>
+          )
+        ) : (
           <Button size="xs" variant="outline" onClick={onOpen}>
             <ArrowRight className="w-3 h-3" /> {t('workspaces.open')}
           </Button>
         )}
-        {isOwner && !isArchived && (
-          <Button size="xs" variant="ghost" onClick={() => onAction('rename')}>
-            <Edit2 className="w-3 h-3" /> {t('workspaces.rename')}
-          </Button>
-        )}
-        {isOwner && !isArchived && ws.type === 'team' && (
-          <Button size="xs" variant="ghost" onClick={() => onAction('transfer')}>
-            <Crown className="w-3 h-3" /> {t('workspaces.transfer')}
-          </Button>
-        )}
-        {isOwner &&
-          (isArchived ? (
-            <Button size="xs" variant="ghost" onClick={() => onAction('unarchive')}>
-              <ArchiveRestore className="w-3 h-3" /> {t('workspaces.unarchive')}
-            </Button>
-          ) : (
-            <Button
-              size="xs"
-              variant="ghost"
+        <div className="ml-auto flex items-center gap-0.5">
+          {isOwner && !isArchived && (
+            <IconAction
+              icon={Edit2}
+              label={t('workspaces.rename')}
+              onClick={() => onAction('rename')}
+            />
+          )}
+          {isOwner && !isArchived && ws.type === 'team' && (
+            <IconAction
+              icon={Crown}
+              label={t('workspaces.transfer')}
+              onClick={() => onAction('transfer')}
+            />
+          )}
+          {isOwner && !isArchived && (
+            <IconAction
+              icon={Archive}
+              label={t('workspaces.archive')}
+              hint={isLastPersonal ? t('workspaces.last_personal_archive') : undefined}
               disabled={isLastPersonal}
-              title={isLastPersonal ? t('workspaces.last_personal_archive') : undefined}
               onClick={() => onAction('archive')}
-            >
-              <Archive className="w-3 h-3" /> {t('workspaces.archive')}
-            </Button>
-          ))}
-        {isOwner && (
-          <Button
-            size="xs"
-            variant="ghost"
-            className="text-[color:var(--color-destructive)]"
-            disabled={!canDelete}
-            title={deleteHint}
-            onClick={() => onAction('delete')}
-          >
-            <Trash2 className="w-3 h-3" /> {t('workspaces.delete')}
-          </Button>
-        )}
-        {!isOwner && (
-          <Button
-            size="xs"
-            variant="ghost"
-            className="text-[color:var(--color-destructive)]"
-            onClick={() => onAction('leave')}
-          >
-            <LogOut className="w-3 h-3" /> {t('workspaces.leave')}
-          </Button>
-        )}
+            />
+          )}
+          {isOwner && (
+            <IconAction
+              icon={Trash2}
+              label={t('workspaces.delete')}
+              hint={deleteHint}
+              disabled={!canDelete}
+              danger
+              onClick={() => onAction('delete')}
+            />
+          )}
+          {!isOwner && (
+            <IconAction
+              icon={LogOut}
+              label={t('workspaces.leave')}
+              danger
+              onClick={() => onAction('leave')}
+            />
+          )}
+        </div>
       </div>
     </Card>
   );

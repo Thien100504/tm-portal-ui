@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { Archive, ArchiveRestore, FolderKanban, Loader2, Search } from 'lucide-react';
@@ -17,7 +17,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/Table';
-import { ProjectStatus, StatusFilter } from '@/components/admin/AdminWorkspaces';
+import { ProjectStatus, StatusFilter } from '@/components/admin/StatusFilter';
+import { Pagination } from '@/components/ui/Pagination';
+import { useDebounce } from '@/hooks/useDebounce';
+import { usePager } from '@/hooks/usePager';
 
 /** Every project of the system, with archive / restore. */
 export default function AdminProjects() {
@@ -27,10 +30,21 @@ export default function AdminProjects() {
   const [filter, setFilter] = useState('all');
   const [confirm, setConfirm] = useState(null); // { project, archive: bool }
 
-  const { data: projects = [], isLoading } = useQuery({
-    queryKey: ['admin', 'projects'],
-    queryFn: adminService.listProjects,
+  // a page at a time, searched and filtered by the API
+  const search = useDebounce(query, 300);
+  const pager = usePager(`${search}|${filter}`);
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin', 'projects', search, filter, pager.page, pager.pageSize],
+    queryFn: () =>
+      adminService.listProjects({
+        q: search,
+        status: filter,
+        limit: pager.pageSize,
+        offset: pager.offset,
+      }),
+    placeholderData: keepPreviousData,
   });
+  const shown = data?.items ?? [];
 
   const mutation = useMutation({
     mutationFn: ({ project, archive }) =>
@@ -48,17 +62,6 @@ export default function AdminProjects() {
     onError: (err) => toast.error(t('common.error'), { description: err.translatedMessage || '' }),
   });
 
-  const q = query.trim().toLowerCase();
-  const shown = projects.filter(
-    (p) =>
-      (filter === 'all' || (filter === 'archived') === (p.status === 'archived')) &&
-      (!q ||
-        p.name.toLowerCase().includes(q) ||
-        p.workspace_name.toLowerCase().includes(q) ||
-        p.owner_name.toLowerCase().includes(q) ||
-        p.owner_email.toLowerCase().includes(q))
-  );
-
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
@@ -74,9 +77,6 @@ export default function AdminProjects() {
           />
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-xs text-muted-foreground">
-            {shown.length} / {projects.length}
-          </span>
           <StatusFilter value={filter} onChange={setFilter} />
         </div>
       </div>
@@ -186,6 +186,13 @@ export default function AdminProjects() {
           )}
         </div>
       </Card>
+      <Pagination
+        page={pager.page}
+        pageSize={pager.pageSize}
+        total={data?.total ?? 0}
+        onPageChange={pager.setPage}
+        onPageSizeChange={pager.setPageSize}
+      />
 
       <ConfirmDialog
         isOpen={!!confirm}

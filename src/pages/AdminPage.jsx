@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Navigate } from 'react-router-dom';
 import {
@@ -45,6 +45,10 @@ import AdminOverview from '@/components/admin/AdminOverview';
 import AdminWorkspaces from '@/components/admin/AdminWorkspaces';
 import AdminProjects from '@/components/admin/AdminProjects';
 import AdminAuditLog from '@/components/admin/AdminAuditLog';
+import { StatusFilter } from '@/components/admin/StatusFilter';
+import { Pagination } from '@/components/ui/Pagination';
+import { useDebounce } from '@/hooks/useDebounce';
+import { usePager } from '@/hooks/usePager';
 
 export default function AdminPage() {
   const { t } = useTranslation();
@@ -55,11 +59,23 @@ export default function AdminPage() {
   const [editModal, setEditModal] = useState({ open: false, user: null });
 
   // ── Queries ────────────────────────────────────────────────────────
-  const { data: users = [], isLoading: usersLoading } = useQuery({
-    queryKey: ['admin', 'users'],
-    queryFn: adminService.listUsers,
-    enabled: currentUser?.system_role === 'admin',
+  // users a page at a time, searched and filtered by the API
+  const [userStatus, setUserStatus] = useState('all');
+  const userQuery = useDebounce(searchQuery, 300);
+  const userPager = usePager(`${userQuery}|${userStatus}`);
+  const { data: userPage, isLoading: usersLoading } = useQuery({
+    queryKey: ['admin', 'users', userQuery, userStatus, userPager.page, userPager.pageSize],
+    queryFn: () =>
+      adminService.listUsers({
+        q: userQuery,
+        status: userStatus,
+        limit: userPager.pageSize,
+        offset: userPager.offset,
+      }),
+    placeholderData: keepPreviousData,
+    enabled: currentUser?.system_role === 'admin' && activeTab === 'users',
   });
+  const filteredUsers = userPage?.items ?? [];
 
   // ── Mutations ──────────────────────────────────────────────────────
   const updateRoleMutation = useMutation({
@@ -95,12 +111,6 @@ export default function AdminPage() {
     if (userId === currentUser.id) return toast.error(t('admin.cannot_block_self'));
     updateStatusMutation.mutate({ userId, isActive: !currentActive });
   };
-
-  const filteredUsers = users.filter(
-    (user) =>
-      user.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchQuery.toLowerCase())
-  );
 
   const tabs = [
     { id: 'overview', label: t('admin.tab_overview'), icon: LayoutDashboard },
@@ -166,15 +176,18 @@ export default function AdminPage() {
                 <Search className="absolute left-3 top-2.5 w-4 h-4 text-muted-foreground" />
                 <input
                   type="text"
+                  aria-label={t('admin.search_placeholder')}
                   placeholder={t('admin.search_placeholder')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-9 pr-4 py-2 text-xs rounded-lg border border-border bg-background focus:outline-none focus:ring-1 focus:ring-[color:var(--color-ai)] focus:border-[color:var(--color-ai)]"
                 />
               </div>
-              <span className="text-xs text-muted-foreground">
-                {filteredUsers.length} / {users.length} {t('dashboard.users').toLowerCase()}
-              </span>
+              <StatusFilter
+                value={userStatus}
+                onChange={setUserStatus}
+                options={['all', 'active', 'blocked']}
+              />
             </div>
 
             {/* Users Table */}
@@ -321,6 +334,13 @@ export default function AdminPage() {
                 )}
               </div>
             </Card>
+            <Pagination
+              page={userPager.page}
+              pageSize={userPager.pageSize}
+              total={userPage?.total ?? 0}
+              onPageChange={userPager.setPage}
+              onPageSizeChange={userPager.setPageSize}
+            />
           </motion.div>
         )}
 

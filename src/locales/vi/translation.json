@@ -405,8 +405,6 @@
       "workspace": "Workspace",
       "project": "Dự án"
     },
-    "prev_page": "Trang trước",
-    "next_page": "Trang sau",
     "audit_action": {
       "user": {
         "role": "Đổi vai trò hệ thống",
@@ -425,7 +423,9 @@
         "unarchive": "Khôi phục dự án"
       }
     },
-    "col_created": "Ngày tạo"
+    "col_created": "Ngày tạo",
+    "ws_last_personal": "Workspace cá nhân duy nhất đang dùng của người này: không thể lưu trữ hoặc xoá",
+    "filter_blocked": "Bị khoá"
   },
   "notification": {
     "not_found": "Không tìm thấy thông báo.",
@@ -1874,6 +1874,15 @@
     "done_transfer": "Đã chuyển quyền chủ sở hữu \"{{name}}\"",
     "done_leave": "Đã rời \"{{name}}\"",
     "done_delete": "Đã xoá \"{{name}}\"",
-    "last_personal_archive": "Đây là workspace cá nhân duy nhất đang dùng của bạn: không thể lưu trữ"
+    "last_personal_archive": "Đây là workspace cá nhân duy nhất đang dùng của bạn: không thể lưu trữ",
+    "you": "Bạn"
+  },
+  "pagination": {
+    "label": "Phân trang",
+    "range": "{{from}}–{{to}} / {{total}}",
+    "per_page": "Mỗi trang",
+    "prev": "Trang trước",
+    "next": "Trang sau",
+    "page": "Trang {{page}}"
   }
 }

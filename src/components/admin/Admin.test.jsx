@@ -5,7 +5,8 @@ import i18n from '@/lib/i18n';
 import adminService from '@/services/adminService';
 import AdminOverview from './AdminOverview';
 import AdminProjects from './AdminProjects';
-import AdminAuditLog, { AUDIT_ACTIONS, describeDetails } from './AdminAuditLog';
+import AdminAuditLog from './AdminAuditLog';
+import { AUDIT_ACTIONS, describeDetails } from '@/lib/adminAudit';
 
 vi.mock('@/services/adminService', () => ({
   default: {
@@ -58,10 +59,13 @@ describe('admin tabs', () => {
   });
 
   it('projects: archives one, and a project of an archived workspace cannot be restored alone', async () => {
-    adminService.listProjects.mockResolvedValue([
-      project(),
-      project({ id: 'p2', name: 'Blog', status: 'archived', workspace_archived: true }),
-    ]);
+    adminService.listProjects.mockResolvedValue({
+      total: 2,
+      items: [
+        project(),
+        project({ id: 'p2', name: 'Blog', status: 'archived', workspace_archived: true }),
+      ],
+    });
     adminService.archiveProject.mockResolvedValue({});
     show(<AdminProjects />);
     await screen.findByText('Shop');
@@ -73,11 +77,18 @@ describe('admin tabs', () => {
     fireEvent.click(buttons[buttons.length - 1]);
     await waitFor(() => expect(adminService.archiveProject).toHaveBeenCalledWith('p1'));
 
-    // search narrows the list
+    // the search goes to the API (debounced), from the first page
     fireEvent.change(screen.getByLabelText('Search project, workspace, owner...'), {
       target: { value: 'blog' },
     });
-    expect(screen.queryByText('Shop')).toBeNull();
+    await waitFor(() =>
+      expect(adminService.listProjects).toHaveBeenLastCalledWith({
+        q: 'blog',
+        status: 'all',
+        limit: 20,
+        offset: 0,
+      })
+    );
   });
 
   it('audit log lists entries in words', async () => {

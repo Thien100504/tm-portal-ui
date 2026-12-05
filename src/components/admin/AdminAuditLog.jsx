@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
-import { ChevronLeft, ChevronRight, History, Loader2 } from 'lucide-react';
+import { History, Loader2 } from 'lucide-react';
 
 import adminService from '@/services/adminService';
+import { AUDIT_ACTIONS, describeDetails } from '@/lib/adminAudit';
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
+import { Pagination } from '@/components/ui/Pagination';
+import { usePager } from '@/hooks/usePager';
 import CustomSelect from '@/components/ui/CustomSelect';
 import {
   Table,
@@ -17,47 +19,20 @@ import {
   TableRow,
 } from '@/components/ui/Table';
 
-export const AUDIT_ACTIONS = [
-  'user.role',
-  'user.status',
-  'user.profile',
-  'user.password_reset',
-  'workspace.archive',
-  'workspace.unarchive',
-  'workspace.transfer',
-  'workspace.delete',
-  'project.archive',
-  'project.unarchive',
-];
-const PAGE = 25;
-
-/** "before → after" and other details of an entry, in words. */
-export function describeDetails(t, entry) {
-  const d = entry.details || {};
-  if (entry.action === 'user.status') return t(`admin.audit_status_${d.after}`);
-  if (d.before !== undefined || d.after !== undefined) {
-    return `${d.before ?? '—'} → ${d.after ?? '—'}`;
-  }
-  const parts = [];
-  if (d.full_name) parts.push(`${t('admin.field_name')}: ${d.full_name}`);
-  if (d.email) parts.push(`Email: ${d.email}`);
-  return parts.join(' · ');
-}
-
 /** What system admins did, newest first. */
 export default function AdminAuditLog() {
   const { t } = useTranslation();
   const [action, setAction] = useState('');
-  const [page, setPage] = useState(0);
+  const pager = usePager(action, 25);
 
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ['admin', 'audit-logs', action, page],
-    queryFn: () => adminService.listAuditLogs({ action, limit: PAGE, offset: page * PAGE }),
+    queryKey: ['admin', 'audit-logs', action, pager.page, pager.pageSize],
+    queryFn: () =>
+      adminService.listAuditLogs({ action, limit: pager.pageSize, offset: pager.offset }),
     placeholderData: keepPreviousData,
   });
   const items = data?.items ?? [];
   const total = data?.total ?? 0;
-  const pages = Math.max(1, Math.ceil(total / PAGE));
 
   return (
     <div className="space-y-4">
@@ -65,10 +40,7 @@ export default function AdminAuditLog() {
         <div className="w-60">
           <CustomSelect
             value={action}
-            onChange={(v) => {
-              setAction(v);
-              setPage(0);
-            }}
+            onChange={setAction}
             options={[
               { value: '', label: t('admin.audit_all_actions') },
               ...AUDIT_ACTIONS.map((a) => ({ value: a, label: t(`admin.audit_action.${a}`) })),
@@ -136,31 +108,14 @@ export default function AdminAuditLog() {
         </div>
       </Card>
 
-      {pages > 1 && (
-        <div className="flex items-center justify-end gap-2 text-xs text-muted-foreground">
-          <Button
-            size="xs"
-            variant="outline"
-            disabled={page === 0}
-            onClick={() => setPage((p) => p - 1)}
-            aria-label={t('admin.prev_page')}
-          >
-            <ChevronLeft className="w-3 h-3" />
-          </Button>
-          <span>
-            {page + 1} / {pages}
-          </span>
-          <Button
-            size="xs"
-            variant="outline"
-            disabled={page + 1 >= pages}
-            onClick={() => setPage((p) => p + 1)}
-            aria-label={t('admin.next_page')}
-          >
-            <ChevronRight className="w-3 h-3" />
-          </Button>
-        </div>
-      )}
+      <Pagination
+        page={pager.page}
+        pageSize={pager.pageSize}
+        total={total}
+        onPageChange={pager.setPage}
+        onPageSizeChange={pager.setPageSize}
+        pageSizes={[25, 50, 100]}
+      />
     </div>
   );
 }

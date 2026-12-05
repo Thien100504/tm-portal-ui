@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence } from 'framer-motion';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import {
@@ -24,6 +24,11 @@ import { Modal } from '@/components/ui/Modal';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ConfirmDeleteDialog } from '@/components/ui/ConfirmDeleteDialog';
 import TransferOwnerModal from '@/components/workspaces/TransferOwnerModal';
+import { IconAction } from '@/components/ui/IconAction';
+import { Pagination } from '@/components/ui/Pagination';
+import { ProjectStatus, StatusFilter } from '@/components/admin/StatusFilter';
+import { useDebounce } from '@/hooks/useDebounce';
+import { usePager } from '@/hooks/usePager';
 
 /** Every workspace: detail, archive / restore, hand over, delete. */
 export default function AdminWorkspaces() {
@@ -34,10 +39,21 @@ export default function AdminWorkspaces() {
   // { kind: 'detail' | 'archive' | 'unarchive' | 'transfer' | 'delete', ws }
   const [dialog, setDialog] = useState(null);
 
-  const { data: workspaces = [], isLoading } = useQuery({
-    queryKey: ['admin', 'workspaces'],
-    queryFn: adminService.listWorkspaces,
+  // a page at a time, searched and filtered by the API
+  const search = useDebounce(query, 300);
+  const pager = usePager(`${search}|${filter}`, 12);
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin', 'workspaces', search, filter, pager.page, pager.pageSize],
+    queryFn: () =>
+      adminService.listWorkspaces({
+        q: search,
+        status: filter,
+        limit: pager.pageSize,
+        offset: pager.offset,
+      }),
+    placeholderData: keepPreviousData,
   });
+  const shown = data?.items ?? [];
 
   const action = useMutation({
     mutationFn: ({ kind, ws, value }) => {
@@ -59,15 +75,6 @@ export default function AdminWorkspaces() {
   });
   const run = (kind, ws, value) => action.mutate({ kind, ws, value });
 
-  const q = query.trim().toLowerCase();
-  const shown = workspaces.filter(
-    (w) =>
-      (filter === 'all' || (filter === 'archived') === !!w.archived_at) &&
-      (!q ||
-        w.name.toLowerCase().includes(q) ||
-        w.owner_name.toLowerCase().includes(q) ||
-        w.owner_email.toLowerCase().includes(q))
-  );
   const kind = dialog?.kind;
   const ws = dialog?.ws;
 
@@ -98,12 +105,21 @@ export default function AdminWorkspaces() {
           <p className="text-xs font-semibold">{t('admin.no_workspaces_found')}</p>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {shown.map((w) => (
-            <Card key={w.id} className="p-5 border border-border flex flex-col justify-between">
-              <div>
-                <div className="flex items-start justify-between mb-2 gap-2">
-                  <h4 className="text-sm font-semibold text-foreground line-clamp-1">{w.name}</h4>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] auto-rows-fr gap-4">
+          {shown.map((w) => {
+            const lastPersonal = w.is_last_personal;
+            const deleteHint = lastPersonal
+              ? t('admin.ws_last_personal')
+              : w.projects_count > 0
+                ? t('workspace.not_empty')
+                : undefined;
+            return (
+              // h-full + one line per field + one action row: equal card heights
+              <Card key={w.id} className="p-5 border border-border flex flex-col h-full">
+                <div className="flex items-start justify-between gap-2">
+                  <h4 className="text-sm font-semibold text-foreground truncate" title={w.name}>
+                    {w.name}
+                  </h4>
                   <div className="flex gap-1 shrink-0">
                     {w.archived_at && (
                       <Badge variant="secondary" className="text-[9px]">
@@ -115,70 +131,76 @@ export default function AdminWorkspaces() {
                     </Badge>
                   </div>
                 </div>
-                <div className="bg-muted/40 p-2.5 rounded-lg border border-border/50 space-y-0.5 mb-3">
-                  <p className="text-xs font-semibold text-card-foreground flex items-center gap-1">
-                    <Crown className="w-3 h-3 text-amber-500" /> {w.owner_name}
+                <div className="bg-muted/40 p-2.5 rounded-lg border border-border/50 space-y-0.5 mt-2">
+                  <p className="text-xs font-semibold text-card-foreground flex items-center gap-1 min-w-0">
+                    <Crown className="w-3 h-3 text-amber-500 shrink-0" />
+                    <span className="truncate">{w.owner_name}</span>
                   </p>
-                  <p className="text-[10px] text-muted-foreground flex items-center gap-1">
-                    <Mail className="w-3 h-3 shrink-0" /> {w.owner_email}
+                  <p className="text-[10px] text-muted-foreground flex items-center gap-1 min-w-0">
+                    <Mail className="w-3 h-3 shrink-0" />
+                    <span className="truncate">{w.owner_email}</span>
                   </p>
                 </div>
-                <div className="flex justify-between text-[11px] text-muted-foreground mb-3">
+                <div className="flex justify-between gap-2 text-[11px] text-muted-foreground mt-3 whitespace-nowrap">
                   <span>{t('workspaces.projects', { count: w.projects_count })}</span>
                   <span>{t('admin.tasks_count', { count: w.tasks_count })}</span>
                   <span>{t('workspaces.members', { count: w.members_count })}</span>
                   <span>{format(new Date(w.created_at), 'dd/MM/yy')}</span>
                 </div>
-              </div>
-              <div className="flex flex-wrap gap-1.5 pt-3 border-t border-border/70">
-                <Button
-                  size="xs"
-                  variant="outline"
-                  onClick={() => setDialog({ kind: 'detail', ws: w })}
-                >
-                  <Eye className="w-3 h-3" /> {t('admin.detail')}
-                </Button>
-                {w.archived_at ? (
+                <div className="mt-auto pt-3 border-t border-border/70 flex items-center gap-1 min-h-[2.75rem]">
                   <Button
                     size="xs"
-                    variant="ghost"
-                    onClick={() => setDialog({ kind: 'unarchive', ws: w })}
+                    variant="outline"
+                    onClick={() => setDialog({ kind: 'detail', ws: w })}
                   >
-                    <ArchiveRestore className="w-3 h-3" /> {t('workspaces.unarchive')}
+                    <Eye className="w-3 h-3" /> {t('admin.detail')}
                   </Button>
-                ) : (
-                  <Button
-                    size="xs"
-                    variant="ghost"
-                    onClick={() => setDialog({ kind: 'archive', ws: w })}
-                  >
-                    <Archive className="w-3 h-3" /> {t('workspaces.archive')}
-                  </Button>
-                )}
-                {w.type === 'team' && !w.archived_at && (
-                  <Button
-                    size="xs"
-                    variant="ghost"
-                    onClick={() => setDialog({ kind: 'transfer', ws: w })}
-                  >
-                    <Crown className="w-3 h-3" /> {t('workspaces.transfer')}
-                  </Button>
-                )}
-                <Button
-                  size="xs"
-                  variant="ghost"
-                  className="text-[color:var(--color-destructive)]"
-                  disabled={w.projects_count > 0}
-                  title={w.projects_count > 0 ? t('workspace.not_empty') : undefined}
-                  onClick={() => setDialog({ kind: 'delete', ws: w })}
-                >
-                  <Trash2 className="w-3 h-3" /> {t('workspaces.delete')}
-                </Button>
-              </div>
-            </Card>
-          ))}
+                  <div className="ml-auto flex items-center gap-0.5">
+                    {w.type === 'team' && !w.archived_at && (
+                      <IconAction
+                        icon={Crown}
+                        label={t('workspaces.transfer')}
+                        onClick={() => setDialog({ kind: 'transfer', ws: w })}
+                      />
+                    )}
+                    {w.archived_at ? (
+                      <IconAction
+                        icon={ArchiveRestore}
+                        label={t('workspaces.unarchive')}
+                        onClick={() => setDialog({ kind: 'unarchive', ws: w })}
+                      />
+                    ) : (
+                      <IconAction
+                        icon={Archive}
+                        label={t('workspaces.archive')}
+                        hint={lastPersonal ? t('admin.ws_last_personal') : undefined}
+                        disabled={lastPersonal}
+                        onClick={() => setDialog({ kind: 'archive', ws: w })}
+                      />
+                    )}
+                    <IconAction
+                      icon={Trash2}
+                      label={t('workspaces.delete')}
+                      hint={deleteHint}
+                      disabled={!!deleteHint}
+                      danger
+                      onClick={() => setDialog({ kind: 'delete', ws: w })}
+                    />
+                  </div>
+                </div>
+              </Card>
+            );
+          })}
         </div>
       )}
+      <Pagination
+        page={pager.page}
+        pageSize={pager.pageSize}
+        total={data?.total ?? 0}
+        onPageChange={pager.setPage}
+        onPageSizeChange={pager.setPageSize}
+        pageSizes={[12, 24, 48]}
+      />
 
       <AnimatePresence>
         {kind === 'detail' && <WorkspaceDetail id={ws.id} onClose={() => setDialog(null)} />}
@@ -213,31 +235,6 @@ export default function AdminWorkspaces() {
         confirmWord={ws?.name || 'delete'}
         description={ws ? t('workspaces.delete_desc', { name: ws.name }) : ''}
       />
-    </div>
-  );
-}
-
-/** All / active / archived. */
-export function StatusFilter({ value, onChange }) {
-  const { t } = useTranslation();
-  return (
-    <div role="radiogroup" className="flex rounded-lg border border-border p-0.5 text-[11px]">
-      {['all', 'active', 'archived'].map((v) => (
-        <button
-          key={v}
-          type="button"
-          role="radio"
-          aria-checked={value === v}
-          onClick={() => onChange(v)}
-          className={`px-3 py-1 rounded-md transition-colors ${
-            value === v
-              ? 'bg-[color:var(--color-ai)]/15 text-[color:var(--color-ai)] font-semibold'
-              : 'text-muted-foreground hover:text-foreground'
-          }`}
-        >
-          {t(`admin.filter_${v}`)}
-        </button>
-      ))}
     </div>
   );
 }
@@ -329,19 +326,6 @@ function WorkspaceDetail({ id, onClose }) {
         </div>
       )}
     </Modal>
-  );
-}
-
-export function ProjectStatus({ status }) {
-  const { t } = useTranslation();
-  return status === 'archived' ? (
-    <Badge variant="secondary" className="text-[9px]">
-      {t('workspaces.archived_badge')}
-    </Badge>
-  ) : (
-    <Badge variant="outline" className="text-[9px] text-[color:var(--color-success)]">
-      {t('admin.filter_active')}
-    </Badge>
   );
 }
 

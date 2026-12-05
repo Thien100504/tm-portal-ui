@@ -409,8 +409,6 @@
       "workspace": "Workspace",
       "project": "Project"
     },
-    "prev_page": "Previous page",
-    "next_page": "Next page",
     "audit_action": {
       "user": {
         "role": "Change system role",
@@ -429,7 +427,9 @@
         "unarchive": "Restore project"
       }
     },
-    "col_created": "Created"
+    "col_created": "Created",
+    "ws_last_personal": "This person's only active personal workspace: it cannot be archived or deleted",
+    "filter_blocked": "Blocked"
   },
   "notification": {
     "not_found": "Notification not found.",
@@ -1890,6 +1890,15 @@
     "done_transfer": "\"{{name}}\" handed over",
     "done_leave": "You left \"{{name}}\"",
     "done_delete": "\"{{name}}\" deleted",
-    "last_personal_archive": "This is your only active personal workspace: it cannot be archived"
+    "last_personal_archive": "This is your only active personal workspace: it cannot be archived",
+    "you": "You"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "range": "{{from}}–{{to}} of {{total}}",
+    "per_page": "Per page",
+    "prev": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}"
   }
 }
