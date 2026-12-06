@@ -96,9 +96,7 @@ export default function BackgroundBubbles() {
           <div
             className="oil-drop"
             style={{
-              '--oil-rim': `${b.r > 60 ? 2.5 : b.r > 30 ? 2 : 1.5}px`,
-              '--oil-wobble': `${7 + (b.phase % 1) * 6}s`, // each drop its own pace
-              '--oil-turn': `${9 + ((b.phase * 3) % 1) * 10}s`,
+              '--oil-wobble': `${6 + (b.phase % 1) * 5}s`, // each drop its own pace
               animationDelay: `${-b.phase}s`,
             }}
           />
