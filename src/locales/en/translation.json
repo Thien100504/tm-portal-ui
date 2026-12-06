@@ -1016,6 +1016,10 @@
       "title": "Background grid",
       "hint": "Show a subtle grid pattern behind all pages."
     },
+    "bubbles": {
+      "title": "Background bubbles",
+      "hint": "Soft bubbles drift under the pages; click anywhere and the nearby ones drift away and swell for a moment."
+    },
     "accent": {
       "title": "Accent color",
       "hint": "Drives AI highlights, primary actions, and focus rings."
