@@ -1231,3 +1231,119 @@ select.select-styled {
     navigation: none;
   }
 }
+
+/* Background bubbles: drops like oil on water. A thin rim in thin-film colours
+   (the AI hue, cyan, pink, gold) that turns slowly, an almost clear body with
+   a faint tint and two highlights, and an edge that keeps changing shape.
+   Position and the swell on a click come from BackgroundBubbles (transform). */
+@property --oil-spin {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.oil-drop {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 30% 26%,
+      color-mix(in oklab, white 75%, transparent) 0,
+      transparent 15%
+    ),
+    radial-gradient(
+      circle at 70% 76%,
+      color-mix(in oklab, white 30%, transparent) 0,
+      transparent 10%
+    ),
+    radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--color-ai) 3%, transparent) 55%,
+      color-mix(in oklab, var(--color-ai) 12%, transparent) 90%,
+      transparent 100%
+    );
+  box-shadow:
+    0 0 22px -8px color-mix(in oklab, var(--color-ai) 50%, transparent),
+    inset 0 0 16px -6px color-mix(in oklab, var(--color-ai-soft) 55%, transparent);
+  animation: oil-wobble var(--oil-wobble, 9s) ease-in-out infinite alternate;
+}
+
+.oil-drop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--oil-rim, 2px);
+  background: conic-gradient(
+    from var(--oil-spin),
+    var(--color-ai),
+    oklch(0.78 0.13 200),
+    oklch(0.8 0.16 340),
+    var(--color-ai-soft),
+    oklch(0.86 0.13 90),
+    var(--color-ai)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.85;
+  animation: oil-spin var(--oil-turn, 12s) linear infinite;
+}
+
+.dark .oil-drop::before {
+  opacity: 1;
+}
+
+.dark .oil-drop {
+  background:
+    radial-gradient(
+      circle at 30% 26%,
+      color-mix(in oklab, white 45%, transparent) 0,
+      transparent 14%
+    ),
+    radial-gradient(
+      circle at 70% 76%,
+      color-mix(in oklab, white 18%, transparent) 0,
+      transparent 9%
+    ),
+    radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--color-ai) 5%, transparent) 55%,
+      color-mix(in oklab, var(--color-ai) 18%, transparent) 90%,
+      transparent 100%
+    );
+}
+
+@keyframes oil-spin {
+  to {
+    --oil-spin: 360deg;
+  }
+}
+
+@keyframes oil-wobble {
+  0% {
+    border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%;
+  }
+  33% {
+    border-radius: 55% 45% 52% 48% / 46% 55% 45% 54%;
+  }
+  66% {
+    border-radius: 45% 55% 46% 54% / 54% 45% 55% 46%;
+  }
+  100% {
+    border-radius: 52% 48% 56% 44% / 48% 53% 47% 52%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oil-drop,
+  .oil-drop::before {
+    animation: none;
+  }
+}

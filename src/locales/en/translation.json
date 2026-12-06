@@ -978,6 +978,7 @@
     "title": "System Settings",
     "subtitle": "Customize interface, blur options, motion effects and colors.",
     "appearance": "Appearance",
+    "background": "Background effect",
     "themeMode": {
       "title": "Theme mode",
       "hint": "Light, Dark, or follow your System.",
@@ -1008,17 +1009,18 @@
       "title": "Motion effects",
       "hint": "Master switch for transitions and live indicators."
     },
-    "mouseGlow": {
-      "title": "Mouse cursor glow",
-      "hint": "Display a radial glow tracking your cursor across the system."
-    },
     "bgGrid": {
       "title": "Background grid",
       "hint": "Show a subtle grid pattern behind all pages."
     },
-    "bubbles": {
-      "title": "Background bubbles",
-      "hint": "Soft bubbles drift under the pages; click anywhere and the nearby ones drift away and swell for a moment."
+    "bgEffect": {
+      "title": "Effect",
+      "hint": "Pick one effect for the page background.",
+      "none": "None",
+      "glow": "Cursor glow",
+      "bubbles": "Bubbles",
+      "glowHint": "A glow in the AI colour follows the cursor.",
+      "bubblesHint": "Drops like oil on water, with shimmering rims, drift freely; click anywhere and the nearby ones drift away."
     },
     "accent": {
       "title": "Accent color",

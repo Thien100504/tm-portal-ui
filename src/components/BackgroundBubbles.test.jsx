@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
-const theme = { bubbles: true, motion: true, motionLevel: 70 };
+const theme = { bgEffect: 'bubbles', motion: true, motionLevel: 70 };
 vi.mock('@/contexts/useTheme', () => ({ useTheme: () => theme }));
 
 import BackgroundBubbles from './BackgroundBubbles';
@@ -9,7 +9,7 @@ import BackgroundBubbles from './BackgroundBubbles';
 describe('BackgroundBubbles', () => {
   let raf;
   beforeEach(() => {
-    Object.assign(theme, { bubbles: true, motion: true });
+    Object.assign(theme, { bgEffect: 'bubbles', motion: true });
     window.matchMedia = vi.fn().mockReturnValue({ matches: false });
     raf = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
     vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
@@ -23,11 +23,12 @@ describe('BackgroundBubbles', () => {
     expect(layer.className).toContain('pointer-events-none');
     expect(layer.children.length).toBeGreaterThan(0);
     expect(layer.children[0].style.transform).toContain('translate3d');
+    expect(layer.children[0].firstChild.className).toBe('oil-drop');
     expect(raf).toHaveBeenCalled();
   });
 
-  it('nothing when the setting is off', () => {
-    theme.bubbles = false;
+  it('nothing when another background effect is chosen', () => {
+    theme.bgEffect = 'glow';
     render(<BackgroundBubbles />);
     expect(screen.queryByTestId('background-bubbles')).toBeNull();
     expect(raf).not.toHaveBeenCalled();
