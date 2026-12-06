@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { MotionConfig } from 'framer-motion';
 import { ThemeContext } from './ThemeContext';
 import { setCurrentMotionLevel, springAt } from '@/lib/motion';
+import { bgEffectOf } from './themeConstants';
 
 const LS = 'tm-theme-v1';
 // The user guide (/docs/, VitePress) keeps light / dark under this key on the
@@ -21,9 +22,8 @@ const DEFAULTS = {
   blur: 60,
   motionLevel: 70,
   motion: true,
-  mouseGlow: true,
   bgGrid: true,
-  bubbles: true,
+  bgEffect: 'bubbles', // none | glow (cursor glow) | bubbles: one at a time
   accent: 'violet',
   radius: 8,
 };
@@ -32,7 +32,9 @@ export function ThemeProvider({ children }) {
   const [state, setState] = useState(() => {
     try {
       const raw = localStorage.getItem(LS);
-      const saved = raw ? { ...DEFAULTS, ...JSON.parse(raw) } : DEFAULTS;
+      const stored = raw ? JSON.parse(raw) : {};
+      const { mouseGlow: _glow, bubbles: _bubbles, ...rest } = stored; // the two old switches
+      const saved = { ...DEFAULTS, ...rest, bgEffect: bgEffectOf(stored) };
       // a choice made in the guide counts too (it is the latest of the two)
       const shared = fromShared(localStorage.getItem(SHARED_KEY));
       return shared ? { ...saved, mode: shared } : saved;
@@ -145,9 +147,8 @@ export function ThemeProvider({ children }) {
         setBlur: (n) => setWithTransition('blur', n),
         setMotionLevel: (n) => setWithTransition('motionLevel', n),
         setMotion: (b) => setWithTransition('motion', b),
-        setMouseGlow: (b) => setWithTransition('mouseGlow', b),
         setBgGrid: (b) => setWithTransition('bgGrid', b),
-        setBubbles: (b) => setWithTransition('bubbles', b),
+        setBgEffect: (v) => setWithTransition('bgEffect', v),
         setAccent: (a) => setWithTransition('accent', a),
         setRadius: (n) => setWithTransition('radius', n),
         toggleTheme: () => setWithTransition('mode', resolvedTheme === 'dark' ? 'light' : 'dark'),

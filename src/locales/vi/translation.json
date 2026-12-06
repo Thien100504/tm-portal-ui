@@ -969,6 +969,7 @@
     "title": "Cài đặt hệ thống",
     "subtitle": "Tùy chỉnh giao diện, tùy chọn làm mờ, hiệu ứng động và màu sắc.",
     "appearance": "Giao diện (Appearance)",
+    "background": "Hiệu ứng nền",
     "themeMode": {
       "title": "Chế độ màu",
       "hint": "Sáng, Tối, hoặc theo Hệ thống.",
@@ -999,17 +1000,18 @@
       "title": "Hiệu ứng chuyển động",
       "hint": "Công tắc tổng cho các hiệu ứng transition và animation."
     },
-    "mouseGlow": {
-      "title": "Đèn nền chạy theo chuột",
-      "hint": "Hiển thị vệt sáng đi theo con trỏ chuột trên toàn hệ thống."
-    },
     "bgGrid": {
       "title": "Hiển thị lưới nền",
       "hint": "Hiển thị họa tiết lưới mờ (grid) phía sau các trang."
     },
-    "bubbles": {
-      "title": "Bong bóng nền",
-      "hint": "Bong bóng mờ trôi dưới nền; bấm vào đâu, các bong bóng gần đó dạt ra và phồng lên một chút."
+    "bgEffect": {
+      "title": "Hiệu ứng",
+      "hint": "Chọn một hiệu ứng cho nền của các trang.",
+      "none": "Không",
+      "glow": "Vệt sáng theo chuột",
+      "bubbles": "Bong bóng",
+      "glowHint": "Một vệt sáng màu AI đi theo con trỏ chuột.",
+      "bubblesHint": "Những giọt như dầu loang trên mặt nước, viền ánh màu, trôi tự do; bấm vào đâu, các giọt gần đó dạt ra."
     },
     "accent": {
       "title": "Màu chủ đạo (Accent color)",

@@ -3,16 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useTheme } from '@/contexts/useTheme';
 import { baseSpeed, createBubbles, pushBubbles, stepBubbles } from '@/lib/bubbles';
 
-// soft fill per tone: the theme's primary, AI and accent colours
-const TONES = ['var(--color-primary)', 'var(--color-ai)', 'var(--color-ai-soft)'];
-
-const fill = (tone) =>
-  [
-    // a faint highlight up and to the left, so it reads as a bubble, not a blob
-    'radial-gradient(circle at 32% 28%, color-mix(in oklab, white 35%, transparent), transparent 32%)',
-    `radial-gradient(circle, color-mix(in oklab, ${TONES[tone]} 30%, transparent) 0%, color-mix(in oklab, ${TONES[tone]} 12%, transparent) 45%, transparent 70%)`,
-  ].join(', ');
-
 const place = (el, b) => {
   const scale = 1 + 0.22 * b.pulse;
   el.style.transform = `translate3d(${b.x - b.r}px, ${b.y - b.r}px, 0) scale(${scale})`;
@@ -23,14 +13,16 @@ const osReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * Soft bubbles drifting under the page. A click anywhere pushes the nearby ones
+ * Drops like oil on water drifting under the page (their look: .oil-drop in
+ * index.css). A click anywhere pushes the nearby ones
  * away and makes them swell; they lean away from the cursor too. They never
  * take a click themselves (pointer-events: none). With Motion off, or reduced
  * motion asked by the system, they stay still; the Bounce setting sets their
  * speed.
  */
 export default function BackgroundBubbles() {
-  const { bubbles: enabled = true, motion = true, motionLevel = 70 } = useTheme();
+  const { bgEffect = 'bubbles', motion = true, motionLevel = 70 } = useTheme();
+  const enabled = bgEffect === 'bubbles';
   const nodes = useRef([]);
   const [items] = useState(() =>
     createBubbles(
@@ -90,7 +82,7 @@ export default function BackgroundBubbles() {
     <div
       aria-hidden="true"
       data-testid="background-bubbles"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-80 dark:opacity-60 print:hidden"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden print:hidden"
     >
       {items.map((b, i) => (
         <div
@@ -98,9 +90,17 @@ export default function BackgroundBubbles() {
           ref={(el) => {
             nodes.current[i] = el;
           }}
-          className="absolute left-0 top-0 rounded-full will-change-transform"
-          style={{ width: b.r * 2, height: b.r * 2, background: fill(b.tone) }}
-        />
+          className="absolute left-0 top-0 will-change-transform"
+          style={{ width: b.r * 2, height: b.r * 2 }}
+        >
+          <div
+            className="oil-drop"
+            style={{
+              '--oil-wobble': `${6 + (b.phase % 1) * 5}s`, // each drop its own pace
+              animationDelay: `${-b.phase}s`,
+            }}
+          />
+        </div>
       ))}
     </div>
   );
