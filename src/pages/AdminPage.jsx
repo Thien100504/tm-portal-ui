@@ -121,7 +121,16 @@ export default function AdminPage() {
     { id: 'audit', label: t('admin.tab_audit'), icon: History },
   ];
 
-  if (currentUser?.system_role !== 'admin') {
+  // On a reload the signed-in user is loaded after the page: wait for it, or an
+  // admin who reloads /admin is sent to the dashboard
+  if (!currentUser) {
+    return (
+      <div role="status" className="flex h-64 items-center justify-center">
+        <Loader2 className="w-6 h-6 animate-spin text-[color:var(--color-ai)]" />
+      </div>
+    );
+  }
+  if (currentUser.system_role !== 'admin') {
     return <Navigate to="/dashboard" replace />;
   }
 
