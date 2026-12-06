@@ -1007,6 +1007,10 @@
       "title": "Hiển thị lưới nền",
       "hint": "Hiển thị họa tiết lưới mờ (grid) phía sau các trang."
     },
+    "bubbles": {
+      "title": "Bong bóng nền",
+      "hint": "Bong bóng mờ trôi dưới nền; bấm vào đâu, các bong bóng gần đó dạt ra và phồng lên một chút."
+    },
     "accent": {
       "title": "Màu chủ đạo (Accent color)",
       "hint": "Màu nhấn cho các nút hành động chính và viền focus."

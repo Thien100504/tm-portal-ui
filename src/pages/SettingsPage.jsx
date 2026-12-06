@@ -56,6 +56,8 @@ export default function SettingsPage() {
     mouseGlow,
     setMouseGlow,
     bgGrid,
+    bubbles,
+    setBubbles,
     setBgGrid,
     accent,
     setAccent,
@@ -179,6 +181,15 @@ export default function SettingsPage() {
             {/* Background Grid toggle */}
             <Field layout="row" label={t('settings.bgGrid.title')} hint={t('settings.bgGrid.hint')}>
               <Switch checked={bgGrid} onCheckedChange={setBgGrid} />
+            </Field>
+
+            {/* Drifting bubbles toggle */}
+            <Field
+              layout="row"
+              label={t('settings.bubbles.title')}
+              hint={t('settings.bubbles.hint')}
+            >
+              <Switch checked={bubbles} onCheckedChange={setBubbles} />
             </Field>
 
             {/* Accent color */}

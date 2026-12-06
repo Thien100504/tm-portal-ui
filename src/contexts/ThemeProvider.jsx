@@ -23,6 +23,7 @@ const DEFAULTS = {
   motion: true,
   mouseGlow: true,
   bgGrid: true,
+  bubbles: true,
   accent: 'violet',
   radius: 8,
 };
@@ -146,6 +147,7 @@ export function ThemeProvider({ children }) {
         setMotion: (b) => setWithTransition('motion', b),
         setMouseGlow: (b) => setWithTransition('mouseGlow', b),
         setBgGrid: (b) => setWithTransition('bgGrid', b),
+        setBubbles: (b) => setWithTransition('bubbles', b),
         setAccent: (a) => setWithTransition('accent', a),
         setRadius: (n) => setWithTransition('radius', n),
         toggleTheme: () => setWithTransition('mode', resolvedTheme === 'dark' ? 'light' : 'dark'),

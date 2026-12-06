@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { motion, useMotionValue, useSpring, AnimatePresence } from 'framer-motion';
 
 import { useTheme } from '@/contexts/useTheme';
+import BackgroundBubbles from './BackgroundBubbles';
 
 export default function MouseGlowBackground({ children, fullScreen = false }) {
   const { mouseGlow, bgGrid } = useTheme();
@@ -67,6 +68,9 @@ export default function MouseGlowBackground({ children, fullScreen = false }) {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Drifting bubbles: under the content, never take a click */}
+      <BackgroundBubbles />
 
       {/* Content */}
       <div
