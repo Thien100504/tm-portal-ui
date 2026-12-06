@@ -17,6 +17,9 @@ describe('aiNotice', () => {
       'reports.ai.no_data'
     );
     expect(aiNotice({ ai_powered: false, ai_enabled: false })).toBe('reports.ai.off_workspace');
+    expect(aiNotice({ ai_powered: false, ai_enabled: true, ai_limited: true })).toBe(
+      'reports.ai.limited'
+    );
     expect(aiNotice({ ai_powered: false, ai_enabled: true, ai_configured: false })).toBe(
       'reports.ai.off_server'
     );
