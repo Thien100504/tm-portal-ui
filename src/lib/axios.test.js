@@ -3,7 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('./navigation', () => ({ goTo: vi.fn(), reloadPage: vi.fn() }));
 
-import api, { clearTokens, getAccessToken, setTokens, tokenSubject } from './axios';
+import api, {
+  clearTokens,
+  ensureAccessToken,
+  getAccessToken,
+  setTokens,
+  tokenSubject,
+} from './axios';
 import i18n from './i18n';
 import { goTo, reloadPage } from './navigation';
 import { useAuthStore } from '@/store/authStore';
@@ -55,6 +61,7 @@ beforeEach(() => {
   api.defaults.adapter = adapter;
   axios.defaults.adapter = adapter;
   useAuthStore.setState({ accessToken: null });
+  localStorage.clear();
   vi.mocked(goTo).mockClear();
   vi.mocked(reloadPage).mockClear();
 });
@@ -64,26 +71,112 @@ afterEach(() => {
 });
 
 describe('token storage', () => {
-  it('keeps only the access token, and drops a refresh token left by an older version', () => {
+  it('keeps the access token in memory only; localStorage gets the user id', () => {
     localStorage.setItem('refresh_token', 'old-refresh');
-    setTokens('access-1');
+    setTokens(jwt('u1'));
 
-    expect(getAccessToken()).toBe('access-1');
+    expect(getAccessToken()).toBe(jwt('u1'));
+    expect(useAuthStore.getState().accessToken).toBe(jwt('u1'));
+    // no token of any kind is left where a page script could read it
+    expect(Object.values({ ...localStorage })).not.toContain(jwt('u1'));
+    expect(localStorage.getItem('access_token')).toBeNull();
     expect(localStorage.getItem('refresh_token')).toBeNull();
-    expect(useAuthStore.getState().accessToken).toBe('access-1');
+    expect(localStorage.getItem('tm-session')).toBe('u1');
   });
 
-  it('clearTokens removes both keys', () => {
+  it('clearTokens ends the session and removes every key it used', () => {
+    setTokens(jwt('u1'));
     localStorage.setItem('access_token', 'a');
     localStorage.setItem('refresh_token', 'r');
     clearTokens();
-    expect(localStorage.length).toBe(0);
+    expect(getAccessToken()).toBeNull();
+    expect(localStorage.getItem('tm-session')).toBeNull();
+    expect(localStorage.getItem('access_token')).toBeNull();
+    expect(localStorage.getItem('refresh_token')).toBeNull();
   });
 
   it('tokenSubject reads the user id of a token and never throws', () => {
     expect(tokenSubject(jwt('user-1'))).toBe('user-1');
     expect(tokenSubject('not-a-jwt')).toBeNull();
     expect(tokenSubject(null)).toBeNull();
+  });
+});
+
+describe('a reloaded page', () => {
+  it('gets an access token with the cookie before its first request', async () => {
+    localStorage.setItem('tm-session', 'u1');
+    routes['POST /auth/refresh'] = () => [200, { access_token: jwt('u1', 5) }];
+    routes['GET /me'] = protectedRoute(jwt('u1', 5));
+
+    const res = await api.get('/me');
+
+    expect(res.data).toEqual({ ok: true });
+    expect(calls.map((c) => c.key)).toEqual(['POST /auth/refresh', 'GET /me']);
+    expect(calls[0].withCredentials).toBe(true);
+  });
+
+  it('refreshes once for the requests it starts together', async () => {
+    localStorage.setItem('tm-session', 'u1');
+    routes['POST /auth/refresh'] = () => [200, { access_token: 'fresh' }];
+    routes['GET /me'] = protectedRoute('fresh');
+    routes['GET /projects'] = protectedRoute('fresh');
+
+    await Promise.all([api.get('/me'), api.get('/projects')]);
+
+    expect(refreshCalls()).toHaveLength(1);
+  });
+
+  it('with an expired session: ends it, without a second refresh', async () => {
+    localStorage.setItem('tm-session', 'u1');
+    routes['POST /auth/refresh'] = () => [401, { detail: 'auth.invalid_token' }];
+    routes['GET /me'] = protectedRoute('never');
+
+    await api.get('/me').catch(() => {});
+
+    expect(refreshCalls()).toHaveLength(1);
+    expect(localStorage.getItem('tm-session')).toBeNull();
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+  });
+
+  it('keeps the session when the server cannot be reached', async () => {
+    localStorage.setItem('tm-session', 'u1');
+    routes['POST /auth/refresh'] = () => [503, { detail: 'server.db_unavailable' }];
+
+    expect(await ensureAccessToken()).toBeNull();
+    expect(localStorage.getItem('tm-session')).toBe('u1');
+  });
+
+  it('without a session, sends no refresh', async () => {
+    routes['GET /health'] = () => [200, {}];
+    await api.get('/health');
+    expect(refreshCalls()).toHaveLength(0);
+  });
+});
+
+describe('tabs refreshing at the same moment', () => {
+  it('take turns, so the second sends the cookie the first renewed', async () => {
+    const held = [];
+    const order = [];
+    navigator.locks = {
+      request: async (name, fn) => {
+        held.push(name);
+        const prev = order.at(-1);
+        const run = (prev || Promise.resolve()).then(fn);
+        order.push(run.catch(() => {}));
+        return run;
+      },
+    };
+    try {
+      setTokens('expired');
+      routes['GET /tasks'] = protectedRoute('fresh');
+      routes['POST /auth/refresh'] = () => [200, { access_token: 'fresh' }];
+
+      await api.get('/tasks');
+
+      expect(held).toEqual(['tm-auth-refresh']);
+    } finally {
+      delete navigator.locks;
+    }
   });
 });
 
@@ -189,25 +282,6 @@ describe('refresh on 401', () => {
     expect(goTo).toHaveBeenCalledWith('/login?reason=disabled');
   });
 
-  it('uses the token another tab saved when both refreshed at the same moment', async () => {
-    vi.useFakeTimers();
-    setTokens('expired');
-    routes['GET /tasks'] = protectedRoute('from-other-tab');
-    // the cookie was already rotated by the other tab: ours is refused...
-    routes['POST /auth/refresh'] = () => [401, { detail: 'auth.invalid_token' }];
-
-    const pending = api.get('/tasks');
-    await vi.advanceTimersByTimeAsync(100);
-    // ...and the other tab stores its new access token a moment later
-    localStorage.setItem('access_token', 'from-other-tab');
-    await vi.advanceTimersByTimeAsync(500);
-    const res = await pending;
-
-    expect(res.data).toEqual({ ok: true });
-    expect(goTo).not.toHaveBeenCalled();
-    expect(useAuthStore.getState().accessToken).toBe('from-other-tab');
-  });
-
   it('does not refresh when signing in fails', async () => {
     routes['POST /auth/login'] = () => [401, { detail: 'auth.invalid_credentials' }];
 
@@ -254,27 +328,34 @@ describe('disabled account (403)', () => {
 
 describe('other tabs', () => {
   function otherTabWrites(value) {
-    if (value === null) localStorage.removeItem('access_token');
-    else localStorage.setItem('access_token', value);
-    window.dispatchEvent(new StorageEvent('storage', { key: 'access_token' }));
+    if (value === null) localStorage.removeItem('tm-session');
+    else localStorage.setItem('tm-session', value);
+    window.dispatchEvent(new StorageEvent('storage', { key: 'tm-session' }));
   }
 
-  it('take the new token of the same user without reloading', () => {
+  it('a refresh in another tab of the same user changes nothing here', () => {
     setTokens(jwt('u1', 1));
-    otherTabWrites(jwt('u1', 2));
+    otherTabWrites('u1');
 
-    expect(useAuthStore.getState().accessToken).toBe(jwt('u1', 2));
+    expect(getAccessToken()).toBe(jwt('u1', 1));
     expect(reloadPage).not.toHaveBeenCalled();
   });
 
   it('reload when another tab signs out or signs in as someone else', () => {
     setTokens(jwt('u1'));
-    otherTabWrites(jwt('u2'));
+    otherTabWrites('u2');
     expect(reloadPage).toHaveBeenCalledTimes(1);
 
     setTokens(jwt('u1'));
     otherTabWrites(null);
     expect(reloadPage).toHaveBeenCalledTimes(2);
+  });
+
+  it('a signed-out tab reloads when another tab signs in, even as the same user', () => {
+    setTokens(jwt('u1'));
+    useAuthStore.getState().clearAuth();
+    otherTabWrites('u1');
+    expect(reloadPage).toHaveBeenCalledTimes(1);
   });
 
   it('ignore changes to other keys', () => {

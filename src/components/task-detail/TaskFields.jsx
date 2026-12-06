@@ -19,6 +19,7 @@ import DependenciesSection from './DependenciesSection';
 import EstimateFields from './EstimateFields';
 import HierarchyFields from './HierarchyFields';
 import { Empty, PropertyRow, Section } from './PropertyRow';
+import AfterProjectEndHint from './AfterProjectEndHint';
 
 const textBox = 'w-full px-3 py-2 rounded-lg text-[13px] leading-relaxed border transition-colors';
 
@@ -136,6 +137,12 @@ export default function TaskFields({
                 const d = new Date(`${val}T23:59:59`);
                 if (!isNaN(d.getTime())) set('deadline')(d.toISOString());
               }}
+            />
+          }
+          after={
+            <AfterProjectEndHint
+              projectId={projectId}
+              deadline={isEditing ? draftTask?.deadline : taskDetail?.deadline}
             />
           }
         />

@@ -49,6 +49,7 @@ import { StatusFilter } from '@/components/admin/StatusFilter';
 import { Pagination } from '@/components/ui/Pagination';
 import { useDebounce } from '@/hooks/useDebounce';
 import { usePager } from '@/hooks/usePager';
+import { passwordProblem } from '@/lib/passwordRules';
 
 export default function AdminPage() {
   const { t } = useTranslation();
@@ -120,7 +121,16 @@ export default function AdminPage() {
     { id: 'audit', label: t('admin.tab_audit'), icon: History },
   ];
 
-  if (currentUser?.system_role !== 'admin') {
+  // On a reload the signed-in user is loaded after the page: wait for it, or an
+  // admin who reloads /admin is sent to the dashboard
+  if (!currentUser) {
+    return (
+      <div role="status" className="flex h-64 items-center justify-center">
+        <Loader2 className="w-6 h-6 animate-spin text-[color:var(--color-ai)]" />
+      </div>
+    );
+  }
+  if (currentUser.system_role !== 'admin') {
     return <Navigate to="/dashboard" replace />;
   }
 
@@ -406,11 +416,9 @@ function EditUserModal({ user, currentUserId, onClose }) {
     e.preventDefault();
     setError(null);
     // Validate first so that nothing is saved when the password is rejected
-    if (newPassword.length > 0 && newPassword.length < 6) {
-      return setError(
-        t('admin.password_too_short', { defaultValue: 'Password must be at least 6 characters' })
-      );
-    }
+    // the sign-up rules: an admin cannot set a weaker password than a user can
+    const problem = newPassword ? passwordProblem(newPassword, t) : null;
+    if (problem) return setError(problem);
     const updates = {};
     if (fullName !== user.full_name) updates.full_name = fullName;
     if (email !== user.email) updates.email = email;
