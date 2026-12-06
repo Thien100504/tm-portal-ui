@@ -1443,6 +1443,41 @@
       "rate": "% đúng hạn",
       "empty": "Chưa có task nào hoàn thành trong khoảng này.",
       "note": "Đúng hạn: xong trong hoặc trước ngày deadline (giờ Việt Nam). Task không có deadline chỉ tính vào Đã xong."
+    },
+    "ai": {
+      "title": "Phân tích AI",
+      "compare": "{{from}} → {{to}}, so với {{prevFrom}} → {{prevTo}}",
+      "refresh": "Phân tích lại",
+      "loading": "Đang phân tích kỳ báo cáo…",
+      "unavailable": "Chưa phân tích được báo cáo, vui lòng thử lại.",
+      "on_time_rate": "Tỷ lệ đúng hạn",
+      "done": "Việc hoàn thành",
+      "late": "Việc trễ hạn",
+      "avg_late": "Trễ trung bình {{days}} ngày",
+      "no_late": "Không có việc trễ",
+      "points": "điểm",
+      "previous": "Kỳ trước: {{value}}",
+      "highlights": "Điểm tốt",
+      "risks": "Rủi ro",
+      "recommendations": "Đề xuất",
+      "signals": "Tín hiệu trong kỳ (tính theo luật)",
+      "no_signals": "Không có thay đổi đáng chú ý so với kỳ trước.",
+      "no_data": "Kỳ này chưa có việc nào xong hay đang mở để phân tích.",
+      "off_workspace": "Workspace đã tắt AI nên chỉ hiện các tín hiệu tính theo luật.",
+      "off_server": "Máy chủ chưa có khoá AI nên chỉ hiện các tín hiệu tính theo luật.",
+      "no_reply": "Lần này AI chưa trả lời được, đang hiện các tín hiệu tính theo luật.",
+      "updated": "Cập nhật lúc {{time}}",
+      "error_too_many_refreshes": "Bạn đã phân tích lại nhiều lần, vui lòng thử lại sau vài phút.",
+      "signal": {
+        "rate_down": "Tỷ lệ đúng hạn giảm {{change}} điểm, còn {{rate}}%.",
+        "rate_up": "Tỷ lệ đúng hạn tăng {{change}} điểm, lên {{rate}}%.",
+        "rate_high": "Tỷ lệ đúng hạn đạt {{rate}}%.",
+        "late_days": "Việc trễ bị trễ trung bình {{days}} ngày.",
+        "low_rate_members": "Hay trễ hạn trong kỳ: {{names}}.",
+        "busy_members": "Đang ôm nhiều việc: {{names}}.",
+        "throughput_down": "Số việc hoàn thành giảm: {{done}} (kỳ trước {{previous}}).",
+        "throughput_up": "Số việc hoàn thành tăng: {{done}} (kỳ trước {{previous}})."
+      }
     }
   },
   "chatbot": {

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import PriorityBadge from '@/components/ui/PriorityBadge';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { formatDistanceToNow } from 'date-fns';
 import { vi, enUS } from 'date-fns/locale';
@@ -11,6 +11,8 @@ import { toast } from 'sonner';
 import { exportReportPDF } from '@/lib/reportPdfTemplate';
 import dashboardService from '@/services/dashboardService';
 import OnTimeCard from '@/components/reports/OnTimeCard';
+import ReportAiCard from '@/components/reports/ReportAiCard';
+import { getApiError } from '@/lib/apiError';
 import { periodRange } from '@/lib/onTime';
 import { useWorkspaceStore } from '@/store/workspaceStore';
 
@@ -95,6 +97,26 @@ export default function ReportsPage() {
     placeholderData: (previous) => previous,
   });
 
+  // AI analysis of the same period, compared with the one before it
+  const queryClient = useQueryClient();
+  const aiKey = ['report-insights', activeWorkspaceId, onTimeDays, i18n.language];
+  const aiParams = () => ({
+    workspaceId: activeWorkspaceId,
+    lang: i18n.language === 'en' ? 'en' : 'vi',
+    ...periodRange(onTimeDays),
+  });
+  const { data: aiReport, isLoading: aiLoading } = useQuery({
+    queryKey: aiKey,
+    queryFn: () => dashboardService.getReportInsights(aiParams()),
+    staleTime: 5 * 60 * 1000,
+    placeholderData: (previous) => previous,
+  });
+  const reanalyse = useMutation({
+    mutationFn: () => dashboardService.getReportInsights({ ...aiParams(), refresh: true }),
+    onSuccess: (data) => queryClient.setQueryData(aiKey, data),
+    onError: (err) => toast.error(getApiError(err, t('reports.ai.unavailable'))),
+  });
+
   const taskTotal = stats
     ? stats.my_tasks.todo +
       stats.my_tasks.in_progress +
@@ -128,7 +150,7 @@ export default function ReportsPage() {
   const handleExportPDF = async () => {
     setIsExporting(true);
     try {
-      await exportReportPDF({ stats, onTime, t, lang: i18n.language });
+      await exportReportPDF({ stats, onTime, aiReport, t, lang: i18n.language });
       toast.success(
         t('reports.export_success', {
           defaultValue: 'PDF exported successfully! Check your downloads.',
@@ -211,6 +233,16 @@ export default function ReportsPage() {
                 tone="blue"
               />
             </div>
+
+            {/* ── AI analysis of the period ───────────────────── */}
+            <ReportAiCard
+              report={aiReport}
+              isLoading={aiLoading}
+              onRefresh={() => reanalyse.mutate()}
+              isRefreshing={reanalyse.isPending}
+              days={onTimeDays}
+              onDaysChange={setOnTimeDays}
+            />
 
             {/* ── Task breakdown + Project progress ─────────── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

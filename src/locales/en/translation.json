@@ -1454,6 +1454,41 @@
       "rate": "On-time %",
       "empty": "No task was finished in this period.",
       "note": "On time: finished on or before the deadline's day (Vietnam time). Tasks without a deadline only count as done."
+    },
+    "ai": {
+      "title": "AI analysis",
+      "compare": "{{from}} → {{to}}, against {{prevFrom}} → {{prevTo}}",
+      "refresh": "Analyse again",
+      "loading": "Analysing the report period…",
+      "unavailable": "The report could not be analysed. Please try again.",
+      "on_time_rate": "On-time rate",
+      "done": "Tasks done",
+      "late": "Late tasks",
+      "avg_late": "{{days}} days late on average",
+      "no_late": "Nothing late",
+      "points": "pts",
+      "previous": "Previous period: {{value}}",
+      "highlights": "Went well",
+      "risks": "Risks",
+      "recommendations": "Recommendations",
+      "signals": "Signals in the period (by fixed rules)",
+      "no_signals": "Nothing changed much against the previous period.",
+      "no_data": "Nothing was done or is open in this period to analyse.",
+      "off_workspace": "AI is off in this workspace, so only the rule-based signals are shown.",
+      "off_server": "The server has no AI key, so only the rule-based signals are shown.",
+      "no_reply": "The AI did not answer this time; showing the rule-based signals.",
+      "updated": "Updated at {{time}}",
+      "error_too_many_refreshes": "You have analysed again several times; please try again in a few minutes.",
+      "signal": {
+        "rate_down": "On-time rate fell {{change}} points to {{rate}}%.",
+        "rate_up": "On-time rate rose {{change}} points to {{rate}}%.",
+        "rate_high": "On-time rate is {{rate}}%.",
+        "late_days": "Late tasks were {{days}} days late on average.",
+        "low_rate_members": "Often late in the period: {{names}}.",
+        "busy_members": "Carrying many tasks: {{names}}.",
+        "throughput_down": "Fewer tasks done: {{done}} (previous period {{previous}}).",
+        "throughput_up": "More tasks done: {{done}} (previous period {{previous}})."
+      }
     }
   },
   "chatbot": {

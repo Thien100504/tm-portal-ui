@@ -18,7 +18,7 @@ function esc(value) {
     .replace(/'/g, '&#39;');
 }
 
-export async function exportReportPDF({ stats, onTime, t, lang }) {
+export async function exportReportPDF({ stats, onTime, aiReport, t, lang }) {
   const now = new Date();
   const dateStr = now.toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-US', {
     year: 'numeric',
@@ -208,6 +208,51 @@ export async function exportReportPDF({ stats, onTime, t, lang }) {
     </div>`
       : '';
 
+  // AI analysis of the period (the model's text, or the rule signals alone)
+  const aiList = (title, items, color) =>
+    items?.length
+      ? `<div style="flex:1;min-width:0">
+          <p style="font-size:10px;font-weight:700;color:${color};margin-bottom:4px">${esc(title)}</p>
+          ${items.map((i) => `<p style="font-size:11px;color:#1e293b;margin-bottom:3px">• ${esc(i)}</p>`).join('')}
+        </div>`
+      : '';
+  const signalColor = { risk: '#dc2626', warning: '#d97706', success: '#16a34a' };
+  const aiHTML = aiReport
+    ? `
+    <div style="border:1px solid #ddd6fe;border-radius:12px;padding:20px;background:#faf5ff;margin-bottom:20px">
+      ${sectionTitle(`${t('reports.ai.title')} · ${esc(aiReport.date_from)} → ${esc(aiReport.date_to)}`)}
+      <p style="font-size:10px;color:#64748b;margin-bottom:10px">${esc(
+        t('reports.ai.compare', {
+          from: aiReport.date_from,
+          to: aiReport.date_to,
+          prevFrom: aiReport.previous_from,
+          prevTo: aiReport.previous_to,
+        })
+      )}</p>
+      ${aiReport.ai_powered && aiReport.summary ? `<p style="font-size:12px;color:#1e293b;line-height:1.55;margin-bottom:12px">${esc(aiReport.summary)}</p>` : ''}
+      ${
+        aiReport.ai_powered
+          ? `<div style="display:flex;gap:16px;margin-bottom:12px">
+          ${aiList(t('reports.ai.highlights'), aiReport.highlights, '#16a34a')}
+          ${aiList(t('reports.ai.risks'), aiReport.risks, '#dc2626')}
+          ${aiList(t('reports.ai.recommendations'), aiReport.recommendations, '#7c3aed')}
+        </div>`
+          : ''
+      }
+      <p style="font-size:10px;font-weight:700;color:#64748b;margin-bottom:4px">${esc(t('reports.ai.signals'))}</p>
+      ${
+        aiReport.signals?.length
+          ? aiReport.signals
+              .map(
+                (sig) =>
+                  `<p style="font-size:11px;margin-bottom:3px"><span style="color:${signalColor[sig.type] ?? '#d97706'}">●</span> ${esc(t(sig.key, sig.params))}</p>`
+              )
+              .join('')
+          : `<p style="font-size:11px;color:#64748b">${esc(t('reports.ai.no_signals'))}</p>`
+      }
+    </div>`
+    : '';
+
   const onTimeMembers = onTime?.members ?? [];
   const rateColor = (rate) =>
     rate === null || rate === undefined
@@ -316,6 +361,7 @@ export async function exportReportPDF({ stats, onTime, t, lang }) {
   </div>
 
   ${statCardsHTML}
+  ${aiHTML}
 
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
     ${taskBreakdownHTML}
