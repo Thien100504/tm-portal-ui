@@ -1,6 +1,6 @@
 /**
- * Soft bubbles drifting behind the app: positions, drift and the push a click
- * gives them. Pure functions over plain objects, so the drawing component can
+ * Drops like oil on water drifting behind the app: positions, drift and the
+ * push a click gives them. Pure functions over plain objects, so the drawing component can
  * step them in one animation frame loop and the tests can step them by hand.
  */
 
@@ -12,7 +12,7 @@ const KICK_DECAY = 1.6; // per second: how fast a push fades back to the drift
 
 /** How many bubbles fit the screen: fewer on small screens. */
 export function bubbleCount(width) {
-  return width < 768 ? 4 : 7;
+  return width < 768 ? 7 : 12;
 }
 
 /**
@@ -27,7 +27,7 @@ export function createBubbles(width, height, count = bubbleCount(width), random 
       id: i,
       x: random() * width,
       y: random() * height,
-      r: 70 + random() * 110, // radius, px
+      r: 16 + random() ** 1.8 * 74, // radius, px: many small drops, a few large
       dx: Math.cos(angle) * speed, // drift direction and speed
       dy: Math.sin(angle) * speed,
       kx: 0, // push from a click, fades out

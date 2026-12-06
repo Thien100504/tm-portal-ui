@@ -10,6 +10,9 @@ import {
   Square,
   PenTool,
   Settings as SettingsIcon,
+  Ban,
+  MousePointer2,
+  Droplets,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
@@ -53,11 +56,9 @@ export default function SettingsPage() {
     setMotionLevel,
     motion,
     setMotion,
-    mouseGlow,
-    setMouseGlow,
     bgGrid,
-    bubbles,
-    setBubbles,
+    bgEffect,
+    setBgEffect,
     setBgGrid,
     accent,
     setAccent,
@@ -169,29 +170,6 @@ export default function SettingsPage() {
               <Switch checked={motion} onCheckedChange={setMotion} />
             </Field>
 
-            {/* Mouse Glow toggle */}
-            <Field
-              layout="row"
-              label={t('settings.mouseGlow.title')}
-              hint={t('settings.mouseGlow.hint')}
-            >
-              <Switch checked={mouseGlow} onCheckedChange={setMouseGlow} />
-            </Field>
-
-            {/* Background Grid toggle */}
-            <Field layout="row" label={t('settings.bgGrid.title')} hint={t('settings.bgGrid.hint')}>
-              <Switch checked={bgGrid} onCheckedChange={setBgGrid} />
-            </Field>
-
-            {/* Drifting bubbles toggle */}
-            <Field
-              layout="row"
-              label={t('settings.bubbles.title')}
-              hint={t('settings.bubbles.hint')}
-            >
-              <Switch checked={bubbles} onCheckedChange={setBubbles} />
-            </Field>
-
             {/* Accent color */}
             <Field label={t('settings.accent.title')} hint={t('settings.accent.hint')}>
               <div className="flex flex-wrap gap-2">
@@ -223,8 +201,44 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
-        {/* Live preview */}
-        <ThemePreview t={t} />
+        {/* Background effect: its own section, one effect at a time */}
+        <Card className="shadow-sm lg:col-start-1">
+          <CardHeader className="p-5 pb-0">
+            <CardTitle className="text-sm">{t('settings.background')}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6 p-5">
+            <Field
+              label={t('settings.bgEffect.title')}
+              hint={
+                bgEffect === 'glow'
+                  ? t('settings.bgEffect.glowHint')
+                  : bgEffect === 'bubbles'
+                    ? t('settings.bgEffect.bubblesHint')
+                    : t('settings.bgEffect.hint')
+              }
+            >
+              <Segmented
+                value={bgEffect}
+                onChange={setBgEffect}
+                options={[
+                  { value: 'none', label: t('settings.bgEffect.none'), icon: Ban },
+                  { value: 'glow', label: t('settings.bgEffect.glow'), icon: MousePointer2 },
+                  { value: 'bubbles', label: t('settings.bgEffect.bubbles'), icon: Droplets },
+                ]}
+              />
+            </Field>
+
+            {/* Background Grid toggle */}
+            <Field layout="row" label={t('settings.bgGrid.title')} hint={t('settings.bgGrid.hint')}>
+              <Switch checked={bgGrid} onCheckedChange={setBgGrid} />
+            </Field>
+          </CardContent>
+        </Card>
+
+        {/* Live preview: right column, beside both cards */}
+        <div className="lg:col-start-2 lg:row-start-1 lg:row-span-2">
+          <ThemePreview t={t} />
+        </div>
       </div>
     </div>
   );

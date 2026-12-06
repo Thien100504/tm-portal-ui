@@ -5,7 +5,8 @@ import { useTheme } from '@/contexts/useTheme';
 import BackgroundBubbles from './BackgroundBubbles';
 
 export default function MouseGlowBackground({ children, fullScreen = false }) {
-  const { mouseGlow, bgGrid } = useTheme();
+  const { bgEffect = 'bubbles', bgGrid } = useTheme();
+  const mouseGlow = bgEffect === 'glow';
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
@@ -70,7 +71,7 @@ export default function MouseGlowBackground({ children, fullScreen = false }) {
       </AnimatePresence>
 
       {/* Drifting bubbles: under the content, never take a click */}
-      <BackgroundBubbles />
+      {bgEffect === 'bubbles' && <BackgroundBubbles />}
 
       {/* Content */}
       <div
