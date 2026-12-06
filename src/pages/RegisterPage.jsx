@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from '@/lib/z';
+import { passwordField } from '@/lib/passwordRules';
 import { motion } from 'framer-motion';
 import {
   User as UserIcon,
@@ -36,11 +37,7 @@ export default function RegisterPage() {
     .object({
       full_name: z.string().min(2, { message: t('auth.fullname_min') }),
       email: z.string().email({ message: t('auth.invalid_email') }),
-      password: z
-        .string()
-        .min(8, { message: t('auth.password_min_8') })
-        .regex(/[A-Z]/, { message: t('auth.password_uppercase') })
-        .regex(/\d/, { message: t('auth.password_number') }),
+      password: passwordField(t),
       confirmPassword: z.string(),
     })
     .refine((data) => data.password === data.confirmPassword, {

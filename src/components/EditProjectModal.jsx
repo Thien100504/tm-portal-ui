@@ -11,6 +11,7 @@ import MethodologyPicker from '@/components/MethodologyPicker';
 import TelegramConnect from '@/components/TelegramConnect';
 import { docsUrl } from '@/lib/docs';
 import { isFeatureOn, useProjectWorkspace } from '@/hooks/useProjectWorkspace';
+import { endsBeforeStart } from '@/lib/projectDates';
 
 export default function EditProjectModal({ project, onClose }) {
   const qc = useQueryClient();
@@ -116,7 +117,17 @@ export default function EditProjectModal({ project, onClose }) {
             <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1.5">
               {t('project.end_date')}
             </label>
-            <DatePicker {...register('end_date')} />
+            <DatePicker
+              {...register('end_date', {
+                validate: (end, values) =>
+                  !endsBeforeStart(values.start_date, end) || t('project.error_end_before_start'),
+              })}
+            />
+            {errors.end_date && (
+              <p className="text-xs text-[color:var(--color-destructive)] mt-1">
+                {errors.end_date.message}
+              </p>
+            )}
           </div>
         </div>
 

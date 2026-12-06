@@ -39,6 +39,7 @@ import { Pagination } from '@/components/ui/Pagination';
 import { useDebounce } from '@/hooks/useDebounce';
 import { usePager } from '@/hooks/usePager';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { endsBeforeStart, timeProgress } from '@/lib/projectDates';
 
 function CreateProjectModal({ onClose }) {
   const { t, i18n } = useTranslation();
@@ -139,7 +140,17 @@ function CreateProjectModal({ onClose }) {
             <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1.5">
               {t('projectList.create.end_date') || 'End Date'}
             </label>
-            <DatePicker {...register('end_date')} />
+            <DatePicker
+              {...register('end_date', {
+                validate: (end, values) =>
+                  !endsBeforeStart(values.start_date, end) || t('project.error_end_before_start'),
+              })}
+            />
+            {errors.end_date && (
+              <p className="text-xs text-[color:var(--color-destructive)] mt-1">
+                {errors.end_date.message}
+              </p>
+            )}
           </div>
         </div>
 
@@ -343,16 +354,7 @@ export default function ProjectListPage() {
             >
               {/* Timeline bar: shows project time progress */}
               {(() => {
-                const hasRange = project.start_date && project.end_date;
-                let pct = 100;
-                let isOverdue = false;
-                if (hasRange) {
-                  const start = new Date(project.start_date).getTime();
-                  const end = new Date(project.end_date).getTime();
-                  const now = Date.now();
-                  pct = Math.min(100, Math.max(0, ((now - start) / (end - start)) * 100));
-                  isOverdue = now > end;
-                }
+                const { pct, isOverdue } = timeProgress(project.start_date, project.end_date);
                 return (
                   <div className="h-1.5 relative bg-border/30">
                     <div

@@ -13,9 +13,10 @@ describe('randomId', () => {
 });
 
 describe('auth store', () => {
-  it('setAuth stores the access token and signs in', () => {
+  it('setAuth keeps the access token in memory and marks the session', () => {
     useAuthStore.getState().setAuth({ id: 'u1' }, 'tok');
-    expect(localStorage.getItem('access_token')).toBe('tok');
+    expect(localStorage.getItem('access_token')).toBeNull();
+    expect(localStorage.getItem('tm-session')).toBe('u1');
     expect(useAuthStore.getState()).toMatchObject({
       isAuthenticated: true,
       isInitialized: true,
@@ -30,7 +31,7 @@ describe('auth store', () => {
 
     useAuthStore.getState().clearAuth();
 
-    expect(localStorage.getItem('access_token')).toBeNull();
+    expect(localStorage.getItem('tm-session')).toBeNull();
     expect(localStorage.getItem('refresh_token')).toBeNull();
     expect(useWorkspaceStore.getState().activeWorkspaceId).toBe('');
     expect(localStorage.getItem('active-workspace-id')).toBeNull();

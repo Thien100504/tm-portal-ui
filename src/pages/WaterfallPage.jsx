@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useParams } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
 import {
   GanttChart,
   Plus,
@@ -19,547 +17,46 @@ import {
   ArrowDown,
   Loader2,
   Sparkles,
-  Diamond,
   LocateFixed,
 } from 'lucide-react';
 import taskService from '@/services/taskService';
-import phaseService from '@/services/phaseService';
 import projectService from '@/services/projectService';
 import { useProjectPhases } from '@/hooks/useProjectPhases';
 import { useProjectPermissions } from '@/hooks/useProjectPermissions';
-import { getApiError } from '@/lib/apiError';
-import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
-import DatePicker from '@/components/ui/DatePicker';
 import { ConfirmDeleteDialog } from '@/components/ui/ConfirmDeleteDialog';
 import TaskDetailModal from '@/components/TaskDetailModal';
 import CreateTaskModal from '@/components/CreateTaskModal';
 import EditProjectModal from '@/components/EditProjectModal';
 import PlanActualLegend from '@/components/ui/PlanActualLegend';
-import { SCHEDULE_TONE, scheduleLabel, scheduleState } from '@/lib/planActual';
 import {
   ZOOM_PRESETS,
   clampZoom,
   dayOf,
   deadlineDay,
   dragDates,
-  isWeekend,
-  localIso,
   shiftIso,
   todayDay,
-  weekday,
 } from '@/lib/gantt';
 
-// The standard Waterfall phases (names come from the translations)
-const TEMPLATE = ['requirements', 'design', 'build', 'testing', 'release'];
-
-const STATUS_STYLE = {
-  planned: 'bg-muted text-muted-foreground',
-  in_progress: 'bg-[color:var(--color-ai)]/15 text-[color:var(--color-ai)]',
-  done: 'bg-[color:var(--color-success)]/15 text-[color:var(--color-success)]',
-};
-const BAR_STYLE = {
-  planned: 'bg-muted-foreground/25',
-  in_progress: 'bg-[color:var(--color-ai)]/35',
-  done: 'bg-[color:var(--color-success)]/35',
-};
-const FILL_STYLE = {
-  planned: 'bg-muted-foreground/40',
-  in_progress: 'bg-[color:var(--color-ai)]',
-  done: 'bg-[color:var(--color-success)]',
-};
-
-// Gate refusals a project manager can override
-const OVERRIDABLE = {
-  'phase.error_previous_not_done': 'start',
-  'phase.error_tasks_not_done': 'complete',
-};
-
-const DAY = 864e5;
-const isoOf = (day) => new Date(day * DAY).toISOString().slice(0, 10);
-
-const inputClass =
-  'w-full bg-background border border-border rounded-lg px-3 py-2 text-[13px] focus:outline-none focus:border-[color:var(--color-ai)] focus:ring-1 focus:ring-[color:var(--color-ai)] transition-all';
-const labelClass =
-  'text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1.5';
-
-function PhaseFormModal({ phase, onSubmit, onClose, isPending }) {
-  const { t } = useTranslation();
-  const [form, setForm] = useState({
-    name: phase?.name || '',
-    description: phase?.description || '',
-    start_date: phase?.start_date || '',
-    end_date: phase?.end_date || '',
-  });
-  const submit = (e) => {
-    e.preventDefault();
-    if (!form.name.trim()) return;
-    onSubmit({
-      name: form.name.trim(),
-      description: form.description.trim() || null,
-      start_date: form.start_date || null,
-      end_date: form.end_date || null,
-    });
-  };
-  return (
-    <Modal
-      title={phase ? t('waterfall.edit_phase') : t('waterfall.add_phase')}
-      onClose={onClose}
-      footer={
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="secondary" size="sm" onClick={onClose}>
-            {t('common.cancel')}
-          </Button>
-          <Button type="submit" form="phase-form" size="sm" disabled={isPending}>
-            {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-            {t('common.save')}
-          </Button>
-        </div>
-      }
-    >
-      <form id="phase-form" onSubmit={submit} className="p-5 flex flex-col gap-4">
-        <div>
-          <label className={labelClass}>{t('waterfall.phase_name')}</label>
-          <input
-            autoFocus
-            value={form.name}
-            maxLength={100}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className={inputClass}
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className={labelClass}>{t('waterfall.start_date')}</label>
-            <DatePicker
-              value={form.start_date}
-              onChange={(e) => setForm({ ...form, start_date: e.target.value })}
-            />
-          </div>
-          <div>
-            <label className={labelClass}>{t('waterfall.end_date')}</label>
-            <DatePicker
-              value={form.end_date}
-              min={form.start_date || undefined}
-              onChange={(e) => setForm({ ...form, end_date: e.target.value })}
-            />
-          </div>
-        </div>
-        <div>
-          <label className={labelClass}>{t('waterfall.description')}</label>
-          <textarea
-            rows={3}
-            value={form.description}
-            onChange={(e) => setForm({ ...form, description: e.target.value })}
-            className={`${inputClass} resize-none scrollbar-thin`}
-          />
-        </div>
-      </form>
-    </Modal>
-  );
-}
-
-function TemplateModal({ defaultStart, onSubmit, onClose, isPending }) {
-  const { t } = useTranslation();
-  const [start, setStart] = useState(defaultStart || isoOf(todayDay()));
-  const [days, setDays] = useState(14);
-  return (
-    <Modal
-      title={t('waterfall.template_title')}
-      icon={<Sparkles className="w-4 h-4 text-[color:var(--color-ai)]" />}
-      onClose={onClose}
-      footer={
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="secondary" size="sm" onClick={onClose}>
-            {t('common.cancel')}
-          </Button>
-          <Button
-            size="sm"
-            disabled={isPending}
-            onClick={() =>
-              onSubmit({
-                names: TEMPLATE.map((key) => t(`waterfall.phases.${key}`)),
-                start_date: start || null,
-                days_per_phase: Math.max(1, Math.min(365, Number(days) || 14)),
-              })
-            }
-          >
-            {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-            {t('waterfall.template_create')}
-          </Button>
-        </div>
-      }
-    >
-      <div className="p-5 flex flex-col gap-4">
-        <ol className="text-[13px] space-y-1 list-decimal list-inside text-muted-foreground">
-          {TEMPLATE.map((key) => (
-            <li key={key}>{t(`waterfall.phases.${key}`)}</li>
-          ))}
-        </ol>
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className={labelClass}>{t('waterfall.start_date')}</label>
-            <DatePicker value={start} onChange={(e) => setStart(e.target.value)} />
-          </div>
-          <div>
-            <label className={labelClass}>{t('waterfall.days_per_phase')}</label>
-            <input
-              type="number"
-              min={1}
-              max={365}
-              value={days}
-              onChange={(e) => setDays(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-        </div>
-        <p className="text-[11px] text-muted-foreground">{t('waterfall.template_hint')}</p>
-      </div>
-    </Modal>
-  );
-}
-
-function OverrideModal({ ctx, onConfirm, onClose, isPending }) {
-  const { t } = useTranslation();
-  const isStart = ctx.action === 'start';
-  return (
-    <Modal
-      title={isStart ? t('waterfall.gate_start_title') : t('waterfall.gate_complete_title')}
-      onClose={onClose}
-      footer={
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="secondary" size="sm" onClick={onClose}>
-            {t('common.cancel')}
-          </Button>
-          <Button size="sm" disabled={isPending} onClick={onConfirm}>
-            {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-            {isStart ? t('waterfall.start_anyway') : t('waterfall.complete_anyway')}
-          </Button>
-        </div>
-      }
-    >
-      <p className="p-5 text-[13px] text-muted-foreground">
-        {isStart
-          ? t('waterfall.gate_start_body', { name: ctx.phase.name })
-          : t('waterfall.gate_complete_body', { name: ctx.phase.name })}
-      </p>
-    </Modal>
-  );
-}
-
-/** A day number as 'dd/MM' (or 'dd/MM/yyyy'), in the user's language. */
-function fmtDay(day, locale, withYear = false) {
-  return new Date(day * DAY).toLocaleDateString(locale === 'vi-VN' ? 'en-GB' : locale, {
-    day: '2-digit',
-    month: '2-digit',
-    ...(withYear ? { year: 'numeric' } : {}),
-    timeZone: 'UTC',
-  });
-}
-
-// The name column (w-72) stays put while the timeline scrolls sideways
-const NAME_COL = 288;
-const ZOOM_KEY = 'tm-waterfall-zoom';
-
-function loadZoom() {
-  try {
-    const saved = localStorage.getItem(ZOOM_KEY);
-    const px = Number(saved);
-    return saved && saved !== 'fit' && px ? clampZoom(px) : 'fit';
-  } catch {
-    return 'fit';
-  }
-}
-
-/** `days` days as a share of the visible range (positions inside a track). */
-const pct = (days, range) => `${(days / range.days) * 100}%`;
-
-/**
- * The planned bar (start_date to end_date, filled with the task progress) and,
- * under it, a thin bar for when the phase really ran (started_at to
- * completed_at, or to today while it runs): green when it finished on time,
- * red when late, amber while it runs past its planned end.
- *
- * For a project manager the planned bar can be dragged to move the phase,
- * its edges to change one date, and a click opens the phase form.
- */
-function Bar({ phase, range, t, locale, interactive, dragging, onGrab, onEdit, onNudge, onHover }) {
-  const start = dayOf(phase.start_date);
-  const end = dayOf(phase.end_date) ?? start;
-  const actualStart = phase.started_at ? dayOf(localIso(phase.started_at)) : null;
-  const actualEnd = phase.completed_at
-    ? dayOf(localIso(phase.completed_at))
-    : actualStart != null
-      ? dayOf(localIso(new Date()))
-      : null;
-  if (start == null && actualStart == null) return null;
-
-  const state = scheduleState({
-    endDate: phase.end_date,
-    completedAt: phase.completed_at,
-    finished: phase.status === 'done',
-  });
-  const label = scheduleLabel(state, t);
-  const span = (from, to) => ({
-    left: pct(from - range.from, range),
-    width: `max(${pct(to - from + 1, range)}, 6px)`,
-  });
-  const lastDay = Math.max(end ?? -Infinity, actualEnd ?? -Infinity);
-  const progress = phase.task_count ? (phase.done_count / phase.task_count) * 100 : 0;
-  const hover = (part) => ({
-    onMouseEnter: (e) => onHover(e, { phase, part }),
-    onMouseLeave: () => onHover(null),
-  });
-  const edge = (mode, side) => (
-    <span
-      onPointerDown={(e) => onGrab(e, { phase, mode })}
-      // at most a quarter of the bar each, so a short bar can still be moved
-      className={`absolute inset-y-0 ${side} w-[min(8px,25%)] flex items-center justify-center cursor-ew-resize`}
-    >
-      <span className="w-0.5 h-2.5 rounded-full bg-foreground/50 opacity-0 group-hover/bar:opacity-100 transition-opacity" />
-    </span>
-  );
-
-  return (
-    <>
-      {start != null && (
-        <div
-          {...hover('plan')}
-          role={interactive ? 'button' : undefined}
-          tabIndex={interactive ? 0 : undefined}
-          aria-label={interactive ? `${t('waterfall.edit_phase')}: ${phase.name}` : undefined}
-          onPointerDown={interactive ? (e) => onGrab(e, { phase, mode: 'move' }) : undefined}
-          onClick={interactive ? () => onEdit(phase) : undefined}
-          onKeyDown={
-            interactive
-              ? (e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onEdit(phase);
-                  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-                    // a day earlier or later; with Shift only the end moves
-                    e.preventDefault();
-                    onNudge(phase, e.shiftKey ? 'end' : 'move', e.key === 'ArrowRight' ? 1 : -1);
-                  }
-                }
-              : undefined
-          }
-          className={`group/bar absolute top-2 h-4 rounded-md overflow-hidden ${BAR_STYLE[phase.status]} ${
-            interactive
-              ? `touch-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-ai)] ${
-                  dragging
-                    ? 'cursor-grabbing ring-2 ring-[color:var(--color-ai)]/70 shadow-md'
-                    : 'cursor-grab hover:ring-2 hover:ring-[color:var(--color-ai)]/40'
-                }`
-              : ''
-          }`}
-          style={span(start, end)}
-        >
-          <div className={`h-full ${FILL_STYLE[phase.status]}`} style={{ width: `${progress}%` }} />
-          {interactive && (
-            <>
-              {edge('start', 'left-0')}
-              {edge('end', 'right-0')}
-            </>
-          )}
-        </div>
-      )}
-      {actualStart != null && (
-        <div
-          {...hover('actual')}
-          className={`absolute top-[28px] h-1.5 rounded-full ${
-            state ? SCHEDULE_TONE[state.kind].bar : 'bg-foreground/35'
-          }`}
-          style={span(actualStart, actualEnd)}
-        />
-      )}
-      {dragging && start != null ? (
-        // the dates it will get, while it is dragged
-        <span
-          className="absolute top-1.5 ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap bg-foreground text-background shadow-sm pointer-events-none"
-          style={{ left: pct(end + 1 - range.from, range) }}
-        >
-          {fmtDay(start, locale)} → {fmtDay(end, locale)} ·{' '}
-          {t('waterfall.days_count', { count: end - start + 1 })}
-        </span>
-      ) : (
-        label &&
-        state.kind !== 'done_on_time' && (
-          <span
-            className={`absolute top-1.5 ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-medium whitespace-nowrap pointer-events-none ${SCHEDULE_TONE[state.kind].badge}`}
-            style={{ left: pct(lastDay + 1 - range.from, range) }}
-          >
-            {label}
-          </span>
-        )
-      )}
-    </>
-  );
-}
-
-/** A task's deadline; whoever may edit tasks can drag it to another day. */
-function Milestone({
-  task,
-  day,
-  range,
-  t,
-  locale,
-  canDrag,
-  dragging,
-  onGrab,
-  onNudge,
-  onOpen,
-  onHover,
-}) {
-  if (day == null) return null;
-  const done = task.status === 'done';
-  return (
-    <button
-      type="button"
-      aria-label={`${t('waterfall.deadline')}: ${task.title}`}
-      onPointerDown={canDrag ? (e) => onGrab(e, { task }) : undefined}
-      onClick={() => onOpen(task)}
-      onKeyDown={
-        canDrag
-          ? (e) => {
-              if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-              e.preventDefault();
-              onNudge(task, e.key === 'ArrowRight' ? 1 : -1);
-            }
-          : undefined
-      }
-      onMouseEnter={(e) => onHover(e, { task })}
-      onMouseLeave={() => onHover(null)}
-      className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 p-1 rounded transition-transform hover:scale-125 focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-ai)] ${
-        canDrag ? `touch-none ${dragging ? 'cursor-grabbing scale-125' : 'cursor-grab'}` : ''
-      }`}
-      style={{ left: pct(day - range.from + 0.5, range) }}
-    >
-      <Diamond
-        className={`w-3 h-3 fill-current ${
-          done
-            ? 'text-[color:var(--color-success)]'
-            : day < todayDay()
-              ? 'text-[color:var(--color-destructive)]'
-              : 'text-[color:var(--color-ai)]'
-        }`}
-      />
-      {dragging && (
-        <span className="absolute left-full top-1/2 -translate-y-1/2 ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap bg-foreground text-background shadow-sm pointer-events-none">
-          {fmtDay(day, locale, true)}
-        </span>
-      )}
-    </button>
-  );
-}
-
-/** Details of the bar or deadline under the pointer. */
-function HoverCard({ hover, t, locale, canManage, canEditTasks }) {
-  const { phase, task, part } = hover;
-  const above = hover.top > 200;
-  const row = (term, value) => (
-    <>
-      <dt className="text-muted-foreground">{term}</dt>
-      <dd className="text-foreground">{value}</dd>
-    </>
-  );
-
-  let body;
-  if (phase) {
-    const start = dayOf(phase.start_date);
-    const end = dayOf(phase.end_date) ?? start;
-    const state = scheduleState({
-      endDate: phase.end_date,
-      completedAt: phase.completed_at,
-      finished: phase.status === 'done',
-    });
-    const label = scheduleLabel(state, t);
-    const percent = phase.task_count ? Math.round((phase.done_count / phase.task_count) * 100) : 0;
-    body = (
-      <>
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="font-semibold truncate">{phase.name}</span>
-          <span
-            className={`shrink-0 text-[10px] px-1.5 py-0.5 rounded ${STATUS_STYLE[phase.status]}`}
-          >
-            {t(`waterfall.status.${phase.status}`)}
-          </span>
-        </div>
-        <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
-          {start != null &&
-            row(
-              t('planActual.legend.plan'),
-              `${fmtDay(start, locale, true)} → ${fmtDay(end, locale, true)} · ${t(
-                'waterfall.days_count',
-                { count: end - start + 1 }
-              )}`
-            )}
-          {phase.started_at &&
-            row(
-              t('planActual.legend.actual'),
-              `${fmtDay(dayOf(localIso(phase.started_at)), locale, true)} → ${
-                phase.completed_at ? fmtDay(dayOf(localIso(phase.completed_at)), locale, true) : '…'
-              }`
-            )}
-          {row(
-            t('waterfall.progress'),
-            t('waterfall.progress_value', {
-              done: phase.done_count,
-              total: phase.task_count,
-              percent,
-            })
-          )}
-        </dl>
-        {label && (
-          <span
-            className={`mt-1.5 inline-block text-[10px] px-1.5 py-0.5 rounded ${SCHEDULE_TONE[state.kind].badge}`}
-          >
-            {label}
-          </span>
-        )}
-        {canManage && part === 'plan' && (
-          <p className="mt-1.5 text-[10px] text-muted-foreground">{t('waterfall.bar_hint')}</p>
-        )}
-      </>
-    );
-  } else {
-    body = (
-      <>
-        <p className="font-semibold truncate">{task.title}</p>
-        <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
-          {row(t('waterfall.deadline'), fmtDay(deadlineDay(task.deadline), locale, true))}
-        </dl>
-        {canEditTasks && (
-          <p className="mt-1.5 text-[10px] text-muted-foreground">{t('waterfall.deadline_hint')}</p>
-        )}
-      </>
-    );
-  }
-
-  return createPortal(
-    <motion.div
-      role="tooltip"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      style={{
-        position: 'fixed',
-        left: hover.x,
-        top: above ? hover.top - 8 : hover.bottom + 8,
-        transform: `translate(-50%, ${above ? '-100%' : '0'})`,
-      }}
-      className="z-[10001] pointer-events-none w-max max-w-[280px] px-3 py-2 text-[11px] rounded-lg bg-popover text-popover-foreground border border-border shadow-lg"
-    >
-      {body}
-    </motion.div>,
-    document.body
-  );
-}
-
+import { Bar, Milestone } from '@/components/waterfall/GanttBars';
+import { HoverCard } from '@/components/waterfall/GanttHoverCard';
+import { OverrideModal, PhaseFormModal, TemplateModal } from '@/components/waterfall/PhaseModals';
+import {
+  NAME_COL,
+  STATUS_STYLE,
+  ZOOM_KEY,
+  isoOf,
+  loadZoom,
+  pct,
+  dayTicks,
+  monthLabels,
+} from '@/components/waterfall/gantt';
+import { useWaterfallMutations } from '@/components/waterfall/useWaterfallMutations';
 export default function WaterfallPage() {
   const { id: projectId } = useParams();
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'vi' ? 'vi-VN' : 'en-US';
-  const qc = useQueryClient();
   const { can } = useProjectPermissions(projectId);
   const canManage = can('project.settings');
   const canEditTasks = can('task.update');
@@ -603,144 +100,20 @@ export default function WaterfallPage() {
   const justDragged = useRef(false);
   const stopDrag = useRef(null);
 
-  const refresh = () => {
-    qc.invalidateQueries({ queryKey: ['phases', projectId] });
-    qc.invalidateQueries({ queryKey: ['tasks', projectId] });
-  };
-  const onError = (err) => toast.error(getApiError(err, t('common.error')));
-
-  const saveMutation = useMutation({
-    mutationFn: ({ id, data }) =>
-      id ? phaseService.updatePhase(id, data) : phaseService.createPhase(projectId, data),
-    onSuccess: () => {
-      refresh();
-      setPhaseForm(null);
-    },
-    onError,
-  });
-  const templateMutation = useMutation({
-    mutationFn: (data) => phaseService.createTemplate(projectId, data),
-    onSuccess: () => {
-      refresh();
-      setShowTemplate(false);
-    },
-    onError,
-  });
-  const moveMutation = useMutation({
-    mutationFn: ({ id, position }) => phaseService.updatePhase(id, { position }),
-    onSuccess: refresh,
-    onError,
-  });
-  const deleteMutation = useMutation({
-    mutationFn: (id) => phaseService.deletePhase(id),
-    onSuccess: refresh,
-    onError,
-  });
-  const transitionMutation = useMutation({
-    mutationFn: ({ phase, action, force = false }) =>
-      action === 'start'
-        ? phaseService.startPhase(phase.id, force)
-        : action === 'complete'
-          ? phaseService.completePhase(phase.id, force)
-          : phaseService.reopenPhase(phase.id),
-    onSuccess: (data, { action }) => {
-      refresh();
-      setOverride(null);
-      toast.success(t(`waterfall.toast_${action}`, { name: data.name }));
-    },
-    onError: (err, vars) => {
-      const detail = err?.response?.data?.detail;
-      // the gate: explain, and let a project manager go ahead anyway
-      if (OVERRIDABLE[detail] && !vars.force) {
-        setOverride({ phase: vars.phase, action: OVERRIDABLE[detail] });
-        return;
-      }
-      onError(err);
-    },
-  });
-
-  // A dragged bar or deadline shows its new place at once, goes back if the
-  // server refuses, and the toast offers to undo it.
-  const optimistic = (key, change) => async (vars) => {
-    await qc.cancelQueries({ queryKey: key });
-    const previous = qc.getQueryData(key);
-    qc.setQueryData(key, (old) => (Array.isArray(old) ? old.map((x) => change(x, vars)) : old));
-    return { previous };
-  };
-  const rollback = (key) => (err, _vars, ctx) => {
-    if (ctx?.previous) qc.setQueryData(key, ctx.previous);
-    onError(err);
-  };
-  const phasesKey = ['phases', projectId];
-  const tasksKey = ['tasks', projectId];
-
-  const datesMutation = useMutation({
-    mutationFn: ({ phase, start_date, end_date }) =>
-      phaseService.updatePhase(phase.id, { start_date, end_date }),
-    onMutate: optimistic(phasesKey, (p, { phase, start_date, end_date }) =>
-      p.id === phase.id ? { ...p, start_date, end_date } : p
-    ),
-    onError: rollback(phasesKey),
-    onSuccess: (_data, { phase, start_date, end_date, undo }) => {
-      if (undo) return;
-      toast.success(
-        t('waterfall.toast_dates', {
-          name: phase.name,
-          from: fmtDay(dayOf(start_date), locale),
-          to: fmtDay(dayOf(end_date), locale),
-        }),
-        {
-          action: {
-            label: t('waterfall.undo'),
-            onClick: () => {
-              // a later drag of the same bar is not undone with this one
-              const now = qc.getQueryData(phasesKey)?.find((p) => p.id === phase.id);
-              if (now && (now.start_date !== start_date || now.end_date !== end_date)) {
-                toast.info(t('waterfall.undo_stale'));
-                return;
-              }
-              datesMutation.mutate({
-                phase,
-                start_date: phase.start_date,
-                end_date: phase.end_date,
-                undo: true,
-              });
-            },
-          },
-        }
-      );
-    },
-    onSettled: () => qc.invalidateQueries({ queryKey: phasesKey }),
-  });
-  const deadlineMutation = useMutation({
-    mutationFn: ({ task, deadline }) => taskService.updateTask(task.id, { deadline }),
-    onMutate: optimistic(tasksKey, (x, { task, deadline }) =>
-      x.id === task.id ? { ...x, deadline } : x
-    ),
-    onError: rollback(tasksKey),
-    onSuccess: (_data, { task, deadline, undo }) => {
-      if (undo) return;
-      toast.success(
-        t('waterfall.toast_deadline', {
-          name: task.title,
-          date: fmtDay(deadlineDay(deadline), locale, true),
-        }),
-        {
-          action: {
-            label: t('waterfall.undo'),
-            onClick: () => {
-              const now = qc.getQueryData(tasksKey)?.find((x) => x.id === task.id);
-              if (now && Date.parse(now.deadline) !== Date.parse(deadline)) {
-                toast.info(t('waterfall.undo_stale'));
-                return;
-              }
-              deadlineMutation.mutate({ task, deadline: task.deadline, undo: true });
-            },
-          },
-        }
-      );
-    },
-    onSettled: () => qc.invalidateQueries({ queryKey: tasksKey }),
+  const {
+    refresh,
+    saveMutation,
+    templateMutation,
+    moveMutation,
+    deleteMutation,
+    transitionMutation,
+    datesMutation,
+    deadlineMutation,
+  } = useWaterfallMutations(projectId, {
+    onPhaseSaved: () => setPhaseForm(null),
+    onTemplateCreated: () => setShowTemplate(false),
+    onTransitioned: () => setOverride(null),
+    onNeedsOverride: setOverride,
   });
 
   // keyboard: a focused bar or deadline moves by a day per arrow key
@@ -801,46 +174,14 @@ export default function WaterfallPage() {
   fitPxRef.current = dataRange ? trackWidth / dataRange.days : 0;
 
   // Month labels for the header
-  const months = useMemo(() => {
-    if (!range) return [];
-    const out = [];
-    let cursor = new Date(range.from * DAY);
-    cursor = new Date(Date.UTC(cursor.getUTCFullYear(), cursor.getUTCMonth(), 1));
-    while (cursor.getTime() / DAY <= range.to) {
-      const start = Math.max(cursor.getTime() / DAY, range.from);
-      const next = new Date(Date.UTC(cursor.getUTCFullYear(), cursor.getUTCMonth() + 1, 1));
-      const end = Math.min(next.getTime() / DAY - 1, range.to);
-      out.push({
-        key: cursor.toISOString(),
-        label: cursor.toLocaleDateString(locale, {
-          month: 'short',
-          year: 'numeric',
-          timeZone: 'UTC',
-        }),
-        left: ((start - range.from) / range.days) * 100,
-        width: ((end - start + 1) / range.days) * 100,
-      });
-      cursor = next;
-    }
-    return out;
-  }, [range, locale]);
+  const months = useMemo(() => monthLabels(range, locale), [range, locale]);
 
   // Zoomed in far enough: a row of days (or of weeks) and the weekends shaded
   const tickMode = pxPerDay >= 18 ? 'day' : pxPerDay >= 6 ? 'week' : null;
-  const { ticks, weekends } = useMemo(() => {
-    if (!range || !tickMode) return { ticks: [], weekends: [] };
-    const out = [];
-    const off = [];
-    for (let d = range.from; d <= range.to; d += 1) {
-      if (isWeekend(d)) off.push(d);
-      if (tickMode === 'day') {
-        out.push({ day: d, span: 1, label: new Date(d * DAY).getUTCDate(), off: isWeekend(d) });
-      } else if (weekday(d) === 1) {
-        out.push({ day: d, span: 7, label: fmtDay(d, locale) });
-      }
-    }
-    return { ticks: out, weekends: off };
-  }, [range, tickMode, locale]);
+  const { ticks, weekends } = useMemo(
+    () => dayTicks(range, tickMode, locale),
+    [range, tickMode, locale]
+  );
 
   const todayLeft = range ? ((todayDay() - range.from + 0.5) / range.days) * 100 : null;
   const overall = phases.reduce(

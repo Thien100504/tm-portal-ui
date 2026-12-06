@@ -250,7 +250,8 @@
     },
     "archived": "This project is archived: it can only be viewed. A project manager can restore it from the Projects page (Archived tab).",
     "not_in_trash": "This project is not in the trash.",
-    "confirm_name_mismatch": "The project name you typed does not match."
+    "confirm_name_mismatch": "The project name you typed does not match.",
+    "error_end_before_start": "The end date cannot be before the start date"
   },
   "user": {
     "not_found": "User not found."
@@ -310,7 +311,6 @@
   "admin": {
     "profile_updated": "User profile updated",
     "password_reset_success": "Password reset successfully",
-    "password_too_short": "Password must be at least 6 characters",
     "password_hint": "Minimum 6 characters. Only fill if you want to change.",
     "new_password_placeholder": "Leave empty to keep current",
     "reset_password": "Reset Password",
@@ -638,7 +638,8 @@
     "story_points_placeholder": "Fibonacci: 1, 2, 3, 5, 8...",
     "hours_placeholder": "e.g. 2.5",
     "ai_estimate_short": "AI estimate",
-    "completed_meta": "finished {{date}}"
+    "completed_meta": "finished {{date}}",
+    "after_project_end": "This deadline is after the project's end date ({{date}})"
   },
   "automationPage": {
     "create_failed": "Could not create the rule",
