@@ -1466,8 +1466,9 @@
       "off_workspace": "Workspace đã tắt AI nên chỉ hiện các tín hiệu tính theo luật.",
       "off_server": "Máy chủ chưa có khoá AI nên chỉ hiện các tín hiệu tính theo luật.",
       "no_reply": "Lần này AI chưa trả lời được, đang hiện các tín hiệu tính theo luật.",
+      "limited": "Bạn đã dùng hết lượt phân tích AI trong 10 phút, đang hiện các tín hiệu tính theo luật.",
       "updated": "Cập nhật lúc {{time}}",
-      "error_too_many_refreshes": "Bạn đã phân tích lại nhiều lần, vui lòng thử lại sau vài phút.",
+      "error_too_many_refreshes": "Bạn đã dùng hết lượt phân tích AI, vui lòng thử lại sau vài phút.",
       "signal": {
         "rate_down": "Tỷ lệ đúng hạn giảm {{change}} điểm, còn {{rate}}%.",
         "rate_up": "Tỷ lệ đúng hạn tăng {{change}} điểm, lên {{rate}}%.",

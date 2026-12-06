@@ -1477,8 +1477,9 @@
       "off_workspace": "AI is off in this workspace, so only the rule-based signals are shown.",
       "off_server": "The server has no AI key, so only the rule-based signals are shown.",
       "no_reply": "The AI did not answer this time; showing the rule-based signals.",
+      "limited": "You have used your AI analyses for these 10 minutes; showing the rule-based signals.",
       "updated": "Updated at {{time}}",
-      "error_too_many_refreshes": "You have analysed again several times; please try again in a few minutes.",
+      "error_too_many_refreshes": "You have used your AI analyses for now; please try again in a few minutes.",
       "signal": {
         "rate_down": "On-time rate fell {{change}} points to {{rate}}%.",
         "rate_up": "On-time rate rose {{change}} points to {{rate}}%.",
